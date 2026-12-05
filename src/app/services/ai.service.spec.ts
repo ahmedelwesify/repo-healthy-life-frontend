@@ -15,17 +15,23 @@ describe('AiService', () => {
   const aiBase = environment.aiBase.replace(/\/+$/, '');
 
   const waterResult: WaterPrediction = {
+    model: 'water-v1',
     predicted_plain_water_intake_liters_day: 2.6,
     target_meaning: 'Enough for an average adult on a normal day.',
-    not_a_medical_requirement: 'This is an estimate, not a medical requirement.',
+    not_a_medical_requirement: true,
   };
 
   const foodResult: FoodPrediction = {
+    model: 'food-v1',
     predicted_dish: 'Koshari',
     selected_dish: 'Koshari',
     dish_id: 'koshari',
     confidence: 0.87,
-    top_suggestions: [{ dish: 'Koshari', confidence: 0.87, dish_id: 'koshari' }],
+    portion_multiplier: 1.5,
+    top_suggestions: [
+      { dish: 'Koshari', confidence: 0.87 },
+      { dish: 'Hawawshi', confidence: 0.06 },
+    ],
     reference_portion_g: 350,
     estimated_portion_g: 525,
     estimated_calories_kcal: 640,
@@ -53,18 +59,19 @@ describe('AiService', () => {
     httpMock.verify();
   });
 
-  it('posts age and weight to the water endpoint and returns the prediction', () => {
+  it('posts age_years and weight_kg to the water endpoint and returns the prediction', () => {
     let received: WaterPrediction | undefined;
 
     service.predictWater(22, 74).subscribe((value) => (received = value));
 
     const req = httpMock.expectOne(`${aiBase}/water/predict`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ age: 22, weight: 74 });
+    expect(req.request.body).toEqual({ age_years: 22, weight_kg: 74 });
 
     req.flush(waterResult);
 
     expect(received).toEqual(waterResult);
+    expect(typeof received?.not_a_medical_requirement).toBe('boolean');
   });
 
   it('passes a water endpoint failure to the caller', () => {
@@ -80,7 +87,7 @@ describe('AiService', () => {
     expect(status).toBe(503);
   });
 
-  it('posts the photo as multipart form data with the options and no manual Content-Type', () => {
+  it('posts the photo as multipart form data with the real part names and no manual Content-Type', () => {
     const file = new File(['image-bytes'], 'meal.jpg', { type: 'image/jpeg' });
     let received: FoodPrediction | undefined;
 
@@ -93,9 +100,11 @@ describe('AiService', () => {
     expect(req.request.body instanceof FormData).toBe(true);
 
     const body = req.request.body as FormData;
-    expect((body.get('file') as File).name).toBe('meal.jpg');
+    expect((body.get('image') as File).name).toBe('meal.jpg');
     expect(body.get('portion_multiplier')).toBe('1.5');
-    expect(body.get('dish_id')).toBe('koshari');
+    expect(body.get('dish_id_override')).toBe('koshari');
+    expect(body.has('file')).toBe(false);
+    expect(body.has('dish_id')).toBe(false);
     expect(req.request.headers.has('Content-Type')).toBe(false);
 
     req.flush(foodResult);
@@ -103,16 +112,16 @@ describe('AiService', () => {
     expect(received).toEqual(foodResult);
   });
 
-  it('sends only the photo when the optional food inputs are missing', () => {
+  it('sends only the image when the optional food inputs are missing', () => {
     const file = new File(['image-bytes'], 'meal.png', { type: 'image/png' });
 
     service.predictFood(file).subscribe();
 
     const req = httpMock.expectOne(`${aiBase}/food/predict`);
     const body = req.request.body as FormData;
-    expect((body.get('file') as File).name).toBe('meal.png');
+    expect((body.get('image') as File).name).toBe('meal.png');
     expect(body.has('portion_multiplier')).toBe(false);
-    expect(body.has('dish_id')).toBe(false);
+    expect(body.has('dish_id_override')).toBe(false);
 
     req.flush(foodResult);
   });
