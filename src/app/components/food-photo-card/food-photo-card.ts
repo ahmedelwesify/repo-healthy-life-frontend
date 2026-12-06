@@ -1,0 +1,378 @@
+import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  EventEmitter,
+  OnDestroy,
+  Output,
+  ViewChild,
+  inject,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
+import { TimeoutError, catchError, finalize, of, timeout } from 'rxjs';
+
+import { AiService, FoodPrediction } from '../../services/ai.service';
+import { TranslationService } from '../../services/translation.service';
+
+type PhotoMeal = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
+
+/** What the card hands to the Nutrition page so the estimate lands in the daily log. */
+export interface FoodPhotoLogPayload {
+  dishId: string;
+  name: string;
+  quantity: number;
+  meal: PhotoMeal;
+  nutrients: {
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    fiber: number | null;
+    sugar: number | null;
+  };
+}
+
+const MAX_BYTES = 12 * 1024 * 1024;
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_EXTENSIONS = /\.(jpe?g|png|webp)$/i;
+const REQUEST_TIMEOUT_MS = 12000;
+const MIN_MULTIPLIER = 0.25;
+const MAX_MULTIPLIER = 4;
+const MULTIPLIER_STEP = 0.25;
+
+/** The dish ids POST /food/predict accepts as dish_id_override. */
+const DISH_IDS = [
+  'fattah_beef',
+  'ful_medames',
+  'hawawshi',
+  'koshari',
+  'kunafa',
+  'mahshi_kousa',
+  'baked_sweet_potato',
+  'taameya',
+  'umm_ali',
+];
+
+/** Spelling the model may use for the same dish, folded onto the accepted id. */
+const DISH_ALIASES: Record<string, string> = {
+  kushari: 'koshari',
+  koshary: 'koshari',
+  koshari: 'koshari',
+  foul_medames: 'ful_medames',
+  ful_medamis: 'ful_medames',
+  foule_medames: 'ful_medames',
+  falafel: 'taameya',
+  ta_meya: 'taameya',
+  tameya: 'taameya',
+  mahshi: 'mahshi_kousa',
+  mahshi_kousa: 'mahshi_kousa',
+  sweet_potato: 'baked_sweet_potato',
+  baked_sweet_potato: 'baked_sweet_potato',
+  om_ali: 'umm_ali',
+  omm_ali: 'umm_ali',
+  umm_ali: 'umm_ali',
+  kunafa: 'kunafa',
+  knafeh: 'kunafa',
+  fattah: 'fattah_beef',
+  fattah_beef: 'fattah_beef',
+  hawawshi: 'hawawshi',
+  hawashi: 'hawawshi',
+};
+
+/**
+ * "Meal photo" card on the Nutrition page.
+ *
+ * Sends the photo to the FastAPI model through AiService, shows the estimate
+ * it returns, and hands the estimate to the page when the user logs it.
+ * Every number here is an estimate from a photo, never a measurement.
+ */
+@Component({
+  selector: 'app-food-photo-card',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './food-photo-card.html',
+  styleUrl: './food-photo-card.css',
+})
+export class FoodPhotoCard implements OnDestroy {
+  private readonly ai = inject(AiService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  constructor(public translation: TranslationService) {}
+
+  t(key: string): string {
+    return this.translation.translate(key);
+  }
+
+  @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
+
+  /** Emitted when the user logs the estimate, so the page can add it to today's log. */
+  @Output() estimateAdded = new EventEmitter<FoodPhotoLogPayload>();
+
+  readonly meals: PhotoMeal[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
+  readonly minMultiplier = MIN_MULTIPLIER;
+  readonly maxMultiplier = MAX_MULTIPLIER;
+  readonly multiplierStep = MULTIPLIER_STEP;
+
+  selectedFile: File | null = null;
+  previewUrl: string | null = null;
+  isDragging = false;
+  isAnalyzing = false;
+  errorKey = '';
+  result: FoodPrediction | null = null;
+  portionMultiplier = 1;
+  selectedDishId: string | null = null;
+  meal: PhotoMeal = this.defaultMeal();
+  logged = false;
+
+  ngOnDestroy(): void {
+    this.releasePreview();
+  }
+
+  // ---------- Photo selection ----------
+
+  openPicker(): void {
+    this.fileInput?.nativeElement.click();
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) this.acceptFile(file);
+    // Let the same photo be picked again after "remove".
+    input.value = '';
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging = true;
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging = false;
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging = false;
+    const file = event.dataTransfer?.files?.[0];
+    if (file) this.acceptFile(file);
+  }
+
+  /** Client-side gate: type, then size. Rejections never reach the network. */
+  acceptFile(file: File): void {
+    this.errorKey = '';
+    this.logged = false;
+
+    if (!this.isAllowedType(file)) {
+      this.errorKey = 'foodPhotoTypeError';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    if (file.size > MAX_BYTES) {
+      this.errorKey = 'foodPhotoSizeError';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.releasePreview();
+    this.selectedFile = file;
+    this.previewUrl = URL.createObjectURL(file);
+    this.result = null;
+    this.selectedDishId = null;
+    this.portionMultiplier = 1;
+    this.cdr.markForCheck();
+  }
+
+  removePhoto(): void {
+    this.releasePreview();
+    this.selectedFile = null;
+    this.result = null;
+    this.selectedDishId = null;
+    this.portionMultiplier = 1;
+    this.errorKey = '';
+    this.logged = false;
+    this.isAnalyzing = false;
+    this.cdr.markForCheck();
+  }
+
+  replacePhoto(): void {
+    this.openPicker();
+  }
+
+  private isAllowedType(file: File): boolean {
+    if (ALLOWED_TYPES.includes(file.type)) return true;
+    // Some phone pickers report an empty type for a real image; fall back to the name.
+    return file.type === '' && ALLOWED_EXTENSIONS.test(file.name);
+  }
+
+  private releasePreview(): void {
+    if (this.previewUrl) {
+      URL.revokeObjectURL(this.previewUrl);
+      this.previewUrl = null;
+    }
+  }
+
+  // ---------- Analysis ----------
+
+  analyze(): void {
+    if (!this.selectedFile || this.isAnalyzing) return;
+    this.runAnalysis(this.selectedFile, this.portionMultiplier, this.selectedDishId ?? undefined);
+  }
+
+  /** A suggestion chip: resend the same photo with dish_id_override. */
+  selectDish(dishName: string): void {
+    const dishId = this.dishIdFor(dishName);
+    if (!dishId || !this.selectedFile || this.isAnalyzing) return;
+    this.selectedDishId = dishId;
+    this.runAnalysis(this.selectedFile, this.portionMultiplier, dishId);
+  }
+
+  /** The portion multiplier is part of the request, so changing it asks again. */
+  setMultiplier(value: number): void {
+    const next = this.clampMultiplier(value);
+    if (next === this.portionMultiplier) return;
+    this.portionMultiplier = next;
+    if (!this.result || !this.selectedFile || this.isAnalyzing) {
+      this.cdr.markForCheck();
+      return;
+    }
+    this.runAnalysis(this.selectedFile, next, this.selectedDishId ?? undefined);
+  }
+
+  stepMultiplier(direction: 1 | -1): void {
+    this.setMultiplier(this.portionMultiplier + direction * MULTIPLIER_STEP);
+  }
+
+  private clampMultiplier(value: number): number {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return this.portionMultiplier;
+    const stepped = Math.round(number / MULTIPLIER_STEP) * MULTIPLIER_STEP;
+    return Math.min(MAX_MULTIPLIER, Math.max(MIN_MULTIPLIER, Number(stepped.toFixed(2))));
+  }
+
+  private runAnalysis(file: File, multiplier: number, override?: string): void {
+    this.isAnalyzing = true;
+    this.errorKey = '';
+    this.logged = false;
+    this.cdr.markForCheck();
+
+    this.ai
+      .predictFood(file, multiplier, override)
+      .pipe(
+        // Same 12 s budget as the food search. Unsubscribing aborts the upload,
+        // which is this app's equivalent of the search's AbortController.
+        timeout(REQUEST_TIMEOUT_MS),
+        catchError((error: unknown) => {
+          this.errorKey = this.errorKeyFor(error);
+          return of(null);
+        }),
+        finalize(() => {
+          this.isAnalyzing = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe((prediction) => {
+        if (prediction) {
+          this.result = prediction;
+          this.portionMultiplier = this.clampMultiplier(prediction.portion_multiplier ?? multiplier);
+          this.selectedDishId = prediction.dish_id ?? this.selectedDishId;
+        }
+        this.cdr.markForCheck();
+      });
+  }
+
+  private errorKeyFor(error: unknown): string {
+    if (error instanceof TimeoutError) return 'foodPhotoTimeout';
+
+    if (error instanceof HttpErrorResponse) {
+      switch (error.status) {
+        case 0:
+          return 'foodPhotoOffline';
+        case 400:
+          return 'foodPhotoBadRequest';
+        case 413:
+          return 'foodPhotoTooLarge';
+        case 422:
+          return 'foodPhotoUnsupported';
+        case 503:
+          return 'foodPhotoUnavailable';
+        default:
+          return 'foodPhotoServer';
+      }
+    }
+
+    return 'foodPhotoServer';
+  }
+
+  // ---------- Display helpers ----------
+
+  /** Folds a suggestion name from the model onto an accepted dish id, or null. */
+  dishIdFor(dishName: string): string | null {
+    const normalized = String(dishName ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+
+    if (DISH_IDS.includes(normalized)) return normalized;
+    return DISH_ALIASES[normalized] ?? null;
+  }
+
+  percent(confidence: number): number {
+    const value = Number(confidence);
+    return Number.isFinite(value) ? Math.round(value * 100) : 0;
+  }
+
+  formatSize(bytes: number): string {
+    return (bytes / (1024 * 1024)).toFixed(1);
+  }
+
+  multiplierLabel(value: number): string {
+    return `×${Number(value).toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}`;
+  }
+
+  // ---------- Logging ----------
+
+  addToLog(): void {
+    if (!this.result) return;
+
+    const grams = Math.round(Number(this.result.estimated_portion_g) || 0);
+    const calories = Math.round(Number(this.result.estimated_calories_kcal) || 0);
+
+    this.estimateAdded.emit({
+      dishId: this.result.dish_id || this.selectedDishId || 'photo',
+      name: this.result.selected_dish || this.result.predicted_dish,
+      quantity: grams,
+      meal: this.meal,
+      nutrients: {
+        calories,
+        // The model estimates calories and portion only; macros stay at zero
+        // rather than inventing numbers.
+        protein: 0,
+        carbs: 0,
+        fat: 0,
+        fiber: null,
+        sugar: null,
+      },
+    });
+
+    this.logged = true;
+    this.cdr.markForCheck();
+  }
+
+  /** The log has four meals; start on the one the clock points at. */
+  private defaultMeal(): PhotoMeal {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 11) return 'Breakfast';
+    if (hour >= 11 && hour < 16) return 'Lunch';
+    if (hour >= 16 && hour < 19) return 'Snack';
+    return 'Dinner';
+  }
+}

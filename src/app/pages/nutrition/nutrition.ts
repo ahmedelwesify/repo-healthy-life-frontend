@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslationService } from '../../services/translation.service';
+import { FoodPhotoCard, FoodPhotoLogPayload } from '../../components/food-photo-card/food-photo-card';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 type MacroKey = 'calories' | 'protein' | 'carbs' | 'fat';
@@ -101,6 +102,7 @@ interface SavedPlan {
   imports: [
     CommonModule,
     FormsModule,
+    FoodPhotoCard,
   ],
   templateUrl: './nutrition.html',
   styleUrl: './nutrition.css',
@@ -394,6 +396,32 @@ export class Nutrition implements OnInit, OnDestroy {
     this.loggedFoods = [entry, ...this.loggedFoods];
     this.saveLoggedFoods();
     this.storageMessage = `${entry.name} added to ${entry.meal}.`;
+  }
+
+  /** Adds the estimate from the meal-photo card to today's log. */
+  addPhotoEstimate(payload: FoodPhotoLogPayload): void {
+    const entry: LoggedFood = {
+      id: this.createId(),
+      foodId: `photo-${payload.dishId}`,
+      name: payload.name,
+      brand: this.t('foodPhotoBrandLabel'),
+      image: null,
+      quantity: payload.quantity,
+      meal: payload.meal,
+      nutrients: {
+        calories: payload.nutrients.calories,
+        protein: payload.nutrients.protein,
+        carbs: payload.nutrients.carbs,
+        fat: payload.nutrients.fat,
+        fiber: payload.nutrients.fiber,
+        sugar: payload.nutrients.sugar,
+      },
+      loggedAt: new Date().toISOString(),
+    };
+
+    this.loggedFoods = [entry, ...this.loggedFoods];
+    this.saveLoggedFoods();
+    this.cdr.markForCheck();
   }
 
   deleteFood(id: string): void {

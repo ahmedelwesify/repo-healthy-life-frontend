@@ -1,0 +1,170 @@
+<section class="photo-card" id="meal-photo">
+  <div class="photo-head">
+    <div>
+      <h2>{{ t('foodPhotoTitle') }}</h2>
+      <p>{{ t('foodPhotoIntro') }}</p>
+    </div>
+    <span class="photo-head-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="7" width="18" height="13" rx="2.6" />
+        <path d="M9 7l1.4-2.2h3.2L15 7" />
+        <circle cx="12" cy="13.5" r="3.2" />
+      </svg>
+    </span>
+  </div>
+
+  <div class="photo-body">
+    <!-- Drop zone: drag and drop, or a click that opens the picker / camera -->
+    <label
+      class="photo-drop"
+      [class.dragging]="isDragging"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)">
+      <input
+        #fileInput
+        class="photo-input"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        capture="environment"
+        (change)="onFileSelected($event)">
+      <span class="photo-drop-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="7" width="18" height="13" rx="2.6" />
+        <path d="M9 7l1.4-2.2h3.2L15 7" />
+        <circle cx="12" cy="13.5" r="3.2" />
+      </svg>
+      </span>
+      <strong>{{ t('foodPhotoDropTitle') }}</strong>
+      <span class="photo-drop-hint">{{ t('foodPhotoDropHint') }}</span>
+    </label>
+
+    <!-- Preview panel -->
+    <div class="photo-preview">
+      <span class="photo-preview-label">{{ t('foodPhotoPreviewLabel') }}</span>
+
+      <div class="photo-file">
+        <img *ngIf="previewUrl" class="photo-thumb" [src]="previewUrl" [alt]="selectedFile?.name || t('foodPhotoTitle')">
+        <span *ngIf="!previewUrl" class="photo-thumb photo-thumb-empty" aria-hidden="true">◎</span>
+        <div class="photo-file-text">
+          <span class="photo-file-name">{{ selectedFile ? selectedFile.name : '—' }}</span>
+          <span class="photo-file-meta" *ngIf="selectedFile">
+            {{ formatSize(selectedFile.size) }} {{ t('foodPhotoSizeUnit') }} · {{ t('foodPhotoUploaded') }}
+          </span>
+          <span class="photo-file-meta" *ngIf="!selectedFile">{{ t('foodPhotoNotUploaded') }}</span>
+        </div>
+      </div>
+
+      <div class="photo-preview-actions">
+        <button type="button" class="photo-ghost" [disabled]="!selectedFile || isAnalyzing" (click)="replacePhoto()">
+          {{ t('foodPhotoReplace') }}
+        </button>
+        <button type="button" class="photo-ghost danger" [disabled]="!selectedFile || isAnalyzing" (click)="removePhoto()">
+          {{ t('foodPhotoRemove') }}
+        </button>
+      </div>
+
+      <button type="button" class="photo-primary" [disabled]="!selectedFile || isAnalyzing" (click)="analyze()">
+        <span *ngIf="isAnalyzing" class="photo-spinner" aria-hidden="true"></span>
+        {{ isAnalyzing ? t('foodPhotoAnalyzing') : t('foodPhotoAnalyze') }}
+        <span *ngIf="!isAnalyzing" class="button-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+          <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" />
+        </svg>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="photo-error" *ngIf="errorKey" role="alert">{{ t(errorKey) }}</div>
+
+  <!-- Result: every number here is an estimate from a photo -->
+  <section class="photo-result" *ngIf="result" aria-live="polite">
+    <div class="result-head">
+      <h3>{{ t('foodPhotoResultTitle') }}</h3>
+      <span class="estimate-tag">{{ t('foodPhotoEstimateTag') }}</span>
+    </div>
+
+    <div class="result-predicted">
+      <div>
+        <span class="result-label">{{ t('foodPhotoPredicted') }}</span>
+        <strong class="result-dish">{{ result.selected_dish || result.predicted_dish }}</strong>
+      </div>
+      <span class="confidence-pill">{{ percent(result.confidence) }}% {{ t('foodPhotoConfidence') }}</span>
+    </div>
+
+    <div class="result-suggestions" *ngIf="result.top_suggestions.length">
+      <span class="result-label">{{ t('foodPhotoSuggestions') }}</span>
+      <div class="chip-row">
+        <button
+          type="button"
+          class="chip"
+          *ngFor="let suggestion of result.top_suggestions"
+          [class.active]="selectedDishId === dishIdFor(suggestion.dish)"
+          [disabled]="!dishIdFor(suggestion.dish) || isAnalyzing"
+          (click)="selectDish(suggestion.dish)">
+          {{ suggestion.dish }} · {{ percent(suggestion.confidence) }}%
+        </button>
+      </div>
+    </div>
+
+    <div class="result-numbers">
+      <div class="number-cell">
+        <span class="result-label">{{ t('foodPhotoPortion') }}</span>
+        <strong>{{ multiplierLabel(portionMultiplier) }}</strong>
+        <div class="multiplier-control">
+          <button type="button" [disabled]="portionMultiplier <= minMultiplier || isAnalyzing" (click)="stepMultiplier(-1)" aria-label="-">−</button>
+          <input
+            type="range"
+            [min]="minMultiplier"
+            [max]="maxMultiplier"
+            [step]="multiplierStep"
+            [value]="portionMultiplier"
+            [disabled]="isAnalyzing"
+            (change)="setMultiplier($any($event.target).value)">
+          <button type="button" [disabled]="portionMultiplier >= maxMultiplier || isAnalyzing" (click)="stepMultiplier(1)" aria-label="+">+</button>
+        </div>
+      </div>
+      <div class="number-cell">
+        <span class="result-label">{{ t('foodPhotoGrams') }}</span>
+        <strong dir="ltr">≈ {{ result.estimated_portion_g | number:'1.0-0' }} g</strong>
+      </div>
+      <div class="number-cell">
+        <span class="result-label">{{ t('foodPhotoCalories') }}</span>
+        <strong dir="ltr">≈ {{ result.estimated_calories_kcal | number:'1.0-0' }} kcal</strong>
+      </div>
+    </div>
+
+    <p class="result-limit">{{ result.estimate_limit }}</p>
+    <p class="result-recipe" *ngIf="result.recipe_note">{{ result.recipe_note }}</p>
+    <p class="result-source">
+      {{ t('foodPhotoSource') }}:
+      <a *ngIf="result.calorie_source_url" [href]="result.calorie_source_url" target="_blank" rel="noopener noreferrer">{{ result.calorie_source }}</a>
+      <span *ngIf="!result.calorie_source_url">{{ result.calorie_source }}</span>
+    </p>
+    <p class="result-note">{{ t('foodPhotoMacroNote') }}</p>
+
+    <div class="result-log">
+      <label class="meal-field">
+        <span>{{ t('foodPhotoMeal') }}</span>
+        <select [(ngModel)]="meal">
+          <option *ngFor="let option of meals" [ngValue]="option">{{ option }}</option>
+        </select>
+      </label>
+      <button type="button" class="photo-primary log-button" [disabled]="logged" (click)="addToLog()">
+        {{ logged ? t('foodPhotoAdded') : t('foodPhotoAddToLog') }}
+      </button>
+    </div>
+  </section>
+
+  <p class="photo-hint">
+    <span class="hint-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5" />
+      <path d="M12 7.4v.1" />
+    </svg>
+    </span>
+    <span>{{ t('foodPhotoNote') }}</span>
+  </p>
+</section>

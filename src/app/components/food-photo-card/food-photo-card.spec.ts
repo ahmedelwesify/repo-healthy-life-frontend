@@ -1,0 +1,285 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+
+import { FoodPhotoCard, FoodPhotoLogPayload } from './food-photo-card';
+import { FoodPrediction } from '../../services/ai.service';
+import { TranslationService } from '../../services/translation.service';
+import { environment } from '../../../environments/environment';
+
+describe('FoodPhotoCard', () => {
+  let fixture: ComponentFixture<FoodPhotoCard>;
+  let card: FoodPhotoCard;
+  let httpMock: HttpTestingController;
+  let translation: TranslationService;
+
+  const aiBase = environment.aiBase.replace(/\/+$/, '');
+
+  const prediction: FoodPrediction = {
+    model: 'food-v1',
+    predicted_dish: 'Koshari',
+    selected_dish: 'Koshari',
+    dish_id: 'koshari',
+    confidence: 0.87,
+    portion_multiplier: 1,
+    top_suggestions: [
+      { dish: 'Koshari', confidence: 0.87 },
+      { dish: 'Hawawshi', confidence: 0.06 },
+      { dish: 'Pizza', confidence: 0.01 },
+    ],
+    reference_portion_g: 350,
+    estimated_portion_g: 525,
+    estimated_calories_kcal: 640,
+    calories_per_100g_reference: 122,
+    calorie_source: 'USDA FoodData Central',
+    calorie_source_url: 'https://fdc.nal.usda.gov/',
+    recipe_note: 'Cooked with oil and onions.',
+    estimate_limit: 'An estimate from a photo, not a measurement.',
+  };
+
+  function photo(name = 'meal.jpg', type = 'image/jpeg', bytes = 2048): File {
+    return new File([new Uint8Array(bytes)], name, { type });
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    URL.createObjectURL = vi.fn(() => 'blob:meal');
+    URL.revokeObjectURL = vi.fn();
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [FoodPhotoCard],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+
+    httpMock = TestBed.inject(HttpTestingController);
+    translation = TestBed.inject(TranslationService);
+    fixture = TestBed.createComponent(FoodPhotoCard);
+    card = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+    vi.useRealTimers();
+  });
+
+  it('rejects a file that is not JPG, PNG or WebP without calling the service', () => {
+    card.acceptFile(photo('meal.gif', 'image/gif'));
+
+    expect(card.errorKey).toBe('foodPhotoTypeError');
+    expect(card.selectedFile).toBeNull();
+    httpMock.expectNone(`${aiBase}/food/predict`);
+  });
+
+  it('rejects a photo larger than 12 MB without calling the service', () => {
+    card.acceptFile(photo('meal.jpg', 'image/jpeg', 12 * 1024 * 1024 + 1));
+
+    expect(card.errorKey).toBe('foodPhotoSizeError');
+    expect(card.selectedFile).toBeNull();
+    httpMock.expectNone(`${aiBase}/food/predict`);
+  });
+
+  it('shows a preview and the file details for a valid photo', () => {
+    card.acceptFile(photo('meal.jpg', 'image/jpeg', 2.4 * 1024 * 1024));
+
+    expect(card.errorKey).toBe('');
+    expect(card.selectedFile?.name).toBe('meal.jpg');
+    expect(card.previewUrl).toBe('blob:meal');
+    expect(card.formatSize(2.4 * 1024 * 1024)).toBe('2.4');
+  });
+
+  it('sends the photo as multipart with portion 1 and no dish override', () => {
+    card.acceptFile(photo());
+    card.analyze();
+
+    const req = httpMock.expectOne(`${aiBase}/food/predict`);
+    expect(req.request.method).toBe('POST');
+
+    const body = req.request.body as FormData;
+    expect((body.get('image') as File).name).toBe('meal.jpg');
+    expect(body.get('portion_multiplier')).toBe('1');
+    expect(body.has('dish_id_override')).toBe(false);
+
+    req.flush(prediction);
+
+    expect(card.result?.selected_dish).toBe('Koshari');
+    expect(card.isAnalyzing).toBe(false);
+    expect(card.errorKey).toBe('');
+  });
+
+  it('shows a loading state while the request is in flight', () => {
+    card.acceptFile(photo());
+    card.analyze();
+
+    expect(card.isAnalyzing).toBe(true);
+
+    const req = httpMock.expectOne(`${aiBase}/food/predict`);
+    req.flush(prediction);
+
+    expect(card.isAnalyzing).toBe(false);
+  });
+
+  it('resends the photo with dish_id_override when a suggestion chip is picked', () => {
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush(prediction);
+
+    card.selectDish('Hawawshi');
+
+    const req = httpMock.expectOne(`${aiBase}/food/predict`);
+    const body = req.request.body as FormData;
+    expect(body.get('dish_id_override')).toBe('hawawshi');
+    expect(card.selectedDishId).toBe('hawawshi');
+
+    req.flush({ ...prediction, selected_dish: 'Hawawshi', dish_id: 'hawawshi' });
+    expect(card.result?.selected_dish).toBe('Hawawshi');
+  });
+
+  it('ignores a suggestion that is not one of the accepted dish ids', () => {
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush(prediction);
+
+    card.selectDish('Pizza');
+
+    httpMock.expectNone(`${aiBase}/food/predict`);
+    expect(card.selectedDishId).toBe('koshari');
+  });
+
+  it('asks again with the new portion multiplier', () => {
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush(prediction);
+
+    card.setMultiplier(2);
+
+    const req = httpMock.expectOne(`${aiBase}/food/predict`);
+    expect((req.request.body as FormData).get('portion_multiplier')).toBe('2');
+    req.flush({
+      ...prediction,
+      portion_multiplier: 2,
+      estimated_portion_g: 700,
+      estimated_calories_kcal: 853,
+    });
+
+    expect(card.portionMultiplier).toBe(2);
+    expect(card.result?.estimated_calories_kcal).toBe(853);
+  });
+
+  it('keeps the multiplier between 0.25 and 4', () => {
+    card.acceptFile(photo());
+
+    card.setMultiplier(9);
+    expect(card.portionMultiplier).toBe(4);
+
+    card.setMultiplier(0.1);
+    expect(card.portionMultiplier).toBe(0.25);
+  });
+
+  it('maps 400, 413, 422, 503 and a network failure to error keys', () => {
+    const cases: Array<{ status: number; key: string }> = [
+      { status: 400, key: 'foodPhotoBadRequest' },
+      { status: 413, key: 'foodPhotoTooLarge' },
+      { status: 422, key: 'foodPhotoUnsupported' },
+      { status: 503, key: 'foodPhotoUnavailable' },
+    ];
+
+    for (const item of cases) {
+      card.acceptFile(photo());
+      card.analyze();
+      httpMock
+        .expectOne(`${aiBase}/food/predict`)
+        .flush({ detail: 'error' }, { status: item.status, statusText: 'Error' });
+
+      expect(card.errorKey).toBe(item.key);
+      expect(card.isAnalyzing).toBe(false);
+    }
+
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).error(new ProgressEvent('error'));
+
+    expect(card.errorKey).toBe('foodPhotoOffline');
+  });
+
+  it('shows the timeout message when the service does not answer within 12 s', () => {
+    vi.useFakeTimers();
+    card.acceptFile(photo());
+    card.analyze();
+
+    const open = httpMock.match(`${aiBase}/food/predict`);
+    expect(open.length).toBe(1);
+
+    vi.advanceTimersByTime(12000);
+
+    expect(card.errorKey).toBe('foodPhotoTimeout');
+    expect(card.isAnalyzing).toBe(false);
+    // The timed-out upload is aborted, so the backend should hold nothing to flush.
+    expect(httpMock.match(`${aiBase}/food/predict`).length).toBe(0);
+    httpMock.match(`${aiBase}/food/predict`).forEach((request) => request.flush(prediction));
+  });
+
+  it('emits the estimate for the daily log with grams and calories', () => {
+    let payload: FoodPhotoLogPayload | undefined;
+    card.estimateAdded.subscribe((value) => (payload = value));
+
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush(prediction);
+
+    card.meal = 'Lunch';
+    card.addToLog();
+
+    expect(payload?.dishId).toBe('koshari');
+    expect(payload?.name).toBe('Koshari');
+    expect(payload?.quantity).toBe(525);
+    expect(payload?.meal).toBe('Lunch');
+    expect(payload?.nutrients.calories).toBe(640);
+    expect(payload?.nutrients.fiber).toBeNull();
+    expect(card.logged).toBe(true);
+  });
+
+  it('clears the photo, the result and the errors on remove', () => {
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush(prediction);
+
+    card.removePhoto();
+
+    expect(card.selectedFile).toBeNull();
+    expect(card.previewUrl).toBeNull();
+    expect(card.result).toBeNull();
+    expect(card.errorKey).toBe('');
+    expect(card.portionMultiplier).toBe(1);
+  });
+
+  it('keeps the analyze button disabled until a photo is chosen', () => {
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('.photo-primary') as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+
+    card.acceptFile(photo());
+    fixture.detectChanges();
+
+    expect(button.disabled).toBe(false);
+  });
+
+  it('renders the result block with the dish, the estimate label and the source', () => {
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush(prediction);
+
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    expect(text).toContain('Koshari');
+    expect(text).toContain(translation.translate('foodPhotoEstimateTag'));
+    expect(text).toContain(translation.translate('foodPhotoCalories'));
+    expect(text).toContain('USDA FoodData Central');
+  });
+});
