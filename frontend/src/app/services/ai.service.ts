@@ -21,6 +21,11 @@ export interface WaterPrediction {
 /** One row of the model's alternative dishes in the food response. */
 export interface FoodSuggestion {
   dish: string;
+  /**
+   * Catalog id for this dish. The service sends it, so a correction chip sends
+   * back exactly the id the service knows instead of deriving one from the name.
+   */
+  dish_id?: string;
   confidence: number;
 }
 
@@ -70,8 +75,8 @@ export class AiService {
    * @param file the meal photo (camera or gallery, JPG/PNG/WebP, under 12 MB)
    * @param portionMultiplier optional portion size, 0.25 to 4.0, default 1.0
    * @param dishIdOverride optional dish the user picked to correct the model.
-   *   Valid values: fattah_beef, ful_medames, hawawshi, koshari, kunafa,
-   *   mahshi_kousa, baked_sweet_potato, taameya, umm_ali.
+   *   Any dish id from GET /v1/catalog/dishes, e.g. koshari, ful_medames,
+   *   fattah, taameya.
    */
   predictFood(
     file: File,

@@ -150,6 +150,25 @@ describe('FoodPhotoCard', () => {
     expect(card.selectedDishId).toBe('koshari');
   });
 
+  it('sends the dish id the service sent, even for a dish the name map does not know', () => {
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush({
+      ...prediction,
+      top_suggestions: [
+        { dish: 'Molokhia', dish_id: 'molokhia', confidence: 0.6 },
+        { dish: 'Koshari', dish_id: 'koshari', confidence: 0.3 },
+      ],
+    });
+
+    card.selectDish(card.result!.top_suggestions[0]);
+
+    const req = httpMock.expectOne(`${aiBase}/food/predict`);
+    expect((req.request.body as FormData).get('dish_id_override')).toBe('molokhia');
+    expect(card.selectedDishId).toBe('molokhia');
+    req.flush(prediction);
+  });
+
   it('asks again with the new portion multiplier', () => {
     card.acceptFile(photo());
     card.analyze();

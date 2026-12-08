@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TimeoutError, catchError, finalize, of, timeout } from 'rxjs';
 
-import { AiService, FoodPrediction } from '../../services/ai.service';
+import { AiService, FoodPrediction, FoodSuggestion } from '../../services/ai.service';
 import { TranslationService } from '../../services/translation.service';
 
 type PhotoMeal = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
@@ -42,15 +42,18 @@ const MIN_MULTIPLIER = 0.25;
 const MAX_MULTIPLIER = 4;
 const MULTIPLIER_STEP = 0.25;
 
-/** The dish ids POST /food/predict accepts as dish_id_override. */
+/**
+ * The dish ids POST /food/predict accepts as dish_id_override: catalog ids from
+ * the AI service. This list is only the fallback for a response whose
+ * suggestions carry no dish_id; when the service sends one, that id is used.
+ */
 const DISH_IDS = [
-  'fattah_beef',
+  'fattah',
   'ful_medames',
   'hawawshi',
   'koshari',
   'kunafa',
   'mahshi_kousa',
-  'baked_sweet_potato',
   'taameya',
   'umm_ali',
 ];
@@ -68,15 +71,15 @@ const DISH_ALIASES: Record<string, string> = {
   tameya: 'taameya',
   mahshi: 'mahshi_kousa',
   mahshi_kousa: 'mahshi_kousa',
-  sweet_potato: 'baked_sweet_potato',
-  baked_sweet_potato: 'baked_sweet_potato',
   om_ali: 'umm_ali',
   omm_ali: 'umm_ali',
   umm_ali: 'umm_ali',
   kunafa: 'kunafa',
   knafeh: 'kunafa',
-  fattah: 'fattah_beef',
-  fattah_beef: 'fattah_beef',
+  // The AI service calls this dish fattah; fattah_beef is the older service's id
+  // for the same dish, kept so an older response still maps.
+  fattah: 'fattah',
+  fattah_beef: 'fattah',
   hawawshi: 'hawawshi',
   hawashi: 'hawawshi',
 };
@@ -227,11 +230,22 @@ export class FoodPhotoCard implements OnDestroy {
   }
 
   /** A suggestion chip: resend the same photo with dish_id_override. */
-  selectDish(dishName: string): void {
-    const dishId = this.dishIdFor(dishName);
+  selectDish(suggestion: FoodSuggestion | string): void {
+    const dishId = this.idFor(suggestion);
     if (!dishId || !this.selectedFile || this.isAnalyzing) return;
     this.selectedDishId = dishId;
     this.runAnalysis(this.selectedFile, this.portionMultiplier, dishId);
+  }
+
+  /** The id a suggestion chip would send, or null when it has none. */
+  suggestionId(suggestion: FoodSuggestion): string | null {
+    return this.idFor(suggestion);
+  }
+
+  /** Prefer the id the service sent; fall back to the name map for older responses. */
+  private idFor(suggestion: FoodSuggestion | string): string | null {
+    if (typeof suggestion === 'string') return this.dishIdFor(suggestion);
+    return suggestion.dish_id ?? this.dishIdFor(suggestion.dish);
   }
 
   /** The portion multiplier is part of the request, so changing it asks again. */

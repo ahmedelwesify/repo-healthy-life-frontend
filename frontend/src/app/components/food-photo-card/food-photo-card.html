@@ -100,9 +100,9 @@
           type="button"
           class="chip"
           *ngFor="let suggestion of result.top_suggestions"
-          [class.active]="selectedDishId === dishIdFor(suggestion.dish)"
-          [disabled]="!dishIdFor(suggestion.dish) || isAnalyzing"
-          (click)="selectDish(suggestion.dish)">
+          [class.active]="selectedDishId === suggestionId(suggestion)"
+          [disabled]="!suggestionId(suggestion) || isAnalyzing"
+          (click)="selectDish(suggestion)">
           {{ suggestion.dish }} · {{ percent(suggestion.confidence) }}%
         </button>
       </div>
