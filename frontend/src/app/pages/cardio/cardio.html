@@ -83,7 +83,7 @@
   <div class="activity-stat-card">
     <div class="stat-icon"><hl-icon name="clock" [size]="18" /></div>
     <div>
-      <h3>{{ weekTotalMinutes }}</h3>
+      <h3>{{ weekTotalMinutes ?? '—' }}</h3>
       <p>{{ translation.translate('cardioWeeklyDuration') }}</p>
       <small>{{ translation.translate('cardioMinutes') }}</small>
     </div>
@@ -106,6 +106,9 @@
   </div>
 
 </div>
+
+<!-- The four cards do not all come from the same place, so say which is which. -->
+<p class="activity-local-note">{{ translation.translate('cardioSummarySourceNote') }}</p>
 
 <div class="cardio-week-days" *ngIf="weekDays.length">
   <div class="cardio-week-day" *ngFor="let day of weekDays; trackBy: trackByIdentity">

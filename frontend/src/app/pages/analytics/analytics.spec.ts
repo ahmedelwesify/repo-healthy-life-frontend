@@ -2,6 +2,33 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { Analytics } from './analytics';
+import { DailyMetricsService, DailyMetricsSnapshot } from '../../services/daily-metrics.service';
+
+/**
+ * Water and sleep live on the backend now, so the spec supplies them the same
+ * way the page receives them instead of writing the dead localStorage keys.
+ */
+class FakeDailyMetrics {
+  snapshot: DailyMetricsSnapshot = {
+    waterByDate: new Map<string, number>(),
+    sleepByDate: new Map<string, number | null>(),
+    loadedWater: true,
+    loadedSleep: true,
+  };
+
+  load(): Promise<DailyMetricsSnapshot> {
+    return Promise.resolve(this.snapshot);
+  }
+
+  invalidate(): void {
+    this.snapshot = {
+      waterByDate: new Map<string, number>(),
+      sleepByDate: new Map<string, number | null>(),
+      loadedWater: this.snapshot.loadedWater,
+      loadedSleep: this.snapshot.loadedSleep,
+    };
+  }
+}
 
 function dateKey(offsetDays: number): string {
   const date = new Date();
@@ -32,30 +59,45 @@ function food(name: string, calories: number, protein: number, carbs: number, fa
 describe('Analytics', () => {
   let fixture: ComponentFixture<Analytics>;
   let component: Analytics;
+  let metrics: FakeDailyMetrics;
 
-  function create(): void {
+  async function create(): Promise<void> {
     fixture = TestBed.createComponent(Analytics);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    await fixture.whenStable();
+    // The water and sleep read resolves after the first render, so draw again.
+    fixture.detectChanges();
+  }
+
+  /** Water and sleep as the API reports them, keyed by local YYYY-MM-DD. */
+  function serverMetrics(water: Record<string, number> = {}, sleep: Record<string, number> = {}): void {
+    metrics.snapshot = {
+      waterByDate: new Map(Object.entries(water)),
+      sleepByDate: new Map(Object.entries(sleep)),
+      loadedWater: true,
+      loadedSleep: true,
+    };
   }
 
   beforeEach(async () => {
     localStorage.clear();
+    metrics = new FakeDailyMetrics();
 
     await TestBed.configureTestingModule({
       imports: [Analytics],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), { provide: DailyMetricsService, useValue: metrics }],
     }).compileComponents();
   });
 
-  it('should create', () => {
-    create();
+  it('should create', async () => {
+    await create();
 
     expect(component).toBeTruthy();
   });
 
-  it('shows empty summaries when nothing has been logged', () => {
-    create();
+  it('shows empty summaries when nothing has been logged', async () => {
+    await create();
 
     expect(component.days.length).toBe(7);
     expect(component.summary.daysWithMeals).toBe(0);
@@ -67,7 +109,7 @@ describe('Analytics', () => {
     expect(component.hasMacroData).toBe(false);
   });
 
-  it('aggregates the entries logged for each day', () => {
+  it('aggregates the entries logged for each day', async () => {
     localStorage.setItem(
       'healthy-life-nutrition-log-v1',
       JSON.stringify([
@@ -77,20 +119,7 @@ describe('Analytics', () => {
       ])
     );
 
-    localStorage.setItem(
-      `healthyLifeWaterEntries_${dateKey(0)}`,
-      JSON.stringify([
-        { id: 1, amountMl: 1200, createdAt: '09:00' },
-        { id: 2, amountMl: 800, createdAt: '13:00' },
-      ])
-    );
-
-    localStorage.setItem(
-      'healthy-life-sleep-records',
-      JSON.stringify([
-        { id: 1, sleepTime: '23:00', wakeTime: '06:30', duration: 7.5, date: dateKey(0), quality: 'good' },
-      ])
-    );
+    serverMetrics({ [dateKey(0)]: 2000 }, { [dateKey(0)]: 7.5 });
 
     localStorage.setItem(
       'healthyLifeCardioActivities',
@@ -99,7 +128,7 @@ describe('Analytics', () => {
 
     localStorage.setItem('healthyLifeGoals', JSON.stringify({ waterGoal: 2, sleepGoal: 8 }));
 
-    create();
+    await create();
 
     const today = component.days[component.days.length - 1];
 
@@ -120,25 +149,25 @@ describe('Analytics', () => {
     expect(component.hasMacroData).toBe(true);
   });
 
-  it('excludes entries older than the selected range', () => {
+  it('excludes entries older than the selected range', async () => {
     localStorage.setItem(
       'healthy-life-nutrition-log-v1',
       JSON.stringify([food('Old meal', 900, 20, 60, 20, dateKey(10))])
     );
 
-    create();
+    await create();
 
     expect(component.summary.daysWithMeals).toBe(0);
     expect(component.summary.highestCalories).toBe(0);
   });
 
-  it('switches between the 7 and 30 day ranges', () => {
+  it('switches between the 7 and 30 day ranges', async () => {
     localStorage.setItem(
       'healthy-life-nutrition-log-v1',
       JSON.stringify([food('Meal', 600, 20, 60, 20, dateKey(20))])
     );
 
-    create();
+    await create();
 
     expect(component.rangeDays).toBe(7);
     expect(component.days.length).toBe(7);
@@ -154,7 +183,7 @@ describe('Analytics', () => {
     expect(component.days.length).toBe(7);
   });
 
-  it('leaves a gap in the calorie line for days without meals', () => {
+  it('leaves a gap in the calorie line for days without meals', async () => {
     localStorage.setItem(
       'healthy-life-nutrition-log-v1',
       JSON.stringify([
@@ -163,7 +192,7 @@ describe('Analytics', () => {
       ])
     );
 
-    create();
+    await create();
 
     expect(component.calorieSegments.length).toBe(2);
     expect(component.calorieSegments[0].line.startsWith('M')).toBe(true);
@@ -172,21 +201,21 @@ describe('Analytics', () => {
     expect(component.calorieGrid.length).toBe(5);
   });
 
-  it('builds one connected segment when every day has meals', () => {
+  it('builds one connected segment when every day has meals', async () => {
     const log = [0, 1, 2, 3, 4, 5, 6].map(offset =>
       food(`Meal ${offset}`, 500 + offset * 10, 20, 60, 20, dateKey(offset))
     );
 
     localStorage.setItem('healthy-life-nutrition-log-v1', JSON.stringify(log));
 
-    create();
+    await create();
 
     expect(component.calorieSegments.length).toBe(1);
     expect(component.calorieSegments[0].area.length).toBeGreaterThan(0);
     expect(component.calorieDots.length).toBe(7);
   });
 
-  it('compares the selected period with the one before it', () => {
+  it('compares the selected period with the one before it', async () => {
     const log = [
       food('This week', 1000, 20, 60, 20, dateKey(0)),
       food('Last week', 500, 20, 60, 20, dateKey(8)),
@@ -194,7 +223,7 @@ describe('Analytics', () => {
 
     localStorage.setItem('healthy-life-nutrition-log-v1', JSON.stringify(log));
 
-    create();
+    await create();
 
     expect(component.summary.avgCalories).toBe(1000);
     expect(component.previousSummary.avgCalories).toBe(500);
@@ -202,10 +231,10 @@ describe('Analytics', () => {
     expect(component.formatPercent(component.calorieChangePct)).toBe('+100%');
   });
 
-  it('records the profile weight once per day', () => {
+  it('records the profile weight once per day', async () => {
     localStorage.setItem('healthyLifeProfile', JSON.stringify({ currentWeightKg: 82.4 }));
 
-    create();
+    await create();
 
     const stored = JSON.parse(localStorage.getItem('healthy-life-weight-history-v1') ?? '[]');
 
@@ -216,7 +245,7 @@ describe('Analytics', () => {
     expect(component.weightPoints.length).toBe(1);
   });
 
-  it('charts weight when two days are recorded', () => {
+  it('charts weight when two days are recorded', async () => {
     localStorage.setItem('healthyLifeProfile', JSON.stringify({ currentWeightKg: 80 }));
     localStorage.setItem(
       'healthy-life-weight-history-v1',
@@ -226,7 +255,7 @@ describe('Analytics', () => {
       ])
     );
 
-    create();
+    await create();
 
     expect(component.weightPoints.length).toBe(3);
     expect(component.weightChangeKg).toBe(-2.5);
@@ -235,24 +264,21 @@ describe('Analytics', () => {
     expect(component.weightMax).toBeGreaterThan(component.weightMin);
   });
 
-  it('does not duplicate today\'s weight snapshot', () => {
+  it('does not duplicate today\'s weight snapshot', async () => {
     localStorage.setItem('healthyLifeProfile', JSON.stringify({ currentWeightKg: 80 }));
 
-    create();
-    create();
+    await create();
+    await create();
 
     const stored = JSON.parse(localStorage.getItem('healthy-life-weight-history-v1') ?? '[]');
 
     expect(stored.length).toBe(1);
   });
 
-  it('counts habit levels per day', () => {
-    localStorage.setItem(
-      `healthyLifeWaterEntries_${dateKey(1)}`,
-      JSON.stringify([{ id: 1, amountMl: 500, createdAt: '10:00' }])
-    );
+  it('counts habit levels per day', async () => {
+    serverMetrics({ [dateKey(1)]: 500 });
 
-    create();
+    await create();
 
     const yesterday = component.days[component.days.length - 2];
 
@@ -260,14 +286,11 @@ describe('Analytics', () => {
     expect(component.habitLevel(component.days[0])).toBe(0);
   });
 
-  it('keeps the water scale above both the goal and the biggest day', () => {
+  it('keeps the water scale above both the goal and the biggest day', async () => {
     localStorage.setItem('healthyLifeGoals', JSON.stringify({ waterGoal: 2 }));
-    localStorage.setItem(
-      `healthyLifeWaterEntries_${dateKey(0)}`,
-      JSON.stringify([{ id: 1, amountMl: 3000, createdAt: '10:00' }])
-    );
+    serverMetrics({ [dateKey(0)]: 3000 });
 
-    create();
+    await create();
 
     expect(component.waterMax).toBeGreaterThanOrEqual(3000);
     expect(component.waterGoalBottom).toBeGreaterThan(0);
@@ -275,8 +298,8 @@ describe('Analytics', () => {
     expect(component.waterBarHeight(component.days[6])).toBeGreaterThan(0);
   });
 
-  it('uses a narrower chart viewBox on small screens', () => {
-    create();
+  it('uses a narrower chart viewBox on small screens', async () => {
+    await create();
 
     const wide = component.chart.width;
 
@@ -286,12 +309,31 @@ describe('Analytics', () => {
     expect(component.chart.height).toBeGreaterThan(0);
   });
 
-  it('handles malformed storage without throwing', () => {
+  it('says water and sleep could not be loaded instead of showing zero', async () => {
+    metrics.snapshot = {
+      waterByDate: new Map<string, number>(),
+      sleepByDate: new Map<string, number | null>(),
+      loadedWater: false,
+      loadedSleep: false,
+    };
+
+    await create();
+
+    expect(component.waterUnavailable).toBe(true);
+    expect(component.sleepUnavailable).toBe(true);
+    expect(component.summary.waterAvgMl).toBe(0);
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    expect(text).toContain(component.t('dashLoadFailed'));
+    expect(text).toContain(component.t('dashLoadFailedHint'));
+  });
+
+  it('handles malformed storage without throwing', async () => {
     localStorage.setItem('healthy-life-nutrition-log-v1', 'not-json');
-    localStorage.setItem('healthy-life-sleep-records', '{"a":1}');
     localStorage.setItem('healthyLifeCardioActivities', 'null');
 
-    create();
+    await create();
 
     expect(component.days.length).toBe(7);
     expect(component.summary.daysWithMeals).toBe(0);

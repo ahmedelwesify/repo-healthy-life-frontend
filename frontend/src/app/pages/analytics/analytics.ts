@@ -25,21 +25,6 @@ interface StoredNutritionFood {
   loggedAt: string;
 }
 
-interface WaterEntry {
-  id: number;
-  amountMl: number;
-  createdAt: string;
-}
-
-interface SleepRecord {
-  id: number;
-  sleepTime: string;
-  wakeTime: string;
-  duration: number;
-  date: string;
-  quality: string;
-}
-
 interface CardioActivity {
   id: number;
   exerciseName: string;
@@ -152,9 +137,7 @@ export class Analytics implements OnInit, OnDestroy {
   }
 
   private readonly nutritionKey = 'healthy-life-nutrition-log-v1';
-  private readonly sleepKey = 'healthy-life-sleep-records';
   private readonly cardioKey = 'healthyLifeCardioActivities';
-  private readonly waterKeyPrefix = 'healthyLifeWaterEntries_';
   private readonly goalsKey = 'healthyLifeGoals';
   private readonly profileKey = 'healthyLifeProfile';
   private readonly weightHistoryKey = 'healthy-life-weight-history-v1';
@@ -165,8 +148,10 @@ export class Analytics implements OnInit, OnDestroy {
   /** Water and sleep as the backend holds them, keyed by local YYYY-MM-DD. */
   private waterByDate = new Map<string, number>();
   private sleepByDate = new Map<string, number | null>();
-  private waterFromServer = false;
-  private sleepFromServer = false;
+  /** True when the water read from the API failed: the page says so instead of showing zero. */
+  waterUnavailable = false;
+  /** True when the sleep read from the API failed: the page says so instead of showing zero. */
+  sleepUnavailable = false;
 
   readonly rangeOptions = [
     { days: 7, key: 'anaRange7' },
@@ -266,14 +251,10 @@ export class Analytics implements OnInit, OnDestroy {
   private async loadServerMetrics(): Promise<void> {
     const snapshot = await this.metrics.load();
 
-    if (!snapshot.loadedWater && !snapshot.loadedSleep) {
-      return;
-    }
-
     this.waterByDate = snapshot.waterByDate;
     this.sleepByDate = snapshot.sleepByDate;
-    this.waterFromServer = snapshot.loadedWater;
-    this.sleepFromServer = snapshot.loadedSleep;
+    this.waterUnavailable = !snapshot.loadedWater;
+    this.sleepUnavailable = !snapshot.loadedSleep;
 
     this.rebuild();
     this.cdr.markForCheck();
@@ -362,7 +343,6 @@ export class Analytics implements OnInit, OnDestroy {
 
   loadDays(count: number): AnalyticsDay[] {
     const nutrition = this.readStorage<StoredNutritionFood[]>(this.nutritionKey);
-    const sleep = this.readStorage<SleepRecord[]>(this.sleepKey);
     const cardio = this.readStorage<CardioActivity[]>(this.cardioKey);
     const goals = this.readStorage<UserGoals>(this.goalsKey);
     const profile = this.readStorage<UserGoals>(this.profileKey);
@@ -374,7 +354,6 @@ export class Analytics implements OnInit, OnDestroy {
         : 2500;
 
     const nutritionLog = Array.isArray(nutrition) ? nutrition : [];
-    const sleepRecords = Array.isArray(sleep) ? sleep : [];
     const cardioRecords = Array.isArray(cardio) ? cardio : [];
 
     const days: AnalyticsDay[] = [];
@@ -407,23 +386,10 @@ export class Analytics implements OnInit, OnDestroy {
       const carbs = this.sumMacro(dailyFoods, 'carbs');
       const fat = this.sumMacro(dailyFoods, 'fat');
 
-      const waterEntries = this.readStorage<WaterEntry[]>(`${this.waterKeyPrefix}${key}`);
-      const waterMl = this.waterFromServer
-        ? this.waterByDate.get(key) ?? 0
-        : this.sumWater(waterEntries);
-
-      let sleepHours: number | null;
-
-      if (this.sleepFromServer) {
-        sleepHours = this.sleepByDate.get(key) ?? null;
-      } else {
-        const sleepRecord = sleepRecords.find(record => record?.date === key);
-        const sleepDuration = sleepRecord ? Number(sleepRecord.duration) : NaN;
-        sleepHours =
-          Number.isFinite(sleepDuration) && sleepDuration > 0 && sleepDuration <= 24
-            ? sleepDuration
-            : null;
-      }
+      // Water and sleep only exist on the backend. The old localStorage keys are
+      // not written by any page, so reading them would show a confident zero.
+      const waterMl = this.waterByDate.get(key) ?? 0;
+      const sleepHours = this.sleepByDate.get(key) ?? null;
 
       const cardioMinutes = cardioRecords
         .filter(activity => activity?.date === key)
@@ -474,18 +440,6 @@ export class Analytics implements OnInit, OnDestroy {
       const value = Number(food.nutrients?.[nutrient]);
 
       return total + (Number.isFinite(value) && value > 0 ? value : 0);
-    }, 0);
-  }
-
-  private sumWater(entries: WaterEntry[] | null): number {
-    if (!Array.isArray(entries)) {
-      return 0;
-    }
-
-    return entries.reduce((total, entry) => {
-      const amount = Number(entry?.amountMl);
-
-      return total + (Number.isFinite(amount) && amount > 0 ? amount : 0);
     }, 0);
   }
 

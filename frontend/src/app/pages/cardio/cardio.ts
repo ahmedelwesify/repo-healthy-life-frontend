@@ -204,7 +204,11 @@ private getApiErrorMessage(error: unknown): string {
 get todayDone(): boolean { return this.todayState?.isDone ?? false; }
 get todayDurationMinutes(): number | null { return this.todayState?.durationMinutes ?? null; }
 get weekDays(): CardioWeekDay[] { return this.weeklyDays ?? []; }
-get weekTotalMinutes(): number { return this.serverWeeklyTotal ?? 0; }
+/**
+ * The week's minutes as the account on the server holds them. Null when that
+ * read failed, so the card can say so instead of showing a confident zero.
+ */
+get weekTotalMinutes(): number | null { return this.serverWeeklyTotal; }
 
 private getLocalToday(): string {
   const now = new Date();
@@ -425,13 +429,6 @@ private estimateCalories(type: CardioExercise['type'], durationMinutes: number, 
     }
   }
   return Math.round(0.0175 * met * weightKg * durationMinutes);
-}
-
-get totalDuration(): number {
-return this.serverWeeklyTotal ?? this.recentActivities.reduce(
-(total, activity) => total + activity.duration,
-0
-);
 }
 
 get totalDistance(): number {

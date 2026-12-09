@@ -59,24 +59,34 @@
           <span class="kpi-label">{{ t('anaAvgWater') }}</span>
         </div>
 
-        <div class="kpi-value">
-          <strong>{{ (summary.waterAvgMl / 1000).toFixed(1) }}</strong>
-          <span>{{ t('unitLiters') }}</span>
-        </div>
+        @if (waterUnavailable) {
+          <div class="kpi-value">
+            <strong>{{ t('dashLoadFailed') }}</strong>
+          </div>
 
-        <div class="kpi-foot">
-          @if (waterChangePct !== null) {
-            <span
-              class="kpi-delta"
-              dir="ltr"
-              [class.up]="waterChangePct > 0"
-              [class.down]="waterChangePct < 0"
-            >{{ formatPercent(waterChangePct) }}</span>
-          }
-          <span class="kpi-caption">
-            {{ summary.waterGoalPct }}% {{ t('anaGoalDays') }}
-          </span>
-        </div>
+          <div class="kpi-foot">
+            <span class="kpi-caption">{{ t('dashLoadFailedHint') }}</span>
+          </div>
+        } @else {
+          <div class="kpi-value">
+            <strong>{{ (summary.waterAvgMl / 1000).toFixed(1) }}</strong>
+            <span>{{ t('unitLiters') }}</span>
+          </div>
+
+          <div class="kpi-foot">
+            @if (waterChangePct !== null) {
+              <span
+                class="kpi-delta"
+                dir="ltr"
+                [class.up]="waterChangePct > 0"
+                [class.down]="waterChangePct < 0"
+              >{{ formatPercent(waterChangePct) }}</span>
+            }
+            <span class="kpi-caption">
+              {{ summary.waterGoalPct }}% {{ t('anaGoalDays') }}
+            </span>
+          </div>
+        }
       </article>
 
       <article class="kpi-card kpi-sleep" hlReveal [hlRevealDelay]="80">
@@ -85,24 +95,34 @@
           <span class="kpi-label">{{ t('anaAvgSleep') }}</span>
         </div>
 
-        <div class="kpi-value">
-          <strong>{{ formatHours(summary.sleepAvgHours) }}</strong>
-          <span>{{ t('unitHours') }}</span>
-        </div>
+        @if (sleepUnavailable) {
+          <div class="kpi-value">
+            <strong>{{ t('dashLoadFailed') }}</strong>
+          </div>
 
-        <div class="kpi-foot">
-          @if (sleepChangePct !== null) {
-            <span
-              class="kpi-delta"
-              dir="ltr"
-              [class.up]="sleepChangePct > 0"
-              [class.down]="sleepChangePct < 0"
-            >{{ formatPercent(sleepChangePct) }}</span>
-          }
-          <span class="kpi-caption">
-            <span dir="ltr">{{ summary.sleepNights }}/{{ summary.days }}</span> {{ t('anaNightsLogged') }}
-          </span>
-        </div>
+          <div class="kpi-foot">
+            <span class="kpi-caption">{{ t('dashLoadFailedHint') }}</span>
+          </div>
+        } @else {
+          <div class="kpi-value">
+            <strong>{{ formatHours(summary.sleepAvgHours) }}</strong>
+            <span>{{ t('unitHours') }}</span>
+          </div>
+
+          <div class="kpi-foot">
+            @if (sleepChangePct !== null) {
+              <span
+                class="kpi-delta"
+                dir="ltr"
+                [class.up]="sleepChangePct > 0"
+                [class.down]="sleepChangePct < 0"
+              >{{ formatPercent(sleepChangePct) }}</span>
+            }
+            <span class="kpi-caption">
+              <span dir="ltr">{{ summary.sleepNights }}/{{ summary.days }}</span> {{ t('anaNightsLogged') }}
+            </span>
+          </div>
+        }
       </article>
 
       <article class="kpi-card kpi-weight" hlReveal [hlRevealDelay]="120">
@@ -250,15 +270,25 @@
             <p class="section-description">{{ t('anaWaterChartSub') }}</p>
           </div>
 
-          <div class="panel-metrics">
-            <div class="panel-metric">
-              <span>{{ t('anaGoalDaysShort') }}</span>
-              <strong dir="ltr">{{ summary.waterGoalDays }}/{{ summary.days }}</strong>
+          @if (!waterUnavailable) {
+            <div class="panel-metrics">
+              <div class="panel-metric">
+                <span>{{ t('anaGoalDaysShort') }}</span>
+                <strong dir="ltr">{{ summary.waterGoalDays }}/{{ summary.days }}</strong>
+              </div>
             </div>
-          </div>
+          }
         </div>
 
-        @if (summary.waterAvgMl === 0) {
+        @if (waterUnavailable) {
+          <div class="empty-state">
+            <span class="empty-state-icon" aria-hidden="true"><hl-icon name="drop" /></span>
+            <div class="empty-state-copy">
+              <strong>{{ t('dashLoadFailed') }}</strong>
+              <p>{{ t('dashLoadFailedHint') }}</p>
+            </div>
+          </div>
+        } @else if (summary.waterAvgMl === 0) {
           <div class="empty-state">
             <span class="empty-state-icon" aria-hidden="true"><hl-icon name="drop" /></span>
             <div class="empty-state-copy">
