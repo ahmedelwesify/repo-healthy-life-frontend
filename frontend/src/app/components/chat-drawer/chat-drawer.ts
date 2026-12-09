@@ -6,6 +6,7 @@ import { Subscription, timeout } from 'rxjs';
 import { AiService, ChatProfile, ChatReply } from '../../services/ai.service';
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
+import { trackByIdentity } from '../../shared/track-by';
 
 /**
  * A reply that has not arrived by now is not coming: the service loads its
@@ -42,6 +43,8 @@ export class ChatDrawer implements OnDestroy {
   isThinking = false;
   draft = '';
   messages: ChatMessage[] = [];
+
+  readonly trackByIdentity = trackByIdentity;
   topics: string[] = [];
   /** Set when the service fired a safety referral: the drawer stops taking messages. */
   blocked = false;

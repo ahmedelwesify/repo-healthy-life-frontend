@@ -113,7 +113,7 @@
 
         <div class="voice-bars" aria-hidden="true">
           <span
-            *ngFor="let bar of levelBars"
+            *ngFor="let bar of levelBars; trackBy: trackByIdentity"
             class="voice-bar"
             [style.height.%]="12 + bar * 88"></span>
         </div>

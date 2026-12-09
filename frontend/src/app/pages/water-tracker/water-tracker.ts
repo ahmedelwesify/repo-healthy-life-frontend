@@ -1,6 +1,7 @@
 import { HlIcon } from '../../shared/hl-icon';
 import { CommonModule, DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 
@@ -50,6 +51,7 @@ interface TodayWaterData {
   styleUrl: './water-tracker.css',
 })
 export class WaterTracker implements OnInit, OnDestroy {
+  private readonly destroyRef = inject(DestroyRef);
   /** Keeps list rows stable when the data changes. */
   readonly trackByIdentity = trackByIdentity;
 
@@ -195,7 +197,7 @@ export class WaterTracker implements OnInit, OnDestroy {
       return;
     }
 
-    this.ai.predictWater(request).subscribe({
+    this.ai.predictWater(request).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (target) => {
         // The drinking-water figure: the block sits next to the goal this page
         // measures, and the service's total also counts the water in food.
@@ -292,7 +294,7 @@ export class WaterTracker implements OnInit, OnDestroy {
       }
     };
 
-    this.http.get<unknown>(`${this.apiBase}/api/Water/today`).subscribe({
+    this.http.get<unknown>(`${this.apiBase}/api/Water/today`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response) => {
         try {
           const today = this.parseTodayData(response);
@@ -322,7 +324,7 @@ export class WaterTracker implements OnInit, OnDestroy {
       },
     });
 
-    this.http.get<unknown>(`${this.apiBase}/api/Water/weekly`).subscribe({
+    this.http.get<unknown>(`${this.apiBase}/api/Water/weekly`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response) => {
         try {
           const weekly = this.parseWeeklyData(response);
@@ -513,7 +515,7 @@ export class WaterTracker implements OnInit, OnDestroy {
 
     this.errorMessage = '';
     this.successMessage = '';
-    this.http.post<unknown>(`${this.apiBase}/api/Water`, { amountMl: validAmount }).subscribe({
+    this.http.post<unknown>(`${this.apiBase}/api/Water`, { amountMl: validAmount }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response: unknown) => {
         if (this.isApiFailure(response)) {
           this.errorMessage = this.t('waterApiError');
@@ -542,7 +544,7 @@ export class WaterTracker implements OnInit, OnDestroy {
 
     this.errorMessage = '';
     this.successMessage = '';
-    this.http.delete<unknown>(`${this.apiBase}/api/Water/${id}`).subscribe({
+    this.http.delete<unknown>(`${this.apiBase}/api/Water/${id}`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response: unknown) => {
         if (this.isApiFailure(response)) {
           this.errorMessage = this.t('waterApiError');

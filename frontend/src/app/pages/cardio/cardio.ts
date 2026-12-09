@@ -1,5 +1,6 @@
 import { HlIcon } from '../../shared/hl-icon';
-import { ChangeDetectorRef, Component, ElementRef, HostListener, inject, OnInit, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, inject, OnInit, viewChild, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -72,6 +73,7 @@ templateUrl: './cardio.html',
 styleUrl: './cardio.css',
 })
 export class Cardio implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   /** Keeps list rows stable when the data changes. */
   readonly trackByIdentity = trackByIdentity;
 
@@ -102,7 +104,7 @@ private loadCardioData(): void {
       this.cdr.markForCheck();
     }
   };
-  this.http.get<unknown>(`${this.apiBase}/api/Cardio/today`).subscribe({
+  this.http.get<unknown>(`${this.apiBase}/api/Cardio/today`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
     next: response => {
       try { this.todayState = this.parseToday(response); }
       catch { this.apiError = this.translation.translate('cardioApiReadError'); }
@@ -110,7 +112,7 @@ private loadCardioData(): void {
     },
     error: error => { this.apiError = this.getApiErrorMessage(error); finish(); },
   });
-  this.http.get<unknown>(`${this.apiBase}/api/Cardio/weekly`).subscribe({
+  this.http.get<unknown>(`${this.apiBase}/api/Cardio/weekly`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
     next: response => {
       try {
         const weekly = this.parseWeekly(response);
@@ -851,7 +853,7 @@ saveActivity(): void {
   }
 
   this.activityMessage = '';
-  this.http.put<unknown>(`${this.apiBase}/api/Cardio/today`, { durationMinutes: totalTodayMinutes }).subscribe({
+  this.http.put<unknown>(`${this.apiBase}/api/Cardio/today`, { durationMinutes: totalTodayMinutes }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
     next: response => {
       if (this.isApiFailure(response)) {
         this.activityMessage = this.translation.translate('cardioApiError');
@@ -879,7 +881,7 @@ saveActivity(): void {
 deleteTodayActivity(): void {
   if (!window.confirm(this.translation.translate('cardioConfirmDeleteToday'))) return;
   this.apiError = '';
-  this.http.delete<unknown>(`${this.apiBase}/api/Cardio/today`).subscribe({
+  this.http.delete<unknown>(`${this.apiBase}/api/Cardio/today`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
     next: response => {
       if (this.isApiFailure(response)) {
         this.apiError = this.translation.translate('cardioApiError');
