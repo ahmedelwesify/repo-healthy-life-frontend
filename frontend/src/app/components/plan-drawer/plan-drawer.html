@@ -28,7 +28,7 @@
       <p class="plan-error" *ngIf="failed && !isLoading" role="alert">{{ t('planFailed') }}</p>
 
       <ng-container *ngIf="plan && !isLoading && !failed">
-        <p class="plan-message">{{ plan.message_ar }}</p>
+        <p class="plan-message">{{ planMessage }}</p>
 
         <div class="plan-stats" *ngIf="plan.has_log && plan.remaining">
           <div class="plan-stat">
@@ -48,10 +48,10 @@
         <div class="plan-suggestion" *ngIf="plan.suggestion">
           <p class="plan-suggestion-head">
             {{ t('planSuggestion') }}:
-            <strong>{{ plan.suggestion.name_ar }}</strong>
+            <strong>{{ suggestionName(plan.suggestion) }}</strong>
             <span class="plan-grams">{{ plan.suggestion.grams | number: '1.0-0' }} جم</span>
           </p>
-          <p class="plan-suggestion-reason">{{ plan.suggestion.reason_ar }}</p>
+          <p class="plan-suggestion-reason">{{ suggestionReason(plan.suggestion) }}</p>
         </div>
 
         <p class="plan-disclaimer" dir="auto">{{ disclaimerText }}</p>

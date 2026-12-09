@@ -686,18 +686,18 @@ export class FoodPhotoCard implements OnDestroy {
     return `${now.getFullYear()}-${month}-${day}`;
   }
 
-  /**
-   * Sends the typed sentence to /v1/voice/parse and acts on what came back.
-   *
-   * Water the service recognised is added to today's log straight away, so the
-   * "I logged it" sentence it writes is true. A meal is only reported, because
-   * the parse route returns no calories and the log needs them.
-   */
-  /** The typed box needs a live AI service behind it. */
+  /** The typed box and the recorder need a live AI service behind them. */
   get aiReady(): boolean {
     return this.ai.configured;
   }
 
+  /**
+   * Sends the typed sentence to /v1/voice/parse and acts on what came back.
+   *
+   * Water the service recognised is added to today's log straight away, so the
+   * "I logged it" sentence it writes is true. A meal goes through the same
+   * estimateAdded payload the photo uses, with the nutrition the parser returns.
+   */
   parseTypedSentence(): void {
     const text = this.voiceText.trim();
 
@@ -766,11 +766,12 @@ export class FoodPhotoCard implements OnDestroy {
         },
       });
 
-      this.voiceResult = parsed.message_ar || this.t('voiceTextUnderstood').replace('{what}', what);
+      this.voiceResult = this.serviceText(parsed.message_ar, parsed.message_en, 'voiceTextUnderstood')
+        .replace('{what}', what);
       return;
     }
 
-    this.voiceResult = parsed?.message_ar ?? parsed?.message_en ?? this.t('voiceTextNothingUnderstood');
+    this.voiceResult = this.serviceText(parsed?.message_ar, parsed?.message_en, 'voiceTextNothingUnderstood');
   }
 
   /** Adds a recognised amount of water to today, through the same route the Water page uses. */
@@ -782,7 +783,7 @@ export class FoodPhotoCard implements OnDestroy {
 
         this.voiceResult = failed
           ? this.t('voiceTextWaterFailed')
-          : parsed?.message_ar ?? this.t('voiceTextWaterLogged');
+          : this.serviceText(parsed?.message_ar, parsed?.message_en, 'voiceTextWaterLogged');
         this.cdr.markForCheck();
       },
       error: () => {
@@ -790,6 +791,16 @@ export class FoodPhotoCard implements OnDestroy {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  /**
+   * The service words its sentences twice; pick the one that matches the page,
+   * and fall back to the app's own string when it sent neither.
+   */
+  private serviceText(arabic: string | undefined, english: string | undefined, fallbackKey: string): string {
+    const preferred = this.translation.language() === 'ar' ? arabic : english;
+
+    return preferred || english || arabic || this.t(fallbackKey);
   }
 
   private voiceErrorKey(error: unknown): string {

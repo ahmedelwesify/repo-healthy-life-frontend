@@ -454,7 +454,6 @@ export class Nutrition implements OnInit, OnDestroy {
     this.storageMessage = `${this.t('nutAddedToLog')}: ${entry.name} (${this.mealLabel(entry.meal)})`;
   }
 
-  /** Adds the estimate from the meal-photo card to today's log. */
   // ---- Barcode: the digits under the bars, typed ----
   barcodeValue = '';
   barcodeGrams: number | null = null;
@@ -673,6 +672,7 @@ export class Nutrition implements OnInit, OnDestroy {
     };
   }
 
+  /** Adds the estimate from the meal-photo card, or a typed sentence, to today's log. */
   addPhotoEstimate(payload: FoodPhotoLogPayload): void {
     const entry: LoggedFood = {
       id: this.createId(),

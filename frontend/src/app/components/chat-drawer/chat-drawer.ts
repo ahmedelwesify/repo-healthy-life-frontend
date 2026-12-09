@@ -1,11 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { Subscription, timeout } from 'rxjs';
 
 import { AiService, ChatProfile, ChatReply } from '../../services/ai.service';
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
+
+/**
+ * A reply that has not arrived by now is not coming: the service loads its
+ * models on the first request after a deploy, which is the slowest it gets.
+ */
+const REPLY_TIMEOUT_MS = 90000;
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -84,22 +90,25 @@ export class ChatDrawer implements OnDestroy {
     this.cdr.markForCheck();
     this.scrollToEnd();
 
-    this.pending = this.ai.chat(message, this.translation.language(), this.profile()).subscribe({
-      next: (reply: ChatReply) => {
-        this.isThinking = false;
-        this.messages = [...this.messages, { role: 'assistant', text: reply?.reply ?? '' }];
-        this.blocked = reply?.blocked === true;
-        this.cdr.markForCheck();
-        this.scrollToEnd();
-      },
-      error: (error: unknown) => {
-        this.isThinking = false;
-        const status = (error as { status?: number } | null)?.status;
-        this.errorKey = status === 0 ? 'chatOffline' : status === 503 ? 'chatUnavailable' : 'chatFailed';
-        this.cdr.markForCheck();
-        this.scrollToEnd();
-      },
-    });
+    this.pending = this.ai
+      .chat(message, this.translation.language(), this.profile())
+      .pipe(timeout(REPLY_TIMEOUT_MS))
+      .subscribe({
+        next: (reply: ChatReply) => {
+          this.isThinking = false;
+          this.messages = [...this.messages, { role: 'assistant', text: reply?.reply ?? '' }];
+          this.blocked = reply?.blocked === true;
+          this.cdr.markForCheck();
+          this.scrollToEnd();
+        },
+        error: (error: unknown) => {
+          this.isThinking = false;
+          const status = (error as { status?: number } | null)?.status;
+          this.errorKey = status === 0 ? 'chatOffline' : status === 503 ? 'chatUnavailable' : 'chatFailed';
+          this.cdr.markForCheck();
+          this.scrollToEnd();
+        },
+      });
   }
 
   ngOnDestroy(): void {

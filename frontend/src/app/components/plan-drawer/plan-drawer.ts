@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { AiService, DailyPlan, DailyPlanRequest } from '../../services/ai.service';
+import { AiService, DailyPlan, DailyPlanRequest, DailyPlanSuggestion } from '../../services/ai.service';
 import { DailyMetricsService } from '../../services/daily-metrics.service';
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
@@ -47,6 +47,31 @@ export class PlanDrawer {
     }
 
     return this.plan?.disclaimer || this.t('planDisclaimer');
+  }
+
+  /** The plan's own sentence, in the language the app is showing. */
+  get planMessage(): string {
+    return this.inLanguage(this.plan?.message_ar, this.plan?.message_en);
+  }
+
+  /** The suggested dish's name, in the language the app is showing. */
+  suggestionName(suggestion: DailyPlanSuggestion | null): string {
+    return this.inLanguage(suggestion?.name_ar, suggestion?.name_en);
+  }
+
+  /** Why the service picked that dish, in the language the app is showing. */
+  suggestionReason(suggestion: DailyPlanSuggestion | null): string {
+    return this.inLanguage(suggestion?.reason_ar, suggestion?.reason_en);
+  }
+
+  /**
+   * The service words every sentence twice; pick the one that matches the page.
+   * Falls back to the other when the service sent only one of them.
+   */
+  private inLanguage(arabic: string | undefined, english: string | undefined): string {
+    const preferred = this.translation.language() === 'ar' ? arabic : english;
+
+    return preferred || english || arabic || '';
   }
 
   t(key: string): string {
