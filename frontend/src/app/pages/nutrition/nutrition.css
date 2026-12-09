@@ -1101,3 +1101,105 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 /* One icon badge per card, in the same corner on every page. */
 .target-icon, .summary-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
 .target-card, .summary-card, .welcome-card, .content-card { position: relative; }
+
+/* ---------- Barcode ---------- */
+
+.barcode-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.barcode-field {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hl-muted);
+}
+
+.barcode-field-number { flex: 1 1 260px; min-width: 0; }
+.barcode-field-grams { flex: 0 1 190px; }
+
+.barcode-field input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--hl-border);
+  border-radius: 10px;
+  background: var(--hl-surface);
+  color: var(--hl-text);
+  font: inherit;
+  font-weight: 500;
+}
+
+.barcode-field input:disabled { opacity: .6; }
+
+.barcode-submit {
+  flex: 0 0 auto;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--green, var(--hl-primary));
+  color: var(--hl-on-dark);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.barcode-submit:hover:not(:disabled) { background: var(--dark-green, #242e4a); }
+.barcode-submit:disabled { opacity: .5; cursor: not-allowed; }
+
+.barcode-error {
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border: 1px solid #efd4d0;
+  border-radius: 9px;
+  background: #fef4f2;
+  color: #813129;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.barcode-result {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hl-border);
+}
+
+.barcode-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.barcode-name { font-size: 15px; }
+.barcode-brand { margin-inline-start: 8px; font-size: 12px; color: var(--hl-muted); }
+.barcode-portion { font-size: 12px; color: var(--hl-muted); }
+
+.barcode-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.barcode-macro {
+  display: grid;
+  gap: 2px;
+  min-width: 84px;
+  padding: 10px 14px;
+  border: 1px solid var(--hl-border);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.barcode-macro b { font-size: 16px; }
+.barcode-macro small { font-size: 11px; color: var(--hl-muted); }
+
+.barcode-day { margin: 12px 0 0; font-size: 12px; color: var(--hl-muted); }
+.barcode-note { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: var(--hl-muted); }
+.barcode-source { margin: 4px 0 0; font-size: 11px; color: var(--hl-muted); }

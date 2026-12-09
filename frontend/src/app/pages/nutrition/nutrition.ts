@@ -7,11 +7,26 @@ import { firstValueFrom } from 'rxjs';
 import { TranslationService } from '../../services/translation.service';
 import { FoodPhotoCard, FoodPhotoLogPayload } from '../../components/food-photo-card/food-photo-card';
 import { ProfileCacheService } from '../../services/profile-cache.service';
+import { AiService, BarcodeLookup } from '../../services/ai.service';
 import { AuthError, AuthService } from '../../services/auth.service';
 import { API_BASE } from '../../config/app-config';
 import { trackByIdentity } from '../../shared/track-by';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
+
+/** The barcode result, flattened for the template. */
+interface BarcodeView {
+  name: string;
+  brand: string;
+  grams: number | null;
+  kcal: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+  percentOfDay: number | null;
+  source: string;
+  note: string;
+}
 type MacroKey = 'calories' | 'protein' | 'carbs' | 'fat';
 type Goal = 'lose' | 'maintain' | 'gain';
 type ActivityLevel = 'low' | 'moderate' | 'high';
@@ -136,6 +151,7 @@ export class Nutrition implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly profileCache = inject(ProfileCacheService);
   private readonly auth = inject(AuthService);
+  private readonly ai = inject(AiService);
   private readonly apiBase = API_BASE;
 
   constructor(public translation: TranslationService) {}
@@ -419,6 +435,93 @@ export class Nutrition implements OnInit, OnDestroy {
   }
 
   /** Adds the estimate from the meal-photo card to today's log. */
+  // ---- Barcode: the digits under the bars, typed ----
+  barcodeValue = '';
+  barcodeGrams: number | null = null;
+  isLookingUpBarcode = false;
+  barcodeError = '';
+  barcodeView: BarcodeView | null = null;
+
+  /** The card needs a live AI service behind it, like the photo card. */
+  get aiReady(): boolean {
+    return this.ai.configured;
+  }
+
+  lookupBarcode(): void {
+    const code = String(this.barcodeValue ?? '').replace(/[^0-9]/g, '');
+
+    if (code.length < 6 || code.length > 20) {
+      this.barcodeView = null;
+      this.barcodeError = this.t('barcodeInvalid');
+      return;
+    }
+
+    const grams = this.barcodeGrams === null ? null : Number(this.barcodeGrams);
+
+    if (grams !== null && (!Number.isFinite(grams) || grams <= 0 || grams > 5000)) {
+      this.barcodeError = this.t('barcodeGramsInvalid');
+      return;
+    }
+
+    this.isLookingUpBarcode = true;
+    this.barcodeError = '';
+    this.barcodeView = null;
+
+    this.ai.lookupBarcode(code, grams).subscribe({
+      next: (result) => {
+        this.isLookingUpBarcode = false;
+        this.barcodeView = this.barcodeViewFrom(result);
+        this.cdr.markForCheck();
+      },
+      error: (error: unknown) => {
+        this.isLookingUpBarcode = false;
+        const status = (error as { status?: number } | null)?.status;
+        this.barcodeError = this.t(
+          status === 422 ? 'barcodeInvalid'
+            : status === 502 ? 'barcodeUpstream'
+            : status === 0 ? 'barcodeOffline'
+            : 'barcodeFailed',
+        );
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  private barcodeViewFrom(result: BarcodeLookup): BarcodeView {
+    const product = result?.product ?? null;
+    const nutrition = result?.nutrition ?? null;
+    const name = product?.name_ar || product?.name || this.t('barcodeUnknownProduct');
+    const source = result?.provenance?.source_name ?? '';
+
+    if (!nutrition) {
+      return {
+        name,
+        brand: product?.brands ?? '',
+        grams: null,
+        kcal: null,
+        protein: null,
+        carbs: null,
+        fat: null,
+        percentOfDay: null,
+        source,
+        note: this.t('barcodeNoNutrition'),
+      };
+    }
+
+    return {
+      name,
+      brand: product?.brands ?? '',
+      grams: nutrition.grams,
+      kcal: nutrition.kcal,
+      protein: nutrition.protein_g,
+      carbs: nutrition.carbs_g,
+      fat: nutrition.fat_g,
+      percentOfDay: result.percent_of_2000_kcal ?? null,
+      source,
+      note: this.t('barcodeNotePortion'),
+    };
+  }
+
   addPhotoEstimate(payload: FoodPhotoLogPayload): void {
     const entry: LoggedFood = {
       id: this.createId(),

@@ -176,6 +176,94 @@
     <!-- Meal photo -->
     <app-food-photo-card (estimateAdded)="addPhotoEstimate($event)"></app-food-photo-card>
 
+    <!-- {{ t('barcodeTitle') }} -->
+    <section class="content-card barcode-card" id="barcode" *ngIf="aiReady">
+      <span class="hl-card-icon" aria-hidden="true"><hl-icon name="search" [size]="16" /></span>
+      <div class="section-heading">
+        <div>
+          <h2>{{ t('barcodeTitle') }}</h2>
+          <p>{{ t('barcodeIntro') }}</p>
+        </div>
+      </div>
+
+      <div class="barcode-form">
+        <label class="barcode-field barcode-field-number">
+          <span>{{ t('barcodeNumberLabel') }}</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="20"
+            [(ngModel)]="barcodeValue"
+            [placeholder]="t('barcodeNumberPlaceholder')"
+            [disabled]="isLookingUpBarcode"
+            (keyup.enter)="lookupBarcode()">
+        </label>
+
+        <label class="barcode-field barcode-field-grams">
+          <span>{{ t('barcodeGramsLabel') }}</span>
+          <input
+            type="number"
+            min="1"
+            max="5000"
+            [(ngModel)]="barcodeGrams"
+            [placeholder]="t('barcodeGramsPlaceholder')"
+            [disabled]="isLookingUpBarcode"
+            (keyup.enter)="lookupBarcode()">
+        </label>
+
+        <button
+          type="button"
+          class="barcode-submit"
+          [disabled]="!barcodeValue.trim() || isLookingUpBarcode"
+          (click)="lookupBarcode()">
+          {{ isLookingUpBarcode ? t('barcodeLookingUp') : t('barcodeLookup') }}
+        </button>
+      </div>
+
+      <p class="barcode-error" *ngIf="barcodeError" role="alert">{{ barcodeError }}</p>
+
+      <div class="barcode-result" *ngIf="barcodeView" aria-live="polite">
+        <div class="barcode-result-head">
+          <div>
+            <strong class="barcode-name">{{ barcodeView.name }}</strong>
+            <span class="barcode-brand" *ngIf="barcodeView.brand">{{ barcodeView.brand }}</span>
+          </div>
+          <span class="barcode-portion" *ngIf="barcodeView.grams">
+            {{ t('barcodePerPortion').replace('{grams}', barcodeView.grams.toFixed(0)) }}
+          </span>
+        </div>
+
+        <div class="barcode-macros" *ngIf="barcodeView.kcal !== null">
+          <span class="barcode-macro">
+            <b>{{ barcodeView.kcal.toFixed(0) }}</b>
+            <small>{{ t('barcodeKcal') }}</small>
+          </span>
+          <span class="barcode-macro">
+            <b>{{ barcodeView.protein?.toFixed(0) }}</b>
+            <small>{{ t('barcodeProtein') }}</small>
+          </span>
+          <span class="barcode-macro">
+            <b>{{ barcodeView.carbs?.toFixed(0) }}</b>
+            <small>{{ t('barcodeCarbs') }}</small>
+          </span>
+          <span class="barcode-macro">
+            <b>{{ barcodeView.fat?.toFixed(0) }}</b>
+            <small>{{ t('barcodeFat') }}</small>
+          </span>
+        </div>
+
+        <p class="barcode-day" *ngIf="barcodeView.percentOfDay !== null">
+          {{ t('barcodeOfDay').replace('{percent}', barcodeView.percentOfDay.toFixed(0)) }}
+        </p>
+
+        <p class="barcode-note">{{ barcodeView.note }}</p>
+        <p class="barcode-source" *ngIf="barcodeView.source">
+          {{ t('barcodeSource').replace('{source}', barcodeView.source) }}
+        </p>
+      </div>
+    </section>
+
     <!-- {{ t('nutritionCalculator') }} -->
     <section class="content-card calculator-card" id="calculator"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="scale" [size]="16" /></span>
       <div class="section-heading">

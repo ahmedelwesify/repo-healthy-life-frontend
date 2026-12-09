@@ -35,6 +35,53 @@ export interface FoodSwap {
   kcal_saved_per_100g: number;
 }
 
+/** The product block POST /v1/barcode/lookup returns. */
+export interface BarcodeProduct {
+  barcode: string;
+  name: string;
+  name_ar?: string | null;
+  brands?: string | null;
+  quantity?: string | null;
+  serving_size?: string | null;
+  serving_quantity_g?: number | null;
+  image_url?: string | null;
+}
+
+/** Nutrition for the portion the service settled on, not per 100 g. */
+export interface BarcodeNutrition {
+  grams: number;
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fiber_g: number;
+  sugar_g: number;
+  sodium_mg: number;
+  /** Names of the label fields the product did not publish. */
+  missing: string[];
+}
+
+/** Body of POST /v1/barcode/lookup. */
+export interface BarcodeLookup {
+  /** ok, incomplete or not_found. */
+  status: string;
+  needs_confirmation: boolean;
+  barcode: string;
+  product: BarcodeProduct | null;
+  portion?: { grams: number; basis: string; unit: string } | null;
+  nutrition: BarcodeNutrition | null;
+  health?: { score: number; label: string } | null;
+  percent_of_2000_kcal?: number | null;
+  warnings?: string[];
+  provenance?: {
+    source_name?: string;
+    source_url?: string;
+    cached?: boolean;
+    coverage_note?: string;
+  } | null;
+  disclaimer?: string;
+}
+
 /** What POST /v1/voice/parse understood from a typed sentence. */
 export interface VoiceParsed {
   /** water, meal or unknown. */
@@ -172,5 +219,21 @@ export class AiService {
    */
   parseVoiceText(text: string): Observable<VoiceParsed> {
     return this.http.post<VoiceParsed>(`${this.baseUrl}/v1/voice/parse`, { text });
+  }
+
+  /**
+   * Looks a packaged product up by the digits under the bars.
+   *
+   * The service takes 6 to 20 digits and an optional weighed portion; without
+   * one it uses the pack's serving size, or 100 g when the label has none.
+   */
+  lookupBarcode(barcode: string, grams?: number | null): Observable<BarcodeLookup> {
+    const body: { barcode: string; grams?: number } = { barcode };
+
+    if (typeof grams === 'number' && Number.isFinite(grams) && grams > 0) {
+      body.grams = grams;
+    }
+
+    return this.http.post<BarcodeLookup>(`${this.baseUrl}/v1/barcode/lookup`, body);
   }
 }
