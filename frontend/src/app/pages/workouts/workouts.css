@@ -27,7 +27,7 @@
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 0 36px 25px;
+  padding: 0 36px 24px;
 }
 
 /* Top Navbar — No Search, Notifications, or Avatar */
@@ -40,12 +40,12 @@
 /* Heading */
 .workouts-header {
   max-width: 850px;
-  margin: 0 auto 42px;
+  margin: 0 auto 40px;
   text-align: center;
 }
 
 .eyebrow {
-  margin: 0 0 13px;
+  margin: 0 0 12px;
   color: var(--primary);
   font-size: 11px;
   font-weight: 800;
@@ -53,7 +53,7 @@
 }
 
 .workouts-header h1 {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   color: var(--text);
   font-size: clamp(25px, 2.5vw, 36px);
   font-weight: 800;
@@ -84,7 +84,7 @@
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  padding: 27px 22px 23px;
+  padding: 28px 24px 24px;
   border: 1px solid var(--border);
   border-radius: 20px;
   background: var(--hl-surface);
@@ -105,7 +105,7 @@
   aspect-ratio: 1;
   flex: 0 0 auto;
   overflow: hidden;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
   border: 5px solid var(--primary-light);
   border-radius: 50%;
   background: var(--hl-border);
@@ -138,7 +138,7 @@
   min-height: 48px;
   align-items: center;
   justify-content: center;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: var(--text);
   font-size: clamp(15px, 1.2vw, 18px);
   font-weight: 800;
@@ -148,7 +148,7 @@
 .program-card p {
   flex: 1;
   width: 100%;
-  margin: 0 0 22px;
+  margin: 0 0 24px;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.8;
@@ -162,7 +162,7 @@
   width: 100%;
   min-height: 44px;
   margin-top: auto;
-  padding: 11px 12px;
+  padding: 12px 12px;
   border: 0;
   border-radius: 11px;
   background: var(--primary);
@@ -187,8 +187,8 @@
 /* Footer */
 .workouts-footer {
   max-width: 1400px;
-  margin: 45px auto 0;
-  padding: 20px 0 5px;
+  margin: 44px auto 0;
+  padding: 20px 0 4px;
   border-top: 1px solid var(--border);
   color: #94979d;
   font-size: 11px;
@@ -249,12 +249,12 @@
   .main-content {
     width: 100%;
     margin: 0;
-    padding-right: 18px;
-    padding-left: 18px;
+    padding-right: 16px;
+    padding-left: 16px;
   }
 
   .workouts-header {
-    margin-bottom: 30px;
+    margin-bottom: 32px;
   }
 }
 
@@ -271,7 +271,7 @@
 
   .workout-programs {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 16px;
   }
 
   .program-card {
@@ -297,7 +297,7 @@
   }
 
   .workouts-footer {
-    margin-top: 30px;
+    margin-top: 32px;
   }
 }
 
@@ -321,8 +321,8 @@
 @media (max-width: 850px) {
   .workouts-header,
   .workout-programs {
-    padding-right: 18px;
-    padding-left: 18px;
+    padding-right: 16px;
+    padding-left: 16px;
   }
 }
 

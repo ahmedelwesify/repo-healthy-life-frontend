@@ -31,7 +31,7 @@
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 0 36px 25px;
+  padding: 0 36px 24px;
 }
 
 .top-navbar {
@@ -67,7 +67,7 @@
   position: relative;
   z-index: 1;
   max-width: 620px;
-  padding: 38px 42px;
+  padding: 40px 40px;
   color: var(--hl-on-dark);
 }
 
@@ -98,8 +98,8 @@
 .back-button {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 11px 16px;
+  gap: 8px;
+  padding: 12px 16px;
   border: 1px solid rgb(255 255 255 / 35%);
   border-radius: 10px;
   color: var(--hl-on-dark);
@@ -118,14 +118,14 @@
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 38px;
+  gap: 16px;
+  margin-bottom: 40px;
 }
 
 .summary-card {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 16px;
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--border);
@@ -154,7 +154,7 @@
 }
 
 .summary-card h3 {
-  margin: 0 0 5px;
+  margin: 0 0 4px;
   color: var(--text);
   font-size: 23px;
   font-weight: 800;
@@ -175,13 +175,13 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
   margin-bottom: 20px;
 }
 
 .eyebrow {
   display: block;
-  margin: 0 0 9px;
+  margin: 0 0 8px;
   color: var(--primary);
   font-size: 11px;
   font-weight: 800;
@@ -205,7 +205,7 @@
 .schedule-label,
 .exercise-count {
   flex-shrink: 0;
-  padding: 9px 12px;
+  padding: 8px 12px;
   border-radius: 9px;
   background: var(--primary-light);
   color: var(--primary-dark);
@@ -217,7 +217,7 @@
 .week-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 19px;
+  gap: 20px;
 }
 
 .day-card {
@@ -253,12 +253,12 @@
 }
 
 .day-card-content {
-  padding: 18px;
+  padding: 16px;
 }
 
 .day-name {
   display: inline-block;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
   color: var(--primary);
   font-size: 11px;
   font-weight: 800;
@@ -274,7 +274,7 @@
 }
 
 .day-card-content > p {
-  margin: 0 0 17px;
+  margin: 0 0 16px;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.7;
@@ -284,10 +284,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   min-height: 42px;
-  padding: 11px 13px;
+  padding: 12px 12px;
   border: 0;
   border-radius: 9px;
   background: var(--primary);
@@ -333,7 +333,7 @@
 .rest-label {
   display: inline-flex;
   align-items: center;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-radius: 8px;
   background: var(--hl-border);
   color: var(--primary-dark);
@@ -344,9 +344,9 @@
 
 /* Selected workout */
 .selected-workout {
-  scroll-margin-top: 25px;
-  margin-bottom: 35px;
-  padding: 25px;
+  scroll-margin-top: 24px;
+  margin-bottom: 36px;
+  padding: 24px;
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--hl-surface);
@@ -359,8 +359,8 @@
 
 /* Workout progress */
 .workout-progress {
-  margin-bottom: 23px;
-  padding: 17px;
+  margin-bottom: 24px;
+  padding: 16px;
   border: 1px solid var(--hl-border);
   border-radius: 13px;
   background: var(--hl-surface-subtle);
@@ -409,7 +409,7 @@
 .exercise-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .exercise-card {
@@ -418,7 +418,7 @@
   align-items: center;
   gap: 20px;
   min-width: 0;
-  padding: 14px;
+  padding: 16px;
   border: 1px solid var(--hl-border);
   border-radius: 15px;
   background: var(--hl-surface);
@@ -461,7 +461,7 @@
 }
 
 .exercise-info h3 {
-  margin: 0 0 7px;
+  margin: 0 0 8px;
   color: var(--text);
   font-size: 15px;
   font-weight: 800;
@@ -478,7 +478,7 @@
 .exercise-details {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
 
 .exercise-stat {
@@ -488,7 +488,7 @@
 
 .exercise-stat strong {
   display: block;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   color: var(--text);
   font-size: 15px;
   font-weight: 800;
@@ -504,7 +504,7 @@
 .completed-control {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   color: var(--hl-text-secondary);
   font-size: 11px;
   font-weight: 700;
@@ -522,18 +522,18 @@
 
 /* Empty state */
 .empty-workout {
-  padding: 42px 20px;
+  padding: 40px 20px;
   text-align: center;
 }
 
 .empty-icon {
   display: block;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   font-size: 40px;
 }
 
 .empty-workout h2 {
-  margin: 0 0 9px;
+  margin: 0 0 8px;
   color: var(--text);
   font-size: 20px;
 }
@@ -548,7 +548,7 @@
 
 /* Footer */
 .page-footer {
-  padding: 22px 0 5px;
+  padding: 24px 0 4px;
   border-top: 1px solid var(--border);
   color: #94979d;
   font-size: 11px;
@@ -596,7 +596,7 @@
 
   .exercise-card {
     grid-template-columns: 120px minmax(0, 1fr) auto;
-    gap: 15px;
+    gap: 16px;
   }
 
   .exercise-image {
@@ -613,8 +613,8 @@
 /* Tablet */
 @media (max-width: 850px) {
   .main-content {
-    padding-right: 18px;
-    padding-left: 18px;
+    padding-right: 16px;
+    padding-left: 16px;
   }
 
   .anterior-hero {
@@ -622,7 +622,7 @@
   }
 
   .hero-overlay {
-    padding: 30px;
+    padding: 32px;
   }
 
   .summary-grid {
@@ -630,8 +630,8 @@
   }
 
   .summary-card {
-    gap: 10px;
-    padding: 15px;
+    gap: 8px;
+    padding: 16px;
   }
 
   .summary-card h3 {
@@ -639,7 +639,7 @@
   }
 
   .week-grid {
-    gap: 14px;
+    gap: 16px;
   }
 }
 
@@ -660,7 +660,7 @@
   }
 
   .hero-overlay {
-    padding: 25px 20px;
+    padding: 24px 20px;
   }
 
   .hero-overlay h1 {
@@ -673,12 +673,12 @@
 
   .summary-grid {
     grid-template-columns: 1fr;
-    gap: 10px;
-    margin-bottom: 30px;
+    gap: 8px;
+    margin-bottom: 32px;
   }
 
   .summary-card {
-    padding: 15px;
+    padding: 16px;
   }
 
   .section-heading {
@@ -697,13 +697,13 @@
   }
 
   .selected-workout {
-    padding: 17px 12px;
+    padding: 16px 12px;
   }
 
   .exercise-card {
     grid-template-columns: 100px minmax(0, 1fr);
     gap: 12px;
-    padding: 11px;
+    padding: 12px;
   }
 
   .exercise-image {
@@ -718,14 +718,14 @@
   .exercise-details {
     grid-column: 1 / -1;
     justify-content: flex-start;
-    gap: 25px;
-    padding: 5px 3px;
+    gap: 24px;
+    padding: 4px 4px;
   }
 
   .completed-control {
     grid-column: 1 / -1;
     justify-self: start;
-    padding: 4px 3px;
+    padding: 4px 4px;
   }
 
   .progress-heading {
@@ -735,16 +735,16 @@
 }
 
 /* ---- Done button (round tick) + Reset day ---- */
-.completed-control{position:relative;flex-direction:column;gap:6px;padding:4px 6px;min-width:64px;font-size: 11px;color:var(--muted);cursor:pointer;user-select:none}
-.completed-control input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
+.completed-control{position:relative;flex-direction:column;gap: 8px;padding: 4px 8px;min-width:64px;font-size: 11px;color:var(--muted);cursor:pointer;user-select:none}
+.completed-control input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin: 0;cursor:pointer}
 .completed-control:focus-within{outline:2px solid var(--primary);outline-offset:2px}
 .completed-control::before{content:"";width:44px;height:44px;border-radius:50%;border:2px solid var(--border);background:transparent;transition:all .18s ease}
-.completed-control .done-check{position:absolute;top:13px;left:50%;margin-left:-8px;color:#fff;flex:none;opacity:0;transform:scale(.6);transition:all .18s ease}
+.completed-control .done-check{position:absolute;top:13px;left:50%;margin-left: -8px;color:#fff;flex:none;opacity:0;transform:scale(.6);transition:all .18s ease}
 .completed-control:has(input:checked) .done-check{opacity:1;transform:scale(1)}
 .completed-control:hover::before{border-color:var(--hl-done)}
 .completed-control:has(input:checked)::before{background:var(--hl-done);border-color:var(--hl-done)}
 .completed-control:has(input:checked){color:var(--hl-done)}
-.reset-day{border:1px solid var(--border);background:transparent;color:var(--primary-dark);font:inherit;font-size: 11px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
+.reset-day{border:1px solid var(--border);background:transparent;color:var(--primary-dark);font:inherit;font-size: 11px;font-weight:700;padding: 4px 12px;border-radius:999px;cursor:pointer}
 .reset-day:hover:not(:disabled){background:var(--primary-light)}
 .reset-day:disabled{opacity:.4;cursor:default}
 .progress-heading .progress-meta{display:flex;align-items:center;gap:12px}

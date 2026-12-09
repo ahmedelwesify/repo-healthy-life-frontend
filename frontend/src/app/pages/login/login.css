@@ -171,7 +171,7 @@
   max-width: 450px;
 
   margin: auto;
-  padding: 38px 36px 30px;
+  padding: 40px 36px 32px;
 
   background: rgba(255, 255, 255, 0.96);
 
@@ -200,7 +200,7 @@
   align-items: center;
   justify-content: center;
 
-  margin: 0 auto 14px;
+  margin: 0 auto 16px;
 
   border-radius: 18px;
 
@@ -235,7 +235,7 @@
 }
 
 .brand p {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
 
   color: var(--hl-text-secondary);
 
@@ -246,7 +246,7 @@
 /* ---------- Login Heading ---------- */
 
 .auth-heading {
-  margin-bottom: 25px;
+  margin-bottom: 24px;
 }
 
 .auth-heading h2 {
@@ -276,14 +276,14 @@
 }
 
 .form-group {
-  margin-bottom: 21px;
+  margin-bottom: 20px;
 }
 
 .form-group > label,
 .label-row label {
   display: block;
 
-  margin-bottom: 9px;
+  margin-bottom: 8px;
 
   color: #343640;
 
@@ -302,7 +302,7 @@
 }
 
 .label-row a {
-  margin-bottom: 9px;
+  margin-bottom: 8px;
 
   color: var(--hl-primary-strong);
 
@@ -333,7 +333,7 @@
   width: 100%;
   height: 50px;
 
-  padding: 0 15px;
+  padding: 0 16px;
 
   border: 1px solid #cfd2d8;
   border-radius: 11px;
@@ -378,7 +378,7 @@
 }
 
 .password-wrapper input {
-  padding-right: 50px;
+  padding-right: 48px;
 }
 
 /* ---------- Password Visibility Button ---------- */
@@ -442,7 +442,7 @@
   display: inline-flex;
   align-items: center;
 
-  gap: 9px;
+  gap: 8px;
 
   color: #4e5158;
 
@@ -475,7 +475,7 @@
   align-items: center;
   justify-content: center;
 
-  padding: 13px 18px;
+  padding: 12px 16px;
 
   border: 1px solid transparent;
   border-radius: 11px;
@@ -525,7 +525,7 @@
   display: flex;
   align-items: center;
 
-  gap: 14px;
+  gap: 16px;
 
   margin: 24px 0;
 
@@ -557,9 +557,9 @@
   align-items: center;
   justify-content: center;
 
-  gap: 11px;
+  gap: 12px;
 
-  padding: 11px 15px;
+  padding: 12px 16px;
 
   border: 1px solid #cfd2d8;
   border-radius: 11px;
@@ -601,7 +601,7 @@
 /* ---------- Register Link ---------- */
 
 .switch-text {
-  margin: 25px 0 0;
+  margin: 24px 0 0;
 
   color: var(--hl-text-secondary);
 
@@ -635,8 +635,8 @@
 /* ---------- Footer ---------- */
 
 .footer-text {
-  margin-top: 26px;
-  padding-top: 17px;
+  margin-top: 24px;
+  padding-top: 16px;
 
   border-top: 1px solid var(--hl-border);
 
@@ -666,7 +666,7 @@
 
 @media (max-width: 768px) {
   .auth-container {
-    padding: 30px 18px;
+    padding: 32px 16px;
     background-attachment: scroll;
   }
 
@@ -679,19 +679,19 @@
 
 @media (max-width: 520px) {
   .auth-container {
-    padding: 20px 13px;
+    padding: 20px 12px;
   }
 
   .auth-card {
     max-width: 100%;
 
-    padding: 29px 22px 24px;
+    padding: 28px 24px 24px;
 
     border-radius: 21px;
   }
 
   .brand {
-    margin-bottom: 29px;
+    margin-bottom: 28px;
   }
 
   .brand-icon {
@@ -714,7 +714,7 @@
   }
 
   .auth-heading {
-    margin-bottom: 23px;
+    margin-bottom: 24px;
   }
 
   .auth-heading h2 {
@@ -726,7 +726,7 @@
   }
 
   .form-group {
-    margin-bottom: 19px;
+    margin-bottom: 20px;
   }
 
   .form-group input {
@@ -749,12 +749,12 @@
   }
 
   .switch-text {
-    margin-top: 23px;
+    margin-top: 24px;
     font-size: 11px;
   }
 
   .footer-text {
-    margin-top: 23px;
+    margin-top: 24px;
     font-size: 11px;
   }
 }
@@ -763,11 +763,11 @@
 
 @media (max-width: 360px) {
   .auth-container {
-    padding: 14px 10px;
+    padding: 16px 8px;
   }
 
   .auth-card {
-    padding: 25px 17px 22px;
+    padding: 24px 16px 24px;
     border-radius: 18px;
   }
 
@@ -780,7 +780,7 @@
   }
 
   .label-row {
-    gap: 7px;
+    gap: 8px;
   }
 
   .label-row a {
@@ -793,17 +793,17 @@
 @media (max-height: 700px) and (min-width: 521px) {
   .auth-container {
     align-items: flex-start;
-    padding-top: 22px;
-    padding-bottom: 22px;
+    padding-top: 24px;
+    padding-bottom: 24px;
   }
 
   .auth-card {
-    padding-top: 26px;
+    padding-top: 24px;
     padding-bottom: 24px;
   }
 
   .brand {
-    margin-bottom: 23px;
+    margin-bottom: 24px;
   }
 
   .brand-icon {
@@ -816,8 +816,8 @@
 /* ---------- Validation Message ---------- */
 
 .form-error {
-  margin: 14px 0 0;
-  padding: 11px 13px;
+  margin: 16px 0 0;
+  padding: 12px 12px;
 
   border: 1px solid #eecace;
   border-radius: 9px;

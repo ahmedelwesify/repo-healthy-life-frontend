@@ -14,7 +14,7 @@
     "
   >
     <span class="menu-button-icon" aria-hidden="true">
-      {{ isSidebarOpen ? '×' : '☰' }}
+      <hl-icon [name]="isSidebarOpen ? 'close' : 'menu'" [size]="18" />
     </span>
   </button>
 
@@ -71,7 +71,7 @@
         ariaCurrentWhenActive="page"
         (click)="closeSidebar()"
       >
-        <span class="nav-icon" aria-hidden="true">▦</span>
+        <span class="nav-icon" aria-hidden="true"><hl-icon name="grid" [size]="16" /></span>
         <span>{{ translation.translate('dashboard') }}</span>
       </a>
 

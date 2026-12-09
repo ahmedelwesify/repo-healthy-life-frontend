@@ -27,6 +27,12 @@
 
   <!-- WELCOME -->
   <section class="welcome-hero" hlReveal>
+    <img
+      class="hero-photo"
+      src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1600&q=80"
+      alt=""
+      aria-hidden="true"
+      loading="eager">
     <div class="hero-aurora" aria-hidden="true"></div>
     <div class="welcome-hero-content">
       <p class="eyebrow welcome-eyebrow">
@@ -45,22 +51,6 @@
       </div>
     </div>
 
-    <div class="hero-art" aria-hidden="true">
-      <div class="hero-orbit hero-orbit-one"></div>
-      <div class="hero-orbit hero-orbit-two"></div>
-      <div class="hero-orbit hero-orbit-three"></div>
-      <div class="hero-leaf hero-leaf-one"></div>
-      <div class="hero-leaf hero-leaf-two"></div>
-
-      <div class="hero-art-core">
-        <svg viewBox="0 0 72 72">
-          <path d="M36 57V29"></path>
-          <path d="M36 43C19 43 15 33 15 20c13 0 21 7 21 23Z"></path>
-          <path d="M36 36c0-14 8-22 21-22 0 13-5 22-21 27"></path>
-          <path d="M25 58h22"></path>
-        </svg>
-      </div>
-    </div>
   </section>
 
   <!-- TODAY'S TRAINING -->
@@ -69,7 +59,7 @@
     [class.workout-today-done]="workoutTrainedToday"
     [class.workout-today-live]="workoutInProgress" hlReveal>
 
-    <div class="workout-today-icon" aria-hidden="true">🏋️</div>
+    <div class="workout-today-icon" aria-hidden="true"><hl-icon name="dumbbell" [size]="16" /></div>
 
     <div class="workout-today-body">
       <p class="eyebrow workout-today-eyebrow">{{ t('dashTrainingTitle') }}</p>
@@ -488,7 +478,7 @@
           @for (meal of todayMeals; track meal.id) {
             <div class="logged-meal-item">
 
-              <div class="logged-meal-icon">🥗</div>
+              <div class="logged-meal-icon"><hl-icon name="apple" [size]="16" /></div>
 
               <div class="logged-meal-info">
                 <strong>{{ meal.name }}</strong>

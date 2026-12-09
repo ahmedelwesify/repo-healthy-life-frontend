@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIf } from '@angular/common';
@@ -10,7 +11,7 @@ import { TranslationService } from '../../services/translation.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [RouterLink, NgIf, ReactiveFormsModule],
+  imports: [RouterLink, NgIf, ReactiveFormsModule, HlIcon],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

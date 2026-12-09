@@ -14,7 +14,7 @@
     <ng-container *ngIf="!isLoading">
     <section class="summary-grid">
       <article class="summary-card">
-        <div class="summary-icon">😴</div>
+        <div class="summary-icon"><hl-icon name="moon" [size]="16" /></div>
         <div>
           <p>{{ t('sleepAverage') }}</p>
           <h2>{{ formatDuration(averageDuration) }}</h2>
@@ -22,7 +22,7 @@
         </div>
       </article>
       <article class="summary-card">
-        <div class="summary-icon">🎯</div>
+        <div class="summary-icon"><hl-icon name="target" [size]="16" /></div>
         <div>
           <p>{{ t('sleepDailyGoal') }}</p>
           <h2>{{ sleepGoal }} {{ t('hours') }}</h2>
@@ -30,7 +30,7 @@
         </div>
       </article>
       <article class="summary-card">
-        <div class="summary-icon">📅</div>
+        <div class="summary-icon"><hl-icon name="calendar" [size]="16" /></div>
         <div>
           <p>{{ t('sleepRecords') }}</p>
           <h2>{{ totalRecords }}</h2>
