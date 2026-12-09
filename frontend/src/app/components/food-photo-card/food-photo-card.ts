@@ -451,12 +451,35 @@ export class FoodPhotoCard implements OnDestroy {
     }
 
     if (action === 'meal' && parsed.dish_name) {
-      const grams = Number(parsed.grams);
-      const what = Number.isFinite(grams) && grams > 0
-        ? `${parsed.dish_name} · ${Math.round(grams)} g`
-        : parsed.dish_name;
+      const grams = Math.round(Number(parsed.grams) || 0);
+      const nutrition = parsed.nutrition ?? null;
+      const what = grams > 0 ? `${parsed.dish_name} · ${grams} g` : parsed.dish_name;
 
-      this.voiceResult = `${this.t('voiceTextUnderstood').replace('{what}', what)} ${this.t('voiceTextMealNotLogged')}`;
+      if (!nutrition || grams <= 0) {
+        // The service sent no numbers for this dish, so it cannot go through the
+        // same log the photo uses without inventing calories. Say so instead.
+        this.voiceResult = `${this.t('voiceTextUnderstood').replace('{what}', what)} ${this.t('voiceTextMealNotLogged')}`;
+        return;
+      }
+
+      // Same payload and the same handler the photo estimate uses, so a typed meal
+      // lands in the daily log exactly like a photographed one.
+      this.estimateAdded.emit({
+        dishId: parsed.dish_id || 'typed',
+        name: parsed.dish_name,
+        quantity: grams,
+        meal: this.meal,
+        nutrients: {
+          calories: Math.round(Number(nutrition.kcal) || 0),
+          protein: this.macro(nutrition.protein_g) ?? 0,
+          carbs: this.macro(nutrition.carbs_g) ?? 0,
+          fat: this.macro(nutrition.fat_g) ?? 0,
+          fiber: this.macro(nutrition.fiber_g),
+          sugar: this.macro(nutrition.sugar_g),
+        },
+      });
+
+      this.voiceResult = parsed.message_ar || this.t('voiceTextUnderstood').replace('{what}', what);
       return;
     }
 

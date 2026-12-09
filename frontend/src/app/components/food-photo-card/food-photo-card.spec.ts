@@ -364,7 +364,48 @@ describe('FoodPhotoCard', () => {
     expect(card.voiceResult).toBe('سجلت 500 مل مية.');
   });
 
-  it('reports a typed meal without logging it', () => {
+  it('logs a typed meal through the same payload the photo uses', () => {
+    const logged: FoodPhotoLogPayload[] = [];
+    card.estimateAdded.subscribe((payload) => logged.push(payload));
+
+    card.voiceText = 'اكلت طبق كشري';
+    card.parseTypedSentence();
+
+    httpMock.expectOne(`${aiBase}/v1/voice/parse`).flush({
+      action: 'meal',
+      dish_id: 'koshari',
+      dish_name: 'Koshari',
+      grams: 350,
+      ml: null,
+      confidence: 0.7,
+      needs_clarification: false,
+      message_ar: 'سجلت كشري حوالي 350 جرام.',
+      nutrition: {
+        grams: 350,
+        kcal: 388.5,
+        protein_g: 15.8,
+        carbs_g: 66.5,
+        fat_g: 7.7,
+        fiber_g: 8.8,
+        sugar_g: 7,
+        sodium_mg: 910,
+      },
+    });
+
+    httpMock.expectNone((request) => request.url.endsWith('/api/Water'));
+
+    expect(logged.length).toBe(1);
+    expect(logged[0].dishId).toBe('koshari');
+    expect(logged[0].quantity).toBe(350);
+    expect(logged[0].nutrients.calories).toBe(389);
+    expect(logged[0].nutrients.protein).toBe(15.8);
+    expect(card.voiceResult).toBe('سجلت كشري حوالي 350 جرام.');
+  });
+
+  it('does not log a typed meal the service sent no numbers for', () => {
+    const logged: FoodPhotoLogPayload[] = [];
+    card.estimateAdded.subscribe((payload) => logged.push(payload));
+
     card.voiceText = 'اكلت طبق كشري';
     card.parseTypedSentence();
 
@@ -377,10 +418,10 @@ describe('FoodPhotoCard', () => {
       confidence: 0.7,
       needs_clarification: false,
       message_ar: 'سجلت طبق كشري.',
+      nutrition: null,
     });
 
-    httpMock.expectNone((request) => request.url.endsWith('/api/Water'));
-
+    expect(logged.length).toBe(0);
     expect(card.voiceResult).toContain('Koshari');
     expect(card.voiceResult).toContain(translation.translate('voiceTextMealNotLogged'));
   });

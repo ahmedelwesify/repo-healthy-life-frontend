@@ -97,6 +97,20 @@ export interface VoiceParsed {
   message_ar?: string;
   message_en?: string;
   matched?: string[];
+  /**
+   * The catalog's numbers for the portion above, same shape /food/predict
+   * returns. Null for water and for anything the parser could not name.
+   */
+  nutrition?: {
+    grams: number;
+    kcal: number;
+    protein_g: number;
+    carbs_g: number;
+    fat_g: number;
+    fiber_g: number;
+    sugar_g: number;
+    sodium_mg: number;
+  } | null;
 }
 
 /** Body of POST /water/predict. Weight and age are the only required fields. */
