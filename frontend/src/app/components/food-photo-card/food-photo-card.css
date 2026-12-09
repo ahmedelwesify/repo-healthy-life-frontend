@@ -295,6 +295,67 @@
   opacity: 0.75;
 }
 
+/* Typed sentence, for when speech recognition is off. */
+.voice-text {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border, var(--hl-border));
+}
+
+.voice-text-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.voice-text-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.voice-text-row input {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card-bg, #fff);
+  color: var(--text);
+  font: inherit;
+}
+
+.voice-text-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--green, var(--hl-primary));
+  color: var(--hl-on-dark);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.voice-text-button:hover:not(:disabled) { background: var(--dark-green, #242e4a); }
+.voice-text-button:disabled { opacity: .5; cursor: not-allowed; }
+
+.voice-text-result,
+.voice-text-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.voice-text-result { color: var(--text); }
+.voice-text-error { color: #a33; }
+
 /* Lighter swaps the service suggests for the dish it recognised. */
 .result-swaps {
   margin-top: 14px;

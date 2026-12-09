@@ -35,6 +35,23 @@ export interface FoodSwap {
   kcal_saved_per_100g: number;
 }
 
+/** What POST /v1/voice/parse understood from a typed sentence. */
+export interface VoiceParsed {
+  /** water, meal or unknown. */
+  action: string;
+  dish_id: string | null;
+  dish_name: string | null;
+  grams: number | null;
+  ml: number | null;
+  quantity_source?: string;
+  confidence?: number;
+  needs_clarification?: boolean;
+  /** Already written in Egyptian Arabic by the service. */
+  message_ar?: string;
+  message_en?: string;
+  matched?: string[];
+}
+
 /** Body of POST /water/predict. Weight and age are the only required fields. */
 export interface WaterPredictionRequest {
   weight_kg: number;
@@ -145,5 +162,15 @@ export class AiService {
    */
   predictWater(request: WaterPredictionRequest): Observable<WaterPrediction> {
     return this.http.post<WaterPrediction>(`${this.baseUrl}/water/predict`, request);
+  }
+
+  /**
+   * Reads a sentence the person typed, with no audio involved.
+   *
+   * This is the fallback when speech recognition is off, so it works on the
+   * deployed site even when /v1/voice/status says voice is unavailable.
+   */
+  parseVoiceText(text: string): Observable<VoiceParsed> {
+    return this.http.post<VoiceParsed>(`${this.baseUrl}/v1/voice/parse`, { text });
   }
 }

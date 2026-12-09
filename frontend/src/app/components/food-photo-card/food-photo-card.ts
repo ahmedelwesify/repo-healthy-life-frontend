@@ -10,10 +10,11 @@ import {
   inject,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Subscription, TimeoutError, catchError, finalize, of, timeout } from 'rxjs';
 
-import { AiService, FoodPrediction, FoodSuggestion, FoodSwap } from '../../services/ai.service';
+import { AiService, FoodPrediction, FoodSuggestion, FoodSwap, VoiceParsed } from '../../services/ai.service';
+import { API_BASE } from '../../config/app-config';
 import { TranslationService } from '../../services/translation.service';
 import { trackByIdentity } from '../../shared/track-by';
 
@@ -131,6 +132,14 @@ export class FoodPhotoCard implements OnDestroy {
   isDragging = false;
   isAnalyzing = false;
   errorKey = '';
+
+  /** The sentence typed in the card, and what the service made of it. */
+  voiceText = '';
+  isParsingText = false;
+  voiceResult = '';
+  voiceError = '';
+  private readonly http = inject(HttpClient);
+  private readonly apiBase = API_BASE;
   result: FoodPrediction | null = null;
   portionMultiplier = 1;
   selectedDishId: string | null = null;
@@ -388,6 +397,99 @@ export class FoodPhotoCard implements OnDestroy {
 
     if (DISH_IDS.includes(normalized)) return normalized;
     return DISH_ALIASES[normalized] ?? null;
+  }
+
+  /**
+   * Sends the typed sentence to /v1/voice/parse and acts on what came back.
+   *
+   * Water the service recognised is added to today's log straight away, so the
+   * "I logged it" sentence it writes is true. A meal is only reported, because
+   * the parse route returns no calories and the log needs them.
+   */
+  /** The typed box needs a live AI service behind it. */
+  get aiReady(): boolean {
+    return this.ai.configured;
+  }
+
+  parseTypedSentence(): void {
+    const text = this.voiceText.trim();
+
+    if (!text || this.isParsingText) {
+      return;
+    }
+
+    this.isParsingText = true;
+    this.voiceResult = '';
+    this.voiceError = '';
+
+    this.ai.parseVoiceText(text).subscribe({
+      next: (parsed) => {
+        this.isParsingText = false;
+        this.applyParsedSentence(parsed);
+        this.cdr.markForCheck();
+      },
+      error: (error: unknown) => {
+        this.isParsingText = false;
+        this.voiceError = this.t(this.voiceErrorKey(error));
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  private applyParsedSentence(parsed: VoiceParsed): void {
+    const action = (parsed?.action ?? '').toLowerCase();
+    const ml = Number(parsed?.ml);
+
+    if (action === 'water' && Number.isFinite(ml) && ml > 0) {
+      if (ml < 50 || ml > 2000) {
+        this.voiceResult = this.t('voiceTextWaterTooBig');
+        return;
+      }
+
+      this.logWater(ml, parsed);
+      return;
+    }
+
+    if (action === 'meal' && parsed.dish_name) {
+      const grams = Number(parsed.grams);
+      const what = Number.isFinite(grams) && grams > 0
+        ? `${parsed.dish_name} · ${Math.round(grams)} g`
+        : parsed.dish_name;
+
+      this.voiceResult = `${this.t('voiceTextUnderstood').replace('{what}', what)} ${this.t('voiceTextMealNotLogged')}`;
+      return;
+    }
+
+    this.voiceResult = parsed?.message_ar ?? parsed?.message_en ?? this.t('voiceTextNothingUnderstood');
+  }
+
+  /** Adds a recognised amount of water to today, through the same route the Water page uses. */
+  private logWater(ml: number, parsed: VoiceParsed): void {
+    this.http.post<unknown>(`${this.apiBase}/api/Water`, { amountMl: Math.round(ml) }).subscribe({
+      next: (response: unknown) => {
+        const failed = !!response && typeof response === 'object' &&
+          (response as Record<string, unknown>)['succeeded'] === false;
+
+        this.voiceResult = failed
+          ? this.t('voiceTextWaterFailed')
+          : parsed?.message_ar ?? this.t('voiceTextWaterLogged');
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.voiceResult = this.t('voiceTextWaterFailed');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  private voiceErrorKey(error: unknown): string {
+    const status = (error as HttpErrorResponse | null)?.status;
+
+    if (status === 0) return 'voiceTextOffline';
+    if (status === 400 || status === 422) return 'voiceTextBadSentence';
+    if (status === 503) return 'voiceTextUnavailable';
+
+    return 'voiceTextFailed';
   }
 
   /** Keeps the swap rows stable: a suggestion is identified by its dish. */

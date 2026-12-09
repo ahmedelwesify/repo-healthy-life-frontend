@@ -80,6 +80,32 @@
     </div>
   </div>
 
+    <!-- Typed sentence: the fallback when speech recognition is off -->
+  <div class="voice-text" *ngIf="aiReady">
+      <label class="voice-text-label" for="voice-sentence">{{ t('voiceTextBoxLabel') }}</label>
+
+      <div class="voice-text-row">
+        <input
+          id="voice-sentence"
+          type="text"
+          maxlength="500"
+          [(ngModel)]="voiceText"
+          [placeholder]="t('voiceTextBoxPlaceholder')"
+          [disabled]="isParsingText">
+
+        <button
+          type="button"
+          class="voice-text-button"
+          [disabled]="!voiceText.trim() || isParsingText"
+          (click)="parseTypedSentence()">
+          {{ isParsingText ? t('voiceTextParsing') : t('voiceTextParse') }}
+        </button>
+      </div>
+
+      <p class="voice-text-result" *ngIf="voiceResult" role="status">{{ voiceResult }}</p>
+      <p class="voice-text-error" *ngIf="voiceError" role="alert">{{ voiceError }}</p>
+    </div>
+
   <div class="photo-error" *ngIf="errorKey" role="alert">{{ t(errorKey) }}</div>
 
   <!-- Result: every number here is an estimate from a photo -->

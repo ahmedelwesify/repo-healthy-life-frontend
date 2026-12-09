@@ -339,4 +339,49 @@ describe('FoodPhotoCard', () => {
     expect(text).toContain(translation.translate('foodPhotoCalories'));
     expect(text).toContain('USDA FoodData Central');
   });
+
+  it('adds water the typed sentence named to today\'s log', () => {
+    card.voiceText = 'شربت نص لتر مية';
+    card.parseTypedSentence();
+
+    httpMock.expectOne(`${aiBase}/v1/voice/parse`).flush({
+      action: 'water',
+      dish_id: null,
+      dish_name: null,
+      grams: null,
+      ml: 500,
+      confidence: 0.9,
+      needs_clarification: false,
+      message_ar: 'سجلت 500 مل مية.',
+    });
+
+    const post = httpMock.expectOne((request) => request.url.endsWith('/api/Water'));
+    expect(post.request.body).toEqual({ amountMl: 500 });
+    post.flush({ succeeded: true, message: '', error: null, data: null });
+
+    fixture.detectChanges();
+
+    expect(card.voiceResult).toBe('سجلت 500 مل مية.');
+  });
+
+  it('reports a typed meal without logging it', () => {
+    card.voiceText = 'اكلت طبق كشري';
+    card.parseTypedSentence();
+
+    httpMock.expectOne(`${aiBase}/v1/voice/parse`).flush({
+      action: 'meal',
+      dish_id: 'koshari',
+      dish_name: 'Koshari',
+      grams: 350,
+      ml: null,
+      confidence: 0.7,
+      needs_clarification: false,
+      message_ar: 'سجلت طبق كشري.',
+    });
+
+    httpMock.expectNone((request) => request.url.endsWith('/api/Water'));
+
+    expect(card.voiceResult).toContain('Koshari');
+    expect(card.voiceResult).toContain(translation.translate('voiceTextMealNotLogged'));
+  });
 });
