@@ -11,10 +11,14 @@ export interface DailyMetricsSnapshot {
   waterByDate: Map<string, number>;
   /** Local YYYY-MM-DD key to hours of sleep, or null when that day has no record. */
   sleepByDate: Map<string, number | null>;
+  /** Local YYYY-MM-DD key to minutes of cardio. */
+  cardioByDate: Map<string, number>;
   /** True when the water endpoints answered, false when the reads failed. */
   loadedWater: boolean;
   /** True when the sleep endpoint answered, false when the read failed. */
   loadedSleep: boolean;
+  /** True when the cardio endpoint answered, false when the read failed. */
+  loadedCardio: boolean;
 }
 
 /**
@@ -49,8 +53,10 @@ export class DailyMetricsService {
       return Promise.resolve({
         waterByDate: new Map<string, number>(),
         sleepByDate: new Map<string, number | null>(),
+        cardioByDate: new Map<string, number>(),
         loadedWater: false,
         loadedSleep: false,
+        loadedCardio: false,
       });
     }
 
@@ -71,10 +77,11 @@ export class DailyMetricsService {
   }
 
   private async fetchAll(): Promise<DailyMetricsSnapshot> {
-    const [waterToday, waterWeek, sleepRecords] = await Promise.all([
+    const [waterToday, waterWeek, sleepRecords, cardioWeek] = await Promise.all([
       this.read(this.http.get<unknown>(`${this.apiBase}/api/Water/today`)),
       this.read(this.http.get<unknown>(`${this.apiBase}/api/Water/weekly`)),
       this.read(this.http.get<unknown>(`${this.apiBase}/api/Sleep`)),
+      this.read(this.http.get<unknown>(`${this.apiBase}/api/Cardio/weekly`)),
     ]);
 
     const waterByDate = this.parseWater(waterToday, waterWeek);
@@ -83,8 +90,10 @@ export class DailyMetricsService {
     return {
       waterByDate,
       sleepByDate,
+      cardioByDate: this.parseCardio(cardioWeek),
       loadedWater: waterToday !== null || waterWeek !== null,
       loadedSleep: sleepRecords !== null,
+      loadedCardio: cardioWeek !== null,
     };
   }
 
@@ -162,6 +171,33 @@ export class DailyMetricsService {
   private sleepHours(value: number | null): number | null {
     if (value === null) return null;
     return value > 24 ? value / 60 : value;
+  }
+
+  // ---------- Cardio ----------
+
+  /**
+   * Minutes per day from the cardio weekly endpoint.
+   *
+   * The Cardio page parses the same payload, so the field names here follow it:
+   * a list of days, each with a date and a duration in minutes.
+   */
+  private parseCardio(week: unknown): Map<string, number> {
+    const byDate = new Map<string, number>();
+    const rows = this.findArray(this.unwrap(week), ['days', 'items', 'records']);
+    if (!rows) return byDate;
+
+    for (const row of rows) {
+      const record = this.asRecord(row);
+      if (!record) continue;
+
+      const date = this.dayKey(this.field(record, 'date', 'day'));
+      const minutes = this.numberField(record, 'durationMinutes', 'minutes', 'totalMinutes');
+      if (date && minutes !== null && minutes >= 0) {
+        byDate.set(date, minutes);
+      }
+    }
+
+    return byDate;
   }
 
   // ---------- Payload helpers ----------
