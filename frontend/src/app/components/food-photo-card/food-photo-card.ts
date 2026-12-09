@@ -15,6 +15,7 @@ import { Subscription, TimeoutError, catchError, finalize, of, timeout } from 'r
 
 import { AiService, FoodPrediction, FoodSuggestion } from '../../services/ai.service';
 import { TranslationService } from '../../services/translation.service';
+import { trackByIdentity } from '../../shared/track-by';
 
 type PhotoMeal = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 
@@ -103,6 +104,9 @@ const DISH_ALIASES: Record<string, string> = {
   styleUrl: './food-photo-card.css',
 })
 export class FoodPhotoCard implements OnDestroy {
+  /** Keeps list rows stable when the data changes. */
+  readonly trackByIdentity = trackByIdentity;
+
   private readonly ai = inject(AiService);
   private readonly cdr = inject(ChangeDetectorRef);
 

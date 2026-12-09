@@ -128,7 +128,7 @@
       </div>
 
       <div class="chart-container">
-        <div class="chart-row" *ngFor="let day of weeklyData">
+        <div class="chart-row" *ngFor="let day of weeklyData; trackBy: trackByIdentity">
           <span class="chart-day">{{ day.label }}</span>
           <div class="chart-track">
             <div class="chart-bar" [class.goal-reached]="day.hours >= sleepGoal"
@@ -168,7 +168,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let record of records">
+            <tr *ngFor="let record of records; trackBy: trackByIdentity">
               <td>{{ record.date }}</td>
               <td>{{ record.sleepTime }}</td>
               <td>{{ record.wakeTime }}</td>

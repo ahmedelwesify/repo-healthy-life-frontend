@@ -3,7 +3,8 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
+import { API_BASE } from '../../config/app-config';
+import { trackByIdentity } from '../../shared/track-by';
 import { TranslationService } from '../../services/translation.service';
 
 interface SleepRecord {
@@ -58,8 +59,11 @@ const API_TO_QUALITY: Record<number, string> = {
   styleUrl: './sleep.css',
 })
 export class Sleep implements OnInit {
+  /** Keeps list rows stable when the data changes. */
+  readonly trackByIdentity = trackByIdentity;
+
   private readonly validQualities = ['Excellent', 'Good', 'Average', 'Poor'];
-  private readonly apiBase = environment.apiBase.replace(/\/+$/, '');
+  private readonly apiBase = API_BASE;
   private readonly cdr = inject(ChangeDetectorRef);
   private serverSummary: SleepSummary = {};
   private serverWeekly: SleepWeekly | null = null;

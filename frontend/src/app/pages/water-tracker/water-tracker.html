@@ -100,7 +100,7 @@
           </div>
 
           <div class="quick-add-options">
-            <button type="button" class="amount-button" *ngFor="let amount of quickAmounts" (click)="addWater(amount)">
+            <button type="button" class="amount-button" *ngFor="let amount of quickAmounts; trackBy: trackByIdentity" (click)="addWater(amount)">
               <span class="amount-icon"><hl-icon name="drop" /></span>
               <strong>+{{ amount }} ml</strong>
             </button>
@@ -151,7 +151,7 @@
           </div>
 
           <div class="water-entries" *ngIf="todayEntries.length > 0">
-            <div class="water-entry" *ngFor="let entry of todayEntries">
+            <div class="water-entry" *ngFor="let entry of todayEntries; trackBy: trackByIdentity">
               <div class="entry-icon"><hl-icon name="drop" [size]="16" /></div>
               <div class="entry-info">
                 <strong>{{ entry.amountMl | number }} ml</strong>
@@ -170,7 +170,7 @@
           </div>
 
           <div class="weekly-chart">
-            <div class="chart-column" *ngFor="let day of weeklyHistory">
+            <div class="chart-column" *ngFor="let day of weeklyHistory; trackBy: trackByIdentity">
               <span class="chart-value">{{ day.totalMl | number }}</span>
               <div class="chart-bar-container">
                 <div class="chart-bar" [class.goal-met]="dailyGoalMl > 0 && day.totalMl >= dailyGoalMl" [style.height]="getBarHeight(day.totalMl) + '%'" [attr.title]="day.totalMl + ' ml'"></div>

@@ -160,7 +160,7 @@
       </div>
 
       <div class="food-list" *ngIf="foods.length > 0">
-        <button type="button" class="food-option" *ngFor="let food of foods" [class.selected]="selectedFood?.id === food.id" (click)="selectFood(food)">
+        <button type="button" class="food-option" *ngFor="let food of foods; trackBy: trackByIdentity" [class.selected]="selectedFood?.id === food.id" (click)="selectFood(food)">
           <img *ngIf="food.image" class="food-option-image" [src]="food.image" [alt]="food.name" loading="lazy">
           <span *ngIf="!food.image" class="food-option-icon" aria-hidden="true"><hl-icon name="apple" /></span>
           <span class="food-option-details">
@@ -201,14 +201,14 @@
             <label for="foodQuantity">{{ t('nutritionPortionAmount') }}</label>
             <input id="foodQuantity" name="foodQuantity" type="number" min="1" max="10000" step="1" [ngModel]="quantity" (ngModelChange)="setQuantity($event)">
             <div class="quantity-buttons">
-              <button type="button" *ngFor="let amount of quickQuantities" (click)="setQuantity(amount)">{{ amount }} g</button>
+              <button type="button" *ngFor="let amount of quickQuantities; trackBy: trackByIdentity" (click)="setQuantity(amount)">{{ amount }} g</button>
             </div>
             <span class="validation-message" *ngIf="!validQuantity">{{ t('nutritionAmountValidation') }}</span>
           </div>
           <div class="form-group">
             <label for="mealType">{{ t('nutritionAddToMeal') }}</label>
             <select id="mealType" name="mealType" [(ngModel)]="selectedMeal">
-              <option *ngFor="let meal of meals" [ngValue]="meal">{{ meal }}</option>
+              <option *ngFor="let meal of meals; trackBy: trackByIdentity" [ngValue]="meal">{{ meal }}</option>
             </select>
             <p class="portion-label">{{ t('nutritionCalculatedFor') }} <strong>{{ validQuantity ? quantity : 0 }} g</strong>.</p>
           </div>
@@ -239,7 +239,7 @@
         <article class="meal-preference">
           <h3><hl-icon name="utensils" [size]="16" /> {{ t('nutritionBreakfast') }}</h3>
           <div class="food-preferences">
-            <label class="food-choice" *ngFor="let food of breakfastOptions">
+            <label class="food-choice" *ngFor="let food of breakfastOptions; trackBy: trackByIdentity">
               <input type="checkbox" [checked]="favoriteBreakfast.includes(food)" (change)="toggleFood('breakfast', food, $any($event.target).checked)">
               <span>{{ foodLabel(food) }}</span>
             </label>
@@ -257,7 +257,7 @@
         <article class="meal-preference">
           <h3><hl-icon name="utensils" [size]="16" /> {{ t('nutritionLunch') }}</h3>
           <div class="food-preferences">
-            <label class="food-choice" *ngFor="let food of lunchOptions">
+            <label class="food-choice" *ngFor="let food of lunchOptions; trackBy: trackByIdentity">
               <input type="checkbox" [checked]="favoriteLunch.includes(food)" (change)="toggleFood('lunch', food, $any($event.target).checked)">
               <span>{{ foodLabel(food) }}</span>
             </label>
@@ -275,7 +275,7 @@
         <article class="meal-preference">
           <h3><hl-icon name="apple" [size]="16" /> {{ t('nutritionSnack') }}</h3>
           <div class="food-preferences">
-            <label class="food-choice" *ngFor="let food of snackOptions">
+            <label class="food-choice" *ngFor="let food of snackOptions; trackBy: trackByIdentity">
               <input type="checkbox" [checked]="favoriteSnack.includes(food)" (change)="toggleFood('snack', food, $any($event.target).checked)">
               <span>{{ foodLabel(food) }}</span>
             </label>
@@ -293,7 +293,7 @@
         <article class="meal-preference">
           <h3><hl-icon name="leaf" [size]="16" /> {{ t('nutritionDinner') }}</h3>
           <div class="food-preferences">
-            <label class="food-choice" *ngFor="let food of dinnerOptions">
+            <label class="food-choice" *ngFor="let food of dinnerOptions; trackBy: trackByIdentity">
               <input type="checkbox" [checked]="favoriteDinner.includes(food)" (change)="toggleFood('dinner', food, $any($event.target).checked)">
               <span>{{ foodLabel(food) }}</span>
             </label>
@@ -340,15 +340,15 @@
             </tr>
           </thead>
           <tbody>
-            <ng-container *ngFor="let group of groupedPlan">
-              <tr *ngFor="let meal of group.items">
+            <ng-container *ngFor="let group of groupedPlan; trackBy: trackByIdentity">
+              <tr *ngFor="let meal of group.items; trackBy: trackByIdentity">
                 <td><input type="checkbox" [checked]="meal.eaten" (change)="toggleEaten(meal.id, $any($event.target).checked)" [attr.aria-label]="t('nutritionMark') + foodLabel(meal.food) + t('nutritionAsEaten')"></td>
                 <td>{{ mealLabel(group.meal) }}</td>
                 <td><input class="time-input" type="time" [ngModel]="meal.time" (ngModelChange)="updateTime(meal.id, $event)" [attr.aria-label]="t('nutritionTimeFor') + mealLabel(group.meal)"></td>
                 <td>
                   <select class="food-input" [ngModel]="meal.food" (ngModelChange)="updateFood(meal.id, $event)" [attr.aria-label]="t('nutritionChooseFoodFor') + mealLabel(group.meal)">
                     <option *ngIf="!availableFoods.some(food => food.name === meal.food)" [value]="meal.food">{{ foodLabel(meal.food) }}</option>
-                    <option *ngFor="let food of availableFoods" [value]="food.name">{{ foodLabel(food.name) }}</option>
+                    <option *ngFor="let food of availableFoods; trackBy: trackByIdentity" [value]="food.name">{{ foodLabel(food.name) }}</option>
                   </select>
                 </td>
                 <td><input class="quantity-input" type="number" min="1" max="3000" [ngModel]="meal.quantity" (ngModelChange)="updateQuantity(meal.id, $event)" [attr.aria-label]="t('nutritionQuantityFor') + foodLabel(meal.food)"> g</td>
@@ -374,10 +374,10 @@
         <h3>{{ t('nutritionNoFoodsLogged') }}</h3><p>{{ t('nutritionAddFoodHint') }}</p>
       </div>
 
-      <div class="meal-group" *ngFor="let meal of meals">
+      <div class="meal-group" *ngFor="let meal of meals; trackBy: trackByIdentity">
         <ng-container *ngIf="foodsByMeal[meal].length > 0">
           <div class="meal-group-header"><h3>{{ mealLabel(meal) }}</h3><span>{{ mealCalories(meal) | number:'1.0-0' }} kcal</span></div>
-          <article class="logged-food-item" *ngFor="let food of foodsByMeal[meal]">
+          <article class="logged-food-item" *ngFor="let food of foodsByMeal[meal]; trackBy: trackByIdentity">
             <img *ngIf="food.image" class="logged-food-icon logged-food-image" [src]="food.image" [alt]="food.name" loading="lazy">
             <span *ngIf="!food.image" class="logged-food-icon" aria-hidden="true"><hl-icon name="apple" /></span>
             <div class="logged-food-details">

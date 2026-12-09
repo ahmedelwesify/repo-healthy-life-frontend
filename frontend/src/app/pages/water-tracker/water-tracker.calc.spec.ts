@@ -152,7 +152,10 @@ describe('WaterTracker calculations and API integration', () => {
 
   it('deletes a backend entry by id', async () => {
     const component = await create([{ id: 17, amountMl: 250, createdAt: '2026-12-06T10:00:00Z' }], []);
+    // The delete asks for confirmation first.
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     component.deleteEntry(17);
+    expect(confirm).toHaveBeenCalled();
     const request = httpTesting.expectOne(`${baseUrl}/api/Water/17`);
     expect(request.request.method).toBe('DELETE');
     request.flush({ succeeded: true, data: null });

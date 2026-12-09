@@ -7,7 +7,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
-import { environment } from '../../../environments/environment';
+import { API_BASE } from '../../config/app-config';
+import { trackByIdentity } from '../../shared/track-by';
 
 interface RegistrationData {
   firstName?: string;
@@ -38,12 +39,15 @@ interface ProfileData {
   styleUrl: './profile.css',
 })
 export class Profile implements OnInit {
+  /** Keeps list rows stable when the data changes. */
+  readonly trackByIdentity = trackByIdentity;
+
   private readonly registrationKey = 'healthyLifeRegistration';
   private readonly profileKey = 'healthyLifeProfile';
   private readonly goalsKey = 'healthyLifeGoals';
   private readonly localOverridesKey = 'healthyLifeProfileLocalOverrides';
   private serverWaterGoalLiters: number | null = null;
-  private readonly apiBase = environment.apiBase.replace(/\/+$/, '');
+  private readonly apiBase = API_BASE;
 
   isEditing = false;
   isLoading = false;

@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { environment } from '../../environments/environment';
+import { AI_BASE, AI_BASE_CONFIGURED } from '../config/app-config';
 
 /** One row of the model's alternative dishes in the food response. */
 export interface FoodSuggestion {
@@ -46,7 +46,7 @@ export interface FoodPrediction {
 }
 
 /**
- * Talks to the Python FastAPI AI service (environment.aiBase).
+ * Talks to the Python FastAPI AI service (AI_BASE, from config/app-config).
  *
  * Nothing in the UI calls this yet: it is groundwork for the AI screens.
  * Endpoint paths, request field names and response fields follow the AI
@@ -55,7 +55,7 @@ export interface FoodPrediction {
 @Injectable({ providedIn: 'root' })
 export class AiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = environment.aiBase.replace(/\/+$/, '');
+  private readonly baseUrl = AI_BASE;
 
   /**
    * True when aiBase is a real http(s) URL.
@@ -65,7 +65,7 @@ export class AiService {
    * resolve it against the site's own origin and get a 404. Callers check this
    * instead of sending a request that cannot succeed.
    */
-  readonly configured = /^https?:\/\//i.test(environment.aiBase.trim());
+  readonly configured = AI_BASE_CONFIGURED;
 
   /**
    * Identifies the dish in a photo and estimates its calories.

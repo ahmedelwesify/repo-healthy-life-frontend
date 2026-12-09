@@ -1,5 +1,5 @@
 import { HlIcon } from '../../shared/hl-icon';
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -146,6 +146,13 @@ export class Settings {
 
   cancelReset(): void {
     this.showResetConfirmation = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.showResetConfirmation) {
+      this.cancelReset();
+    }
   }
 
   confirmReset(): void {

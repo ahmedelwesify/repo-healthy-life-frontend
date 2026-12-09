@@ -3,10 +3,10 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TimeoutError, catchError, retry, throwError, timeout, timer } from 'rxjs';
 
-import { environment } from '../../environments/environment';
+import { API_BASE } from '../config/app-config';
 import { AuthService } from './auth.service';
 
-const apiBase = environment.apiBase.replace(/\/+$/, '');
+const apiBase = API_BASE;
 
 /** How long a backend call may stay open before it counts as failed. */
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -26,7 +26,7 @@ function isRetriable(error: unknown): boolean {
 /**
  * Sends the signed-in user's JWT to the backend as a Bearer header.
  *
- * Only calls to environment.apiBase are touched. The AI service (aiBase) and
+ * Only calls to API_BASE are touched. The AI service (aiBase) and
  * anything else the app loads keep their requests exactly as they were.
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {

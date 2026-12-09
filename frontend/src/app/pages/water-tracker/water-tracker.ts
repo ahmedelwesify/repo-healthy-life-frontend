@@ -4,10 +4,11 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angula
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 
-import { environment } from '../../../environments/environment';
+import { API_BASE } from '../../config/app-config';
 import { TranslationService } from '../../services/translation.service';
 import { ProfileCacheService } from '../../services/profile-cache.service';
 import { RevealDirective } from '../../shared/reveal.directive';
+import { trackByIdentity } from '../../shared/track-by';
 
 interface WaterEntry {
   id: number;
@@ -48,8 +49,11 @@ interface TodayWaterData {
   styleUrl: './water-tracker.css',
 })
 export class WaterTracker implements OnInit, OnDestroy {
+  /** Keeps list rows stable when the data changes. */
+  readonly trackByIdentity = trackByIdentity;
+
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly apiBase = environment.apiBase.replace(/\/+$/, '');
+  private readonly apiBase = API_BASE;
   private readonly profileCache = inject(ProfileCacheService);
 
   constructor(
@@ -421,6 +425,11 @@ export class WaterTracker implements OnInit, OnDestroy {
   }
 
   deleteEntry(id: number): void {
+    // A delete cannot be undone, so it asks first.
+    if (!window.confirm(this.t('waterDeleteConfirm'))) {
+      return;
+    }
+
     this.errorMessage = '';
     this.successMessage = '';
     this.http.delete<unknown>(`${this.apiBase}/api/Water/${id}`).subscribe({

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, firstValueFrom, of } from 'rxjs';
 
-import { environment } from '../../environments/environment';
+import { API_BASE } from '../config/app-config';
 import { AuthService } from './auth.service';
 
 /** Water and sleep totals per calendar day, read from the backend. */
@@ -33,7 +33,7 @@ export interface DailyMetricsSnapshot {
 export class DailyMetricsService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
-  private readonly apiBase = environment.apiBase.replace(/\/+$/, '');
+  private readonly apiBase = API_BASE;
 
   private snapshot: DailyMetricsSnapshot | null = null;
   private inFlight: Promise<DailyMetricsSnapshot> | null = null;

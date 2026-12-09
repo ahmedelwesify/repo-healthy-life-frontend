@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, map, tap, throwError } from 'rxjs';
 
-import { environment } from '../../environments/environment';
+import { API_BASE } from '../config/app-config';
 
 /**
  * The backend wraps every response in this envelope
@@ -144,7 +144,7 @@ export class AuthService {
   static readonly PENDING_KEY = 'healthyLifePendingVerification';
 
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = environment.apiBase.replace(/\/+$/, '');
+  private readonly baseUrl = API_BASE;
   private readonly user = signal<AuthUser | null>(this.restore());
 
   /** The signed-in user, or null. */

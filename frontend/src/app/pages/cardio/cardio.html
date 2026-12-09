@@ -108,7 +108,7 @@
 </div>
 
 <div class="cardio-week-days" *ngIf="weekDays.length">
-  <div class="cardio-week-day" *ngFor="let day of weekDays">
+  <div class="cardio-week-day" *ngFor="let day of weekDays; trackBy: trackByIdentity">
     <span>{{ day.date }}</span>
     <strong>{{ day.durationMinutes === null ? '—' : day.durationMinutes + ' ' + translation.translate('cardioMinutes') }}</strong>
   </div>
@@ -404,6 +404,8 @@
 
   <div
     class="exercise-modal"
+    role="dialog"
+    aria-modal="true"
     (click)="$event.stopPropagation()"
   >
 
@@ -417,6 +419,8 @@
       <button
         type="button"
         class="close-button"
+        #closeButton
+        aria-label="{{ translation.translate('cardioClose') }}"
         (click)="closeExerciseDetails()"
       >
         ×

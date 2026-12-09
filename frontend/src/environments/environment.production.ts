@@ -10,6 +10,8 @@
  *   When it is deployed, its CORS_ORIGINS must include this frontend's domain,
  *   otherwise the browser blocks the request.
  */
+// Read through src/app/config/app-config.ts, which is the only place that
+// knows about these two addresses.
 export const environment = {
   production: true,
   apiBase: 'https://healthyplatform-api-mohamed-btawh9crdjbgh6cs.spaincentral-01.azurewebsites.net',

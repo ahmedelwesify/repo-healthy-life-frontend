@@ -1,10 +1,11 @@
 import { HlIcon } from '../../shared/hl-icon';
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, inject, OnInit, viewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslationService } from '../../services/translation.service';
-import { environment } from '../../../environments/environment';
+import { API_BASE } from '../../config/app-config';
+import { trackByIdentity } from '../../shared/track-by';
 
 interface CardioExercise {
 id: number;
@@ -71,10 +72,13 @@ templateUrl: './cardio.html',
 styleUrl: './cardio.css',
 })
 export class Cardio implements OnInit {
+  /** Keeps list rows stable when the data changes. */
+  readonly trackByIdentity = trackByIdentity;
+
 readonly translation = inject(TranslationService);
 private readonly http = inject(HttpClient);
 private readonly cdr = inject(ChangeDetectorRef);
-private readonly apiBase = environment.apiBase.replace(/\/+$/, '');
+private readonly apiBase = API_BASE;
 private readonly activitiesStorageKey = 'healthyLifeCardioActivities';
 private todayState: TodayCardio | null = null;
 private weeklyDays: CardioWeekDay[] | null = null;
@@ -758,7 +762,10 @@ this.searchTerm = value;
 
 // Exercise Details
 viewExercise(exercise: CardioExercise): void {
+this.openerElement = document.activeElement as HTMLElement | null;
 this.selectedExercise = exercise;
+// The dialog renders on the next tick, so focus moves once it exists.
+setTimeout(() => this.focusDialog(), 0);
 this.activityMessage = '';
 this.activityDuration = 30;
 this.activityDistance = null;
@@ -767,7 +774,33 @@ this.activityDate = this.getLocalToday();
 
 closeExerciseDetails(): void {
 this.selectedExercise = null;
+// Put the keyboard back where it was before the dialog opened.
+this.restoreFocus();
 }
+
+  /** The close button inside the dialog, focused as soon as it appears. */
+  private readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
+
+  /** The element that opened the dialog, so focus can return to it. */
+  private openerElement: HTMLElement | null = null;
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.selectedExercise) {
+      this.closeExerciseDetails();
+    }
+  }
+
+  /** Called after the dialog renders: move focus into it. */
+  focusDialog(): void {
+    this.closeButton()?.nativeElement.focus();
+  }
+
+  private restoreFocus(): void {
+    const opener = this.openerElement;
+    this.openerElement = null;
+    opener?.focus?.();
+  }
 
 // Save Activity (temporary frontend-only implementation)
 saveActivity(): void {

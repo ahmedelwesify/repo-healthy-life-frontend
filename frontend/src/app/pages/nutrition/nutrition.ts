@@ -7,7 +7,8 @@ import { firstValueFrom } from 'rxjs';
 import { TranslationService } from '../../services/translation.service';
 import { FoodPhotoCard, FoodPhotoLogPayload } from '../../components/food-photo-card/food-photo-card';
 import { ProfileCacheService } from '../../services/profile-cache.service';
-import { environment } from '../../../environments/environment';
+import { API_BASE } from '../../config/app-config';
+import { trackByIdentity } from '../../shared/track-by';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 type MacroKey = 'calories' | 'protein' | 'carbs' | 'fat';
@@ -127,10 +128,13 @@ interface SavedPlan {
   styleUrl: './nutrition.css',
 })
 export class Nutrition implements OnInit, OnDestroy {
+  /** Keeps list rows stable when the data changes. */
+  readonly trackByIdentity = trackByIdentity;
+
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly http = inject(HttpClient);
   private readonly profileCache = inject(ProfileCacheService);
-  private readonly apiBase = environment.apiBase.replace(/\/+$/, '');
+  private readonly apiBase = API_BASE;
 
   constructor(public translation: TranslationService) {}
   readonly Math = Math;

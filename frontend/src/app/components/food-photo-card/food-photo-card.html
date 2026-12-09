@@ -103,7 +103,7 @@
         <button
           type="button"
           class="chip"
-          *ngFor="let suggestion of result.top_suggestions"
+          *ngFor="let suggestion of result.top_suggestions; trackBy: trackByIdentity"
           [class.active]="selectedDishId === suggestionId(suggestion)"
           [disabled]="!suggestionId(suggestion) || isAnalyzing"
           (click)="selectDish(suggestion)">
@@ -152,7 +152,7 @@
       <label class="meal-field">
         <span>{{ t('foodPhotoMeal') }}</span>
         <select [(ngModel)]="meal">
-          <option *ngFor="let option of meals" [ngValue]="option">{{ option }}</option>
+          <option *ngFor="let option of meals; trackBy: trackByIdentity" [ngValue]="option">{{ option }}</option>
         </select>
       </label>
       <button type="button" class="photo-primary log-button" [disabled]="logged" (click)="addToLog()">
