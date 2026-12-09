@@ -1,0 +1,182 @@
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
+
+import { AiService, ChatProfile, ChatReply } from '../../services/ai.service';
+import { TranslationService } from '../../services/translation.service';
+import { HlIcon } from '../../shared/hl-icon';
+
+interface ChatMessage {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+/**
+ * The coach chat: a button on every page that opens a drawer over the page.
+ *
+ * The service answers in one piece rather than streaming, so the drawer shows a
+ * "typing" bubble from the moment a message is sent until the reply lands.
+ */
+@Component({
+  selector: 'app-chat-drawer',
+  standalone: true,
+  imports: [CommonModule, FormsModule, HlIcon],
+  templateUrl: './chat-drawer.html',
+  styleUrl: './chat-drawer.css',
+})
+export class ChatDrawer implements OnDestroy {
+  private readonly ai = inject(AiService);
+  private readonly translation = inject(TranslationService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  @ViewChild('messagesEnd') messagesEnd?: ElementRef<HTMLElement>;
+
+  isOpen = false;
+  isThinking = false;
+  draft = '';
+  messages: ChatMessage[] = [];
+  topics: string[] = [];
+  /** Set when the service fired a safety referral: the drawer stops taking messages. */
+  blocked = false;
+  errorKey = '';
+
+  private pending: Subscription | null = null;
+  private topicsLoaded = false;
+
+  /** Nothing to talk to when no AI service is configured. */
+  get aiReady(): boolean {
+    return this.ai.configured;
+  }
+
+  t(key: string): string {
+    return this.translation.translate(key);
+  }
+
+  toggle(): void {
+    this.isOpen ? this.close() : this.open();
+  }
+
+  open(): void {
+    this.isOpen = true;
+    this.errorKey = '';
+    this.loadTopics();
+    this.cdr.markForCheck();
+    this.scrollToEnd();
+  }
+
+  close(): void {
+    this.isOpen = false;
+    this.cdr.markForCheck();
+  }
+
+  send(text?: string): void {
+    const message = (text ?? this.draft).trim();
+
+    if (!message || this.isThinking || this.blocked) {
+      return;
+    }
+
+    this.messages = [...this.messages, { role: 'user', text: message }];
+    this.draft = '';
+    this.isThinking = true;
+    this.errorKey = '';
+    this.cdr.markForCheck();
+    this.scrollToEnd();
+
+    this.pending = this.ai.chat(message, this.translation.language(), this.profile()).subscribe({
+      next: (reply: ChatReply) => {
+        this.isThinking = false;
+        this.messages = [...this.messages, { role: 'assistant', text: reply?.reply ?? '' }];
+        this.blocked = reply?.blocked === true;
+        this.cdr.markForCheck();
+        this.scrollToEnd();
+      },
+      error: (error: unknown) => {
+        this.isThinking = false;
+        const status = (error as { status?: number } | null)?.status;
+        this.errorKey = status === 0 ? 'chatOffline' : status === 503 ? 'chatUnavailable' : 'chatFailed';
+        this.cdr.markForCheck();
+        this.scrollToEnd();
+      },
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.pending?.unsubscribe();
+  }
+
+  /** The profile the service asks for, built from the cached one, field by field. */
+  private profile(): ChatProfile | null {
+    let cached: Record<string, unknown> | null = null;
+
+    try {
+      const raw = localStorage.getItem('healthyLifeProfile');
+      cached = raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    } catch {
+      cached = null;
+    }
+
+    if (!cached) {
+      return null;
+    }
+
+    const profile: ChatProfile = {};
+    const weight = Number(cached['currentWeightKg']);
+    const height = Number(cached['heightCm']);
+    const age = this.ageInYears(String(cached['dateOfBirth'] ?? ''));
+
+    if (Number.isFinite(weight) && weight >= 20 && weight <= 300) profile.weight_kg = weight;
+    if (Number.isFinite(height) && height >= 50 && height <= 250) profile.height_cm = height;
+    if (age !== null) profile.age_years = age;
+    if (Number(cached['gender']) === 1 || Number(cached['gender']) === 2) {
+      profile.sex = Number(cached['gender']) === 2 ? 'female' : 'male';
+    }
+
+    return Object.keys(profile).length ? profile : null;
+  }
+
+  private ageInYears(dateOfBirth: string): number | null {
+    if (!dateOfBirth) {
+      return null;
+    }
+
+    const born = new Date(dateOfBirth);
+
+    if (Number.isNaN(born.getTime())) {
+      return null;
+    }
+
+    const now = new Date();
+    let age = now.getFullYear() - born.getFullYear();
+    const beforeBirthday = now.getMonth() < born.getMonth()
+      || (now.getMonth() === born.getMonth() && now.getDate() < born.getDate());
+
+    if (beforeBirthday) {
+      age -= 1;
+    }
+
+    return age >= 0 && age <= 120 ? age : null;
+  }
+
+  private loadTopics(): void {
+    if (this.topicsLoaded || !this.aiReady) {
+      return;
+    }
+
+    this.topicsLoaded = true;
+    this.ai.chatTopics().subscribe({
+      next: (reply) => {
+        this.topics = Array.isArray(reply?.topics) ? reply.topics.slice(0, 4) : [];
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        // Suggestion chips are a convenience; the drawer works without them.
+      },
+    });
+  }
+
+  private scrollToEnd(): void {
+    setTimeout(() => this.messagesEnd?.nativeElement.scrollIntoView({ block: 'end' }), 0);
+  }
+}

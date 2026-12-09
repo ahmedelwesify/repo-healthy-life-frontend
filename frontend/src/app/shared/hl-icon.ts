@@ -150,6 +150,9 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
         @case ('utensils') {
           <path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M15 3c-1.5 2-2 3.5-2 5.5 0 1.6.8 2.5 2 2.5V21" />
         }
+        @case ('chat') {
+          <path d="M4 5.5h16v10H9.5L5 19v-3.5H4z" />
+        }
         @case ('sun') {
           <circle cx="12" cy="12" r="4" />
           <path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1.5 1.5M16.5 16.5 18 18M18 6l-1.5 1.5M7.5 16.5 6 18" />

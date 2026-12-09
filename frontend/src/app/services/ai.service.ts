@@ -35,6 +35,27 @@ export interface FoodSwap {
   kcal_saved_per_100g: number;
 }
 
+/** The profile fields POST /v1/chat accepts. Every one is optional. */
+export interface ChatProfile {
+  weight_kg?: number;
+  height_cm?: number;
+  age_years?: number;
+  sex?: string;
+}
+
+/** Body of POST /v1/chat. Not streamed: one reply comes back when it is ready. */
+export interface ChatReply {
+  reply: string;
+  lang?: string;
+  intent?: string;
+  engine?: string;
+  sources?: unknown[];
+  cautions?: string[];
+  disclaimers?: string[];
+  /** A safety referral fired: show the reply and stop offering to continue. */
+  blocked?: boolean;
+}
+
 /** The product block POST /v1/barcode/lookup returns. */
 export interface BarcodeProduct {
   barcode: string;
@@ -233,6 +254,21 @@ export class AiService {
    */
   parseVoiceText(text: string): Observable<VoiceParsed> {
     return this.http.post<VoiceParsed>(`${this.baseUrl}/v1/voice/parse`, { text });
+  }
+
+  /** Asks the coach one question. The answer arrives whole, not streamed. */
+  chat(message: string, lang: 'ar' | 'en', profile: ChatProfile | null): Observable<ChatReply> {
+    return this.http.post<ChatReply>(`${this.baseUrl}/v1/chat`, {
+      message,
+      lang,
+      profile,
+      include_log_context: true,
+    });
+  }
+
+  /** Suggestion chips for an empty conversation. */
+  chatTopics(): Observable<{ topics: string[] }> {
+    return this.http.get<{ topics: string[] }>(`${this.baseUrl}/v1/chat/topics`);
   }
 
   /**

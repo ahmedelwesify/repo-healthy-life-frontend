@@ -8,6 +8,7 @@ RouterLinkActive
 } from '@angular/router';
 
 import { TranslationService } from '../services/translation.service';
+import { ChatDrawer } from '../components/chat-drawer/chat-drawer';
 
 @Component({
 selector: 'app-main-layout',
@@ -15,7 +16,7 @@ standalone: true,
 imports: [
 RouterOutlet,
 RouterLink,
-RouterLinkActive, HlIcon],
+RouterLinkActive, HlIcon, ChatDrawer],
 templateUrl: './main-layout.html',
 styleUrl: './main-layout.css'
 })

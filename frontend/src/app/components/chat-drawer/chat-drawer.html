@@ -1,0 +1,63 @@
+<!-- The coach: a button on every page, opening a drawer over the current page -->
+<ng-container *ngIf="aiReady">
+  <button
+    type="button"
+    class="chat-fab"
+    [class.open]="isOpen"
+    [attr.aria-expanded]="isOpen"
+    [attr.aria-label]="isOpen ? t('chatClose') : t('chatOpen')"
+    (click)="toggle()">
+    <hl-icon [name]="isOpen ? 'close' : 'chat'" [size]="20" />
+  </button>
+
+  <section class="chat-drawer" *ngIf="isOpen" role="dialog" [attr.aria-label]="t('chatTitle')">
+    <header class="chat-head">
+      <div>
+        <h2>{{ t('chatTitle') }}</h2>
+        <p>{{ t('chatIntro') }}</p>
+      </div>
+      <button type="button" class="chat-close" [attr.aria-label]="t('chatClose')" (click)="close()">
+        <hl-icon name="close" [size]="16" />
+      </button>
+    </header>
+
+    <div class="chat-body">
+      <p class="chat-empty" *ngIf="!messages.length">{{ t('chatEmpty') }}</p>
+
+      <div class="chat-bubble" *ngFor="let message of messages" [class.mine]="message.role === 'user'">
+        {{ message.text }}
+      </div>
+
+      <div class="chat-bubble thinking" *ngIf="isThinking" role="status">
+        <span class="chat-dot"></span><span class="chat-dot"></span><span class="chat-dot"></span>
+        <span class="chat-thinking-label">{{ t('chatThinking') }}</span>
+      </div>
+
+      <p class="chat-error" *ngIf="errorKey" role="alert">{{ t(errorKey) }}</p>
+      <p class="chat-blocked" *ngIf="blocked" role="status">{{ t('chatBlocked') }}</p>
+
+      <div #messagesEnd></div>
+    </div>
+
+    <div class="chat-chips" *ngIf="topics.length && !messages.length">
+      <button type="button" class="chat-chip" *ngFor="let topic of topics" (click)="send(topic)">
+        {{ topic }}
+      </button>
+    </div>
+
+    <form class="chat-compose" (ngSubmit)="send()">
+      <input
+        type="text"
+        maxlength="2000"
+        [(ngModel)]="draft"
+        name="chatDraft"
+        [placeholder]="t('chatPlaceholder')"
+        [disabled]="isThinking || blocked"
+        [attr.aria-label]="t('chatPlaceholder')">
+
+      <button type="submit" class="chat-send" [disabled]="!draft.trim() || isThinking || blocked">
+        {{ t('chatSend') }}
+      </button>
+    </form>
+  </section>
+</ng-container>
