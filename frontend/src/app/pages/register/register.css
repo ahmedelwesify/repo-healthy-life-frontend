@@ -271,7 +271,7 @@
 
   margin-bottom: 8px;
 
-  color: #343640;
+  color: var(--hl-blue-23);
 
   font-size: 11px;
   font-weight: 700;
@@ -418,7 +418,7 @@
   margin: 0 0 24px;
   padding: 12px 16px;
 
-  border: 1px solid #e0e3ea;
+  border: 1px solid var(--hl-blue-90);
   border-radius: 10px;
 
   background: var(--hl-surface-subtle);
@@ -449,12 +449,12 @@
   margin: 16px 0 0;
   padding: 12px 12px;
 
-  border: 1px solid #eecace;
+  border: 1px solid var(--hl-red-86);
   border-radius: 9px;
 
-  background: #fef6f6;
+  background: var(--hl-red-98);
 
-  color: #952d37;
+  color: var(--hl-red-38);
 
   text-align: center;
 
@@ -481,7 +481,7 @@
 
   background: linear-gradient(
     135deg,
-    #3a4566 0%,
+    var(--hl-blue-31-b) 0%,
     var(--hl-primary-strong) 100%
   );
 

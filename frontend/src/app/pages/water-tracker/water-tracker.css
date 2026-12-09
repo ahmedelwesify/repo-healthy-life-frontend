@@ -40,7 +40,7 @@
 
   box-sizing: border-box;
 
-  background: #f8fafc;
+  background: var(--hl-cyan-98);
 
 }
 
@@ -174,7 +174,7 @@
 
   border-radius: 24px;
 
-  background: linear-gradient(135deg, #ffffff 0%, #f2fafd 100%);
+  background: linear-gradient(135deg, var(--hl-neutral-100) 0%, #f2fafd 100%);
 
   box-shadow: 0 8px 30px rgba(31, 87, 109, 0.05);
 
@@ -499,9 +499,9 @@
 
 .goal-reached {
 
-  background: #e8ebf4;
+  background: var(--hl-blue-93-b);
 
-  color: #273255;
+  color: var(--hl-blue-24);
 
 }
 
@@ -637,7 +637,7 @@
 
   border-radius: 16px;
 
-  background: #f9f9fa;
+  background: var(--hl-blue-98);
 
   color: var(--water-text);
 
@@ -661,7 +661,7 @@
 
   border-color: var(--water-primary);
 
-  background: #f1f3f6;
+  background: var(--hl-blue-95-b);
 
 }
 
@@ -733,7 +733,7 @@
 
   padding: 0 16px;
 
-  border: 1px solid #dee6eb;
+  border: 1px solid var(--hl-cyan-90);
 
   border-radius: 11px;
 
@@ -1043,7 +1043,7 @@
 
   padding: 16px 0;
 
-  border-bottom: 1px solid #eef2f4;
+  border-bottom: 1px solid var(--hl-cyan-95-b);
 
 }
 
@@ -1321,7 +1321,7 @@
 
   padding-bottom: 20px;
 
-  border-bottom: 1px solid #eef2f4;
+  border-bottom: 1px solid var(--hl-cyan-95-b);
 
 }
 
@@ -1369,7 +1369,7 @@
 
   padding: 8px 16px;
 
-  border: 1px solid #dee6eb;
+  border: 1px solid var(--hl-cyan-90);
 
   border-radius: 10px;
 
@@ -1391,7 +1391,7 @@
 
   border-color: #c4cade;
 
-  background: #e8ebf4;
+  background: var(--hl-blue-93-b);
 
   color: #29355e;
 
@@ -1417,7 +1417,7 @@
 
   padding: 0 12px;
 
-  border: 1px solid #dee6eb;
+  border: 1px solid var(--hl-cyan-90);
 
   border-radius: 10px;
 
@@ -1477,7 +1477,7 @@
 
   border: 1px solid #efd3d3;
 
-  background: #fef6f6;
+  background: var(--hl-red-98);
 
   color: #893939;
 
@@ -1491,7 +1491,7 @@
 
   background: #f3f6fc;
 
-  color: #273255;
+  color: var(--hl-blue-24);
 
 }
 
@@ -1859,7 +1859,7 @@
 
 :host-context(html[data-theme='dark']) {
 
-  color: #e5edf1;
+  color: var(--hl-cyan-92);
 
 }
 
@@ -1879,7 +1879,7 @@
 
   --water-dark: #485378;
 
-  --water-light: #222630;
+  --water-light: var(--hl-blue-16-d);
 
   --water-border: var(--hl-border);
 
@@ -1903,9 +1903,9 @@
 
   background: #1e262b;
 
-  border-color: #3a3d45;
+  border-color: var(--hl-neutral-25);
 
-  color: #e5edf1;
+  color: var(--hl-cyan-92);
 
 }
 
@@ -1913,7 +1913,7 @@
 
 :host-context(html[data-theme='dark']) .overview-card {
 
-  background: linear-gradient(135deg, #202227 0%, #20232d 100%);
+  background: linear-gradient(135deg, var(--hl-blue-14) 0%, #20232d 100%);
 
   border-color: #3a3e47;
 
@@ -1939,7 +1939,7 @@
 
     var(--water-primary) var(--progress),
 
-    #3a3d45 var(--progress)
+    var(--hl-neutral-25) var(--progress)
 
   );
 
@@ -1959,7 +1959,7 @@
 
 :host-context(html[data-theme='dark']) .progress-fill {
 
-  background: linear-gradient(90deg, #8d9ac0, #414c73);
+  background: linear-gradient(90deg, var(--hl-blue-65-b), var(--hl-blue-35));
 
 }
 
@@ -1967,9 +1967,9 @@
 
 :host-context(html[data-theme='dark']) .goal-reached {
 
-  background: #20232f;
+  background: var(--hl-blue-15-c);
 
-  color: #9fabcd;
+  color: var(--hl-blue-71-b);
 
 }
 
@@ -2027,7 +2027,7 @@
 
   border-color: #3e4148;
 
-  color: #e5edf1;
+  color: var(--hl-cyan-92);
 
   color-scheme: dark;
 
@@ -2045,7 +2045,7 @@
 
 :host-context(html[data-theme='dark']) .entries-count {
 
-  background: #272a32;
+  background: var(--hl-blue-17-c);
 
   color: #9da9c7;
 
@@ -2055,7 +2055,7 @@
 
 :host-context(html[data-theme='dark']) .water-entry {
 
-  border-bottom-color: #3c3f45;
+  border-bottom-color: var(--hl-neutral-25-b);
 
 }
 
@@ -2083,7 +2083,7 @@
 
 :host-context(html[data-theme='dark']) .chart-bar {
 
-  background: linear-gradient(180deg, #8d9ac0, #414c73);
+  background: linear-gradient(180deg, var(--hl-blue-65-b), var(--hl-blue-35));
 
 }
 
@@ -2107,7 +2107,7 @@
 
 :host-context(html[data-theme='dark']) .reminder-settings {
 
-  border-bottom-color: #3c3f45;
+  border-bottom-color: var(--hl-neutral-25-b);
 
 }
 
@@ -2127,11 +2127,11 @@
 
 :host-context(html[data-theme='dark']) .toggle-button.toggle-active {
 
-  background: #20232f;
+  background: var(--hl-blue-15-c);
 
-  border-color: #393f52;
+  border-color: var(--hl-blue-27-b);
 
-  color: #9fabcd;
+  color: var(--hl-blue-71-b);
 
 }
 
@@ -2151,11 +2151,11 @@
 
 :host-context(html[data-theme='dark']) .success-message {
 
-  background: #20232f;
+  background: var(--hl-blue-15-c);
 
-  border-color: #393f52;
+  border-color: var(--hl-blue-27-b);
 
-  color: #9fabcd;
+  color: var(--hl-blue-71-b);
 
 }
 

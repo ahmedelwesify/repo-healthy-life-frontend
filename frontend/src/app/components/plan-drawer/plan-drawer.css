@@ -103,7 +103,7 @@
 
 .plan-loading, .plan-error { margin: 0; font-size: 13px; }
 .plan-loading { color: var(--hl-muted); }
-.plan-error { color: #b3392b; }
+.plan-error { color: var(--hl-red-44); }
 
 .plan-disclaimer { margin: 12px 0 0; font-size: 11px; color: var(--hl-muted); text-align: right; }
 

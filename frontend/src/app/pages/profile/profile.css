@@ -62,7 +62,7 @@
 
 .page-header h1 {
   margin: 8px 0 8px;
-  color: #232632;
+  color: var(--hl-blue-17-b);
   font-size: 32px;
   font-weight: 800;
 }
@@ -123,12 +123,12 @@
 
 .cancel-button {
   background: var(--hl-surface);
-  border-color: #dee0e5;
+  border-color: var(--hl-blue-88-c);
   color: #4e5159;
 }
 
 .cancel-button:hover {
-  background: #f2f3f5;
+  background: var(--hl-blue-95);
   border-color: #bec2ca;
 }
 
@@ -150,7 +150,7 @@
 }
 
 .error-message {
-  color: #942c24;
+  color: var(--hl-red-36);
   background: #fdf1f0;
   border-color: #fad8d4;
 }
@@ -164,7 +164,7 @@
   padding: 28px;
   margin-bottom: 24px;
   background: var(--hl-surface);
-  border: 1px solid #e6e8ec;
+  border: 1px solid var(--hl-blue-91-b);
   border-radius: 18px;
   box-shadow: 0 5px 20px rgb(35 40 55 / 3%);
 }
@@ -184,7 +184,7 @@
   width: 94px;
   height: 94px;
   flex-shrink: 0;
-  border: 3px solid #e4e7ed;
+  border: 3px solid var(--hl-blue-91);
   border-radius: 50%;
   background: #e7eaf0;
   color: var(--hl-primary);
@@ -221,7 +221,7 @@
   padding: 8px 12px;
   border: 1px solid #d2d6e0;
   border-radius: 9px;
-  background: #f1f3f7;
+  background: var(--hl-blue-96-c);
   color: var(--hl-primary);
   font-size: 11px;
   font-weight: 700;
@@ -254,7 +254,7 @@
 .profile-info h2 {
   margin: 0 0 8px;
   overflow-wrap: anywhere;
-  color: #232632;
+  color: var(--hl-blue-17-b);
   font-size: 24px;
   font-weight: 800;
 }
@@ -271,7 +271,7 @@
   align-items: center;
   padding: 8px 12px;
   border-radius: 8px;
-  background: #eff1f6;
+  background: var(--hl-blue-95-e);
   color: var(--hl-primary);
   font-size: 11px;
   font-weight: 700;
@@ -283,7 +283,7 @@
   padding: 24px;
   margin-bottom: 24px;
   background: var(--hl-surface);
-  border: 1px solid #e6e8ec;
+  border: 1px solid var(--hl-blue-91-b);
   border-radius: 18px;
   box-shadow: 0 5px 20px rgb(35 40 55 / 3%);
 }
@@ -298,7 +298,7 @@
 
 .section-heading h2 {
   margin: 0 0 8px;
-  color: #232632;
+  color: var(--hl-blue-17-b);
   font-size: 20px;
   font-weight: 800;
 }
@@ -318,7 +318,7 @@
   height: 45px;
   flex-shrink: 0;
   border-radius: 12px;
-  background: #eff1f5;
+  background: var(--hl-blue-95-c);
   font-size: 20px;
 }
 
@@ -360,7 +360,7 @@
 .info-item strong {
   display: block;
   overflow-wrap: anywhere;
-  color: #2c2f3d;
+  color: var(--hl-blue-21);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.6;
@@ -375,11 +375,11 @@
   min-width: 0;
   min-height: 43px;
   padding: 8px 12px;
-  border: 1px solid #dfe1e5;
+  border: 1px solid var(--hl-blue-89);
   border-radius: 9px;
   outline: none;
   background: var(--hl-surface);
-  color: #2c2f3d;
+  color: var(--hl-blue-21);
   font-family: inherit;
   font-size: 13px;
   transition:
@@ -412,7 +412,7 @@
   margin: 8px 0 24px;
   border: 1px solid #e0e2e8;
   border-radius: 14px;
-  background: #f1f3f6;
+  background: var(--hl-blue-95-b);
 }
 
 .editing-actions p {
@@ -441,7 +441,7 @@
   margin-top: 32px;
   border: 1px solid #f0d8d5;
   border-radius: 15px;
-  background: #fefbfb;
+  background: var(--hl-red-99);
 }
 
 .logout-description h3 {
@@ -599,17 +599,17 @@
   --muted: var(--hl-text-secondary);
   --border: var(--hl-border);
 
-  background: #151618;
+  background: var(--hl-neutral-09);
   color: var(--text);
 }
 
 :host-context(html[data-theme='dark']) .profile-page {
-  background: #151618;
+  background: var(--hl-neutral-09);
   color: var(--hl-border);
 }
 
 :host-context(html[data-theme='dark']) .page-label {
-  color: #7b88b3;
+  color: var(--hl-blue-59);
 }
 
 :host-context(html[data-theme='dark']) .page-header h1,
@@ -624,7 +624,7 @@
 :host-context(html[data-theme='dark']) .section-heading p,
 :host-context(html[data-theme='dark']) .info-item label,
 :host-context(html[data-theme='dark']) .profile-footer {
-  color: #a4a7ad;
+  color: var(--hl-neutral-66);
 }
 
 :host-context(html[data-theme='dark']) .profile-card,
@@ -636,49 +636,49 @@
 
 :host-context(html[data-theme='dark']) .profile-avatar {
   background: var(--hl-text);
-  border-color: #353941;
-  color: #9eaacd;
+  border-color: var(--hl-blue-23-b);
+  color: var(--hl-blue-71);
 }
 
 :host-context(html[data-theme='dark']) .profile-badge {
   background: var(--hl-text);
-  color: #9eaacd;
+  color: var(--hl-blue-71);
 }
 
 :host-context(html[data-theme='dark']) .image-button {
   background: var(--hl-text);
-  border-color: #3f434c;
-  color: #9eaacd;
+  border-color: var(--hl-blue-27);
+  color: var(--hl-blue-71);
 }
 
 :host-context(html[data-theme='dark']) .image-button:hover {
-  background: #31343e;
+  background: var(--hl-blue-22-b);
 }
 
 :host-context(html[data-theme='dark']) .info-item {
-  background: #1a1b1f;
+  background: var(--hl-neutral-11);
   border-color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .info-item:focus-within {
   background: var(--hl-text);
-  border-color: #7b88b3;
+  border-color: var(--hl-blue-59);
 }
 
 :host-context(html[data-theme='dark']) .info-item input,
 :host-context(html[data-theme='dark']) .info-item select {
-  background: #151618;
-  border-color: #3d4045;
+  background: var(--hl-neutral-09);
+  border-color: var(--hl-neutral-25-d);
   color: var(--hl-border);
 }
 
 :host-context(html[data-theme='dark']) .info-item input::placeholder {
-  color: #a4a7ad;
+  color: var(--hl-neutral-66);
 }
 
 :host-context(html[data-theme='dark']) .cancel-button {
   background: var(--hl-text);
-  border-color: #3d4045;
+  border-color: var(--hl-neutral-25-d);
   color: #d3d5da;
 }
 
@@ -688,12 +688,12 @@
 }
 
 :host-context(html[data-theme='dark']) .editing-actions {
-  background: #202227;
-  border-color: #353941;
+  background: var(--hl-blue-14);
+  border-color: var(--hl-blue-23-b);
 }
 
 :host-context(html[data-theme='dark']) .editing-actions p {
-  color: #b4b8c0;
+  color: var(--hl-neutral-73);
 }
 
 :host-context(html[data-theme='dark']) .logout-section {
@@ -710,15 +710,15 @@
 }
 
 :host-context(html[data-theme='dark']) .success-message {
-  background: #22252e;
+  background: var(--hl-blue-16-c);
   border-color: #353b49;
   color: #b5c0d8;
 }
 
 :host-context(html[data-theme='dark']) .error-message {
-  background: #332222;
+  background: var(--hl-red-17);
   border-color: #5b3633;
-  color: #f7bbb3;
+  color: var(--hl-red-84);
 }
 
 
@@ -763,7 +763,7 @@
 
 :host-context(html[data-theme='dark']) .profile-layout,
 :host-context(html[data-theme='dark']) .profile-page {
-  background: #151618;
+  background: var(--hl-neutral-09);
   color: var(--hl-border);
 }
 

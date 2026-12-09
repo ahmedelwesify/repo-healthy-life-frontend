@@ -14,7 +14,7 @@
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .card-head h2 { margin: 0 0 8px; font-size: 20px; }
 .card-head p { margin: 0; color: var(--muted, var(--hl-text-secondary)); font-size: 13px; line-height: 1.6; max-width: 680px; }
-.card-head-icon { display: grid; width: 42px; height: 42px; flex-shrink: 0; place-items: center; border-radius: 12px; background: var(--light-green, #edeff3); color: #414b5e; }
+.card-head-icon { display: grid; width: 42px; height: 42px; flex-shrink: 0; place-items: center; border-radius: 12px; background: var(--light-green, var(--hl-blue-94)); color: var(--hl-blue-31); }
 
 /* The one line that must never scroll out of view. */
 .safety-strip {
@@ -23,10 +23,10 @@
   align-items: flex-start;
   margin: 0 0 18px;
   padding: 12px 14px;
-  border: 1px solid #f0dcc0;
+  border: 1px solid var(--hl-orange-85);
   border-radius: 12px;
-  background: #fdf6ec;
-  color: #7a4d12;
+  background: var(--hl-orange-96);
+  color: var(--hl-orange-27);
   font-size: 12.5px;
   line-height: 1.7;
 }
@@ -72,7 +72,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   border: 0;
   border-radius: 10px;
   background: var(--hl-primary);
-  color: #fff;
+  color: var(--hl-neutral-100);
   font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -106,15 +106,15 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .read-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .hint { color: var(--hl-text-muted); font-size: 12px; }
 
-.spinner { width: 13px; height: 13px; border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+.spinner { width: 13px; height: 13px; border: 2px solid rgba(255, 255, 255, .45); border-top-color: var(--hl-neutral-100); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.error { margin: 8px 0 0; padding: 10px 14px; border-radius: 10px; background: #fdf0ef; color: var(--hl-danger); font-size: 12.5px; }
+.error { margin: 8px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--hl-red-96); color: var(--hl-danger); font-size: 12.5px; }
 
 .read-result { margin-top: 18px; padding: 16px; border: 1px solid var(--border, var(--hl-border)); border-radius: 14px; background: var(--hl-surface-subtle); }
 .headline { margin: 0 0 14px; font-size: 14.5px; line-height: 1.75; }
 
-.urgent { display: flex; gap: 8px; align-items: center; margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: #fdf0ef; color: var(--hl-danger); font-size: 12.5px; font-weight: 600; }
+.urgent { display: flex; gap: 8px; align-items: center; margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--hl-red-96); color: var(--hl-danger); font-size: 12.5px; font-weight: 600; }
 
 .metric { padding: 12px 0; border-top: 1px solid var(--hl-border); }
 .metric:first-of-type { border-top: 0; padding-top: 0; }
@@ -124,8 +124,8 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .metric-category { margin: 4px 0 0; font-size: 12px; color: var(--hl-text-muted); }
 
 .chip { padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--hl-surface); border: 1px solid var(--hl-border); color: var(--hl-text-secondary); }
-.chip.direction-improving, .chip.direction-down { background: #e9f5ef; border-color: #cfe7db; color: var(--hl-success); }
-.chip.direction-worsening, .chip.direction-up { background: #fdf0ef; border-color: #f3d6d3; color: var(--hl-danger); }
+.chip.direction-improving, .chip.direction-down { background: var(--hl-teal-94); border-color: var(--hl-green-86); color: var(--hl-success); }
+.chip.direction-worsening, .chip.direction-up { background: var(--hl-red-96); border-color: var(--hl-red-89); color: var(--hl-danger); }
 
 .attention { margin-top: 12px; font-size: 12.5px; color: var(--hl-text-secondary); }
 .attention strong { display: block; margin-bottom: 6px; color: var(--hl-text); }

@@ -65,7 +65,7 @@ letter-spacing: 1.8px;
 }
 
 .cardio-hero .eyebrow {
-color: #b5bed7;
+color: var(--hl-blue-78-b);
 }
 
 .hero-content h1 {
@@ -79,7 +79,7 @@ line-height: 1.2;
 .hero-content p {
 max-width: 480px;
 margin: 0;
-color: #e3e4e7;
+color: var(--hl-neutral-90);
 font-size: 13px;
 line-height: 1.8;
 }
@@ -135,11 +135,11 @@ font-size: 23px;
 }
 
 .summary-card:nth-child(2) .summary-icon {
-background: #ebeefd;
+background: var(--hl-blue-96);
 }
 
 .summary-card:nth-child(3) .summary-icon {
-background: #fcf1e2;
+background: var(--hl-orange-94);
 }
 
 .summary-card h3 {
@@ -275,7 +275,7 @@ transition: all 0.2s ease;
 }
 
 .filter-button:hover {
-border-color: #bfc5d5;
+border-color: var(--hl-blue-79);
 color: var(--primary-dark);
 }
 
@@ -315,7 +315,7 @@ box-shadow 0.2s ease;
 
 .cardio-card:hover {
 transform: translateY(-5px);
-border-color: #bfc5d5;
+border-color: var(--hl-blue-79);
 box-shadow: 0 12px 25px rgb(36 42 58 / 9%);
 }
 
@@ -324,7 +324,7 @@ box-shadow: 0 12px 25px rgb(36 42 58 / 9%);
 position: relative;
 height: 185px;
 overflow: hidden;
-background: #eaebed;
+background: var(--hl-neutral-92);
 }
 
 .cardio-image img {
@@ -347,7 +347,7 @@ align-items: center;
 justify-content: center;
 flex-direction: column;
 gap: 8px;
-background: linear-gradient(145deg, var(--hl-border), #dbdee6);
+background: linear-gradient(145deg, var(--hl-border), var(--hl-blue-88-b));
 color: var(--primary);
 }
 
@@ -467,7 +467,7 @@ color: var(--hl-primary);
 }
 
 .difficulty-badge.intermediate {
-background: #fcf1e2;
+background: var(--hl-orange-94);
 color: #885d21;
 }
 
@@ -730,8 +730,8 @@ line-height: 1.7;
 }
 
 .save-activity-button:hover:not(:disabled) {
-  border-color: #1a234c;
-  background: #1a234c;
+  border-color: var(--hl-blue-20);
+  background: var(--hl-blue-20);
   box-shadow: 0 7px 16px rgb(31 42 90 / 24%);
   transform: translateY(-2px);
 }
@@ -742,13 +742,13 @@ line-height: 1.7;
 }
 
 .save-activity-button:focus-visible {
-  outline: 3px solid #a9b2c8;
+  outline: 3px solid var(--hl-blue-72);
   outline-offset: 3px;
 }
 
 .save-activity-button:disabled {
-  border-color: #adafb5;
-  background: #adafb5;
+  border-color: var(--hl-neutral-69);
+  background: var(--hl-neutral-69);
   color: var(--hl-on-dark);
   cursor: not-allowed;
   opacity: 0.65;
@@ -761,8 +761,8 @@ line-height: 1.7;
   padding: 12px 12px;
   border: 1px solid #ecc9c9;
   border-radius: 9px;
-  background: #fef3f3;
-  color: #8d3838;
+  background: var(--hl-red-97-c);
+  color: var(--hl-red-39);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.6;
@@ -772,7 +772,7 @@ line-height: 1.7;
 .cardio-footer {
 padding: 24px 0 4px;
 border-top: 1px solid var(--border);
-color: #94979d;
+color: var(--hl-neutral-60);
 font-size: 11px;
 text-align: center;
 }
@@ -786,7 +786,7 @@ text-align: center;
 --muted: var(--hl-text-secondary);
 --border: var(--hl-border);
 
-background: #151618;
+background: var(--hl-neutral-09);
 color: var(--text);
 }
 
@@ -834,7 +834,7 @@ background: var(--hl-text);
 :host-context(html[data-theme='dark']) .form-group input,
 :host-context(html[data-theme='dark']) .close-button {
 border-color: var(--border);
-background: #18191d;
+background: var(--hl-blue-10);
 color: var(--text);
 }
 
@@ -854,14 +854,14 @@ color: #dac695;
 }
 
 :host-context(html[data-theme='dark']) .save-activity-button:not(:disabled) {
-  border-color: #424c68;
-  background: #424c68;
+  border-color: var(--hl-blue-33);
+  background: var(--hl-blue-33);
   color: var(--hl-on-dark);
 }
 
 :host-context(html[data-theme='dark']) .save-activity-button:hover:not(:disabled) {
-  border-color: #373f57;
-  background: #373f57;
+  border-color: var(--hl-blue-28);
+  background: var(--hl-blue-28);
 }
 
 /* Focus Accessibility */
@@ -870,7 +870,7 @@ color: #dac695;
 .clear-search:focus-visible,
 .close-button:focus-visible,
 .save-activity-button:focus-visible {
-outline: 3px solid #a9b2c8;
+outline: 3px solid var(--hl-blue-72);
 outline-offset: 3px;
 }
 
@@ -1056,8 +1056,8 @@ grid-template-columns: 1fr;
   font-size: 25px;
 }
 
-.activity-stat-card:nth-child(2) .stat-icon { background: #ebeefd; }
-.activity-stat-card:nth-child(3) .stat-icon { background: #fcf1e2; }
+.activity-stat-card:nth-child(2) .stat-icon { background: var(--hl-blue-96); }
+.activity-stat-card:nth-child(3) .stat-icon { background: var(--hl-orange-94); }
 .activity-stat-card:nth-child(4) .stat-icon { background: #f4ecfd; }
 
 .activity-stat-card h3 {

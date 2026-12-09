@@ -80,7 +80,7 @@
 .brand p {
   margin: 8px 0 0;
 
-  color: #686a70;
+  color: var(--hl-neutral-42);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -93,7 +93,7 @@
   padding: 4px;
   margin-bottom: 32px;
 
-  background: #f2f3f5;
+  background: var(--hl-blue-95);
   border-radius: 12px;
 }
 
@@ -106,7 +106,7 @@
   border-radius: 9px;
 
   background: transparent;
-  color: #686a70;
+  color: var(--hl-neutral-42);
 
   font-size: 15px;
   font-weight: 600;
@@ -147,7 +147,7 @@
   display: block;
   margin-bottom: 8px;
 
-  color: #343640;
+  color: var(--hl-blue-23);
   font-size: 13px;
   font-weight: 600;
 }
@@ -162,7 +162,7 @@
   padding: 0 16px;
   margin-bottom: 20px;
 
-  border: 1px solid #dfe1e5;
+  border: 1px solid var(--hl-blue-89);
   border-radius: 10px;
 
   outline: none;
@@ -201,7 +201,7 @@
   align-items: center;
   gap: 8px;
 
-  color: #5e6167;
+  color: var(--hl-neutral-39);
   cursor: pointer;
 }
 
@@ -232,7 +232,7 @@
   border: none;
   border-radius: 11px;
 
-  background: linear-gradient(135deg, #3a4566, var(--hl-primary-strong));
+  background: linear-gradient(135deg, var(--hl-blue-31-b), var(--hl-primary-strong));
   color: var(--hl-on-dark);
 
   font-size: 15px;

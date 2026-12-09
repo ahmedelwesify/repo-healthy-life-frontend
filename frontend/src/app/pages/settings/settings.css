@@ -19,8 +19,8 @@ color: var(--text);
   --muted: var(--hl-text-secondary);
   --border: var(--hl-border);
   --page-bg: var(--hl-surface-subtle);
-  --card-bg: #ffffff;
-  --input-bg: #ffffff;
+  --card-bg: var(--hl-neutral-100);
+  --input-bg: var(--hl-neutral-100);
   --soft-bg: var(--hl-surface-subtle);
   --shadow: 0 5px 20px rgb(36 42 58 / 4%);
 
@@ -45,10 +45,10 @@ Dark Theme
 --text: var(--hl-text);
 --muted: var(--hl-text-secondary);
 --border: var(--hl-border);
---page-bg: #151618;
+--page-bg: var(--hl-neutral-09);
 --card-bg: var(--hl-text);
---sidebar-bg: #1a1b1f;
---input-bg: #1a1b1f;
+--sidebar-bg: var(--hl-neutral-11);
+--input-bg: var(--hl-neutral-11);
 --soft-bg: var(--hl-surface-subtle);
 --shadow: 0 5px 20px rgb(0 0 0 / 12%);
 }
@@ -141,11 +141,11 @@ margin-bottom: 24px;
 overflow: hidden;
 border: 1px solid #e0e3eb;
 border-radius: 22px;
-background: linear-gradient(115deg, #edeff4 0%, #f9fafb 65%, #ffffff 100%);
+background: linear-gradient(115deg, #edeff4 0%, var(--hl-cyan-98-b) 65%, var(--hl-neutral-100) 100%);
 }
 
 :host-context(html[data-theme='dark']) .settings-page .settings-hero {
-border-color: #353941;
+border-color: var(--hl-blue-23-b);
 background: linear-gradient(115deg, var(--hl-text), var(--hl-text) 75%);
 }
 
@@ -171,7 +171,7 @@ letter-spacing: 1px;
 }
 
 :host-context(html[data-theme='dark']) .settings-page .hero-badge {
-border-color: #3f434c;
+border-color: var(--hl-blue-27);
 background: rgb(20 22 25 / 55%);
 color: #aab5d2;
 }
@@ -186,7 +186,7 @@ box-shadow: 0 0 0 4px rgb(74 88 129 / 12%);
 
 .settings-page .settings-hero h2 {
 margin: 0 0 12px;
-color: #222630;
+color: var(--hl-blue-16-d);
 font-size: clamp(24px, 2.5vw, 33px);
 font-weight: 800;
 letter-spacing: -0.8px;
@@ -206,7 +206,7 @@ line-height: 1.9;
 }
 
 :host-context(html[data-theme='dark']) .settings-page .settings-hero p {
-color: #b4b8c0;
+color: var(--hl-neutral-73);
 }
 
 .settings-page .hero-art {
@@ -377,7 +377,7 @@ background: #f5f6f7;
 }
 
 .settings-page .dark-mockup {
-background: #18191d;
+background: var(--hl-blue-10);
 }
 
 .settings-page .mock-sidebar {
@@ -419,7 +419,7 @@ border-radius: 4px;
 }
 
 .settings-page .light-mockup .mock-content span {
-background: #e8e9ec;
+background: var(--hl-blue-92);
 }
 
 .settings-page .light-mockup .mock-content span:first-child {
@@ -433,7 +433,7 @@ background: #393b41;
 
 .settings-page .dark-mockup .mock-content span:first-child {
 width: 70%;
-background: #424c68;
+background: var(--hl-blue-33);
 }
 
 .settings-page .theme-info {
@@ -780,7 +780,7 @@ padding: 16px 16px;
 margin-top: 16px;
 border: 1px solid #d0d6e3;
 border-radius: 11px;
-background: #f1f3f8;
+background: var(--hl-blue-96-d);
 color: #323e5e;
 font-size: 11px;
 font-weight: 700;
@@ -1286,7 +1286,7 @@ padding: 24px 20px;
 }
 
 .settings-page .settings-hero h2 {
-  color: #ffffff;
+  color: var(--hl-neutral-100);
 }
 
 .settings-page .settings-hero p {
@@ -1294,7 +1294,7 @@ padding: 24px 20px;
 }
 
 .settings-page .hero-badge {
-  color: #ffffff;
+  color: var(--hl-neutral-100);
   background: rgb(255 255 255 / 12%);
   border-color: rgb(255 255 255 / 22%);
 }

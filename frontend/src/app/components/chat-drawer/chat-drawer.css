@@ -74,7 +74,7 @@
   max-width: 88%;
   padding: 9px 12px;
   border-radius: 12px;
-  background: #f1f3f5;
+  background: var(--hl-cyan-95);
   color: var(--hl-text);
   font-size: 12.5px;
   line-height: 1.7;
@@ -123,7 +123,7 @@
   line-height: 1.6;
 }
 
-.chat-error { color: #a33; }
+.chat-error { color: var(--hl-red-43); }
 .chat-blocked { color: var(--hl-muted); }
 
 .chat-chips {

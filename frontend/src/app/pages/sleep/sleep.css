@@ -19,7 +19,7 @@
   --muted: var(--hl-text-secondary);
   --border: var(--hl-border);
   --page-bg: var(--hl-surface-subtle);
-  --card-bg: #ffffff;
+  --card-bg: var(--hl-neutral-100);
   --soft-bg: var(--hl-surface-subtle);
   --shadow: 0 7px 26px rgb(36 42 58 / 6%);
 
@@ -39,7 +39,7 @@
   --text: var(--hl-text);
   --muted: var(--hl-text-secondary);
   --border: var(--hl-border);
-  --page-bg: #151618;
+  --page-bg: var(--hl-neutral-09);
   --card-bg: var(--hl-text);
   --soft-bg: var(--hl-surface-subtle);
   --shadow: 0 5px 22px rgb(0 0 0 / 16%);
@@ -227,7 +227,7 @@
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .progress-fill {
-  background: linear-gradient(90deg, #495479, #9eaacd);
+  background: linear-gradient(90deg, #495479, var(--hl-blue-71));
 }
 
 .goal-note,
@@ -367,24 +367,24 @@
 .error-message {
   border-color: #ecc8c8;
   background: #fef2f2;
-  color: #8d3838;
+  color: var(--hl-red-39);
 }
 
 .success-message {
   border-color: #c3c9da;
-  background: #f1f3f7;
+  background: var(--hl-blue-96-c);
   color: #2e3857;
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .error-message {
   border-color: #5a3939;
-  background: #322222;
-  color: #f8bfbf;
+  background: var(--hl-red-16);
+  color: var(--hl-red-86-b);
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .success-message {
   border-color: #353b4b;
-  background: #22252e;
+  background: var(--hl-blue-16-c);
   color: #b7c1da;
 }
 
@@ -458,7 +458,7 @@
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .chart-bar.goal-reached {
-  background: #7b88b3;
+  background: var(--hl-blue-59);
 }
 
 .chart-value {
@@ -536,7 +536,7 @@
 
 .edit-row-button {
   border-color: #d3d7e0;
-  background: #f1f3f6;
+  background: var(--hl-blue-95-b);
   color: #323c5a;
 }
 
@@ -546,7 +546,7 @@
 
 .delete-row-button {
   border-color: #edd4d4;
-  background: #fef3f3;
+  background: var(--hl-red-97-c);
   color: #974141;
 }
 
@@ -555,19 +555,19 @@
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .edit-row-button {
-  border-color: #373d4a;
+  border-color: var(--hl-blue-25-b);
   background: var(--hl-text);
-  color: #b4bfd8;
+  color: var(--hl-blue-78-c);
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .edit-row-button:hover {
-  background: #31343e;
+  background: var(--hl-blue-22-b);
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .delete-row-button {
   border-color: #583939;
-  background: #322222;
-  color: #f8bfbf;
+  background: var(--hl-red-16);
+  color: var(--hl-red-86-b);
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .delete-row-button:hover {
@@ -608,7 +608,7 @@
 
 :host-context(html[data-theme='dark']) .sleep-layout .quality-excellent {
   background: var(--hl-text);
-  color: #b4bfd8;
+  color: var(--hl-blue-78-c);
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .quality-good {
@@ -623,7 +623,7 @@
 
 :host-context(html[data-theme='dark']) .sleep-layout .quality-poor {
   background: #3b2727;
-  color: #f8bfbf;
+  color: var(--hl-red-86-b);
 }
 
 /* Empty state and footer */
@@ -676,7 +676,7 @@
 .sleep-layout a:focus-visible,
 .sleep-layout input:focus-visible,
 .sleep-layout select:focus-visible {
-  outline: 3px solid #939eb9;
+  outline: 3px solid var(--hl-blue-65);
   outline-offset: 3px;
 }
 

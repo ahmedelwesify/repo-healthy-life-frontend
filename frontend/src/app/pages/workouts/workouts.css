@@ -95,7 +95,7 @@
 
 .program-card:hover {
   transform: translateY(-6px);
-  border-color: #bfc5d5;
+  border-color: var(--hl-blue-79);
   box-shadow: 0 12px 28px rgb(36 42 58 / 9%);
 }
 
@@ -180,7 +180,7 @@
 }
 
 .program-button:focus-visible {
-  outline: 3px solid #a9b2c8;
+  outline: 3px solid var(--hl-blue-72);
   outline-offset: 3px;
 }
 
@@ -190,7 +190,7 @@
   margin: 44px auto 0;
   padding: 20px 0 4px;
   border-top: 1px solid var(--border);
-  color: #94979d;
+  color: var(--hl-neutral-60);
   font-size: 11px;
   text-align: center;
 }
@@ -203,7 +203,7 @@
   --text: var(--hl-text);
   --muted: var(--hl-text-secondary);
   --border: var(--hl-border);
-  background: #151618;
+  background: var(--hl-neutral-09);
   color: var(--text);
 }
 

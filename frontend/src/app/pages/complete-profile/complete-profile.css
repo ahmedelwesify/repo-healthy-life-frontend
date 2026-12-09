@@ -2,7 +2,7 @@
   display: block;
   min-height: 100vh;
   font-family: Arial, Helvetica, sans-serif;
-  color: #1d202e;
+  color: var(--hl-blue-15-b);
 }
 
 /* ---------- Dark mode (auth page) ---------- */
@@ -154,7 +154,7 @@
   justify-content: center;
   align-items: center;
   background: #e9ebf1;
-  color: #293457;
+  color: var(--hl-blue-25);
   border-radius: 12px;
   font-size: 24px;
   font-weight: bold;
@@ -162,7 +162,7 @@
 
 .brand h1 {
   margin: 0;
-  color: #1d202e;
+  color: var(--hl-blue-15-b);
   font-size: 25px;
   font-weight: 800;
   letter-spacing: -0.8px;
@@ -182,8 +182,8 @@
   display: inline-block;
   margin-bottom: 12px;
   padding: 8px 12px;
-  color: #293457;
-  background: #eff1f5;
+  color: var(--hl-blue-25);
+  background: var(--hl-blue-95-c);
   border-radius: 30px;
   font-size: 11px;
   font-weight: 800;
@@ -192,7 +192,7 @@
 
 .profile-heading h2 {
   margin: 0 0 8px;
-  color: #1d202e;
+  color: var(--hl-blue-15-b);
   font-size: 28px;
   line-height: 1.3;
   letter-spacing: -0.6px;
@@ -226,7 +226,7 @@
 }
 
 .form-group > label {
-  color: #2a2e38;
+  color: var(--hl-blue-19);
   font-size: 13px;
   font-weight: 700;
 }
@@ -245,11 +245,11 @@
   width: 100%;
   height: 47px;
   padding: 0 16px;
-  border: 1px solid #dee0e5;
+  border: 1px solid var(--hl-blue-88-c);
   border-radius: 9px;
   outline: none;
-  background: #fafbfc;
-  color: #2a2e38;
+  background: var(--hl-cyan-98-c);
+  color: var(--hl-blue-19);
   font-size: 13px;
   box-sizing: border-box;
   transition:
@@ -310,10 +310,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid #dee0e5;
+  border: 1px solid var(--hl-blue-88-c);
   border-radius: 10px;
-  background: #fafbfc;
-  color: #4d5056;
+  background: var(--hl-cyan-98-c);
+  color: var(--hl-neutral-32);
   font-size: 13px;
   font-weight: 600;
   transition: all 0.2s;
@@ -326,13 +326,13 @@
 
 .option-card input:checked + .option-content {
   border-color: var(--hl-primary);
-  background: #eff1f5;
+  background: var(--hl-blue-95-c);
   color: #26314f;
   box-shadow: inset 0 0 0 1px var(--hl-primary);
 }
 
 .option-card input:checked + .option-content .option-icon {
-  color: #293457;
+  color: var(--hl-blue-25);
 }
 
 .option-card:focus-within .option-content {
@@ -387,7 +387,7 @@
 .error-message {
   display: block;
   margin-top: 4px;
-  color: #ca3838;
+  color: var(--hl-red-51);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -406,13 +406,13 @@
 
 .input-wrapper input.invalid,
 .form-group select.invalid {
-  border-color: #ca3838;
-  background: #fefbfb;
+  border-color: var(--hl-red-51);
+  background: var(--hl-red-99);
 }
 
 .input-wrapper input.invalid:focus,
 .form-group select.invalid:focus {
-  border-color: #ca3838;
+  border-color: var(--hl-red-51);
   box-shadow: 0 0 0 3px rgba(202, 56, 56, 0.1);
 }
 

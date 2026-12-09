@@ -10,23 +10,23 @@
   --ana-primary: var(--hl-primary, var(--hl-primary));
   --ana-primary-strong: var(--hl-primary-strong, var(--hl-primary-strong));
   --ana-page: var(--hl-page, var(--hl-page));
-  --ana-surface: var(--hl-surface, #ffffff);
+  --ana-surface: var(--hl-surface, var(--hl-neutral-100));
   --ana-subtle: var(--hl-surface-subtle, var(--hl-surface-subtle));
   --ana-text: var(--hl-text, var(--hl-text));
   --ana-secondary: var(--hl-text-secondary, var(--hl-text-secondary));
-  --ana-muted: var(--hl-text-muted, #87898e);
+  --ana-muted: var(--hl-text-muted, var(--hl-neutral-54));
   --ana-border: var(--hl-border, var(--hl-border));
-  --ana-water: var(--hl-water, #4e7f93);
-  --ana-water-soft: var(--hl-water-soft, #e9f1f5);
-  --ana-sleep: var(--hl-sleep, #7c79a3);
-  --ana-sleep-soft: var(--hl-sleep-soft, #f0eef6);
-  --ana-activity: var(--hl-activity, #b2875b);
-  --ana-activity-soft: var(--hl-activity-soft, #f5efe8);
+  --ana-water: var(--hl-water, var(--hl-cyan-44));
+  --ana-water-soft: var(--hl-water-soft, var(--hl-cyan-94));
+  --ana-sleep: var(--hl-sleep, var(--hl-blue-56));
+  --ana-sleep-soft: var(--hl-sleep-soft, var(--hl-indigo-95));
+  --ana-activity: var(--hl-activity, var(--hl-orange-53));
+  --ana-activity-soft: var(--hl-activity-soft, var(--hl-orange-94-b));
 
   --ana-line: var(--hl-primary);
   --ana-line-area: color-mix(in srgb, var(--hl-primary) 13%, transparent);
-  --ana-weight-line: #6b6890;
-  --ana-weight-area: color-mix(in srgb, #6b6890 12%, transparent);
+  --ana-weight-line: var(--hl-blue-49);
+  --ana-weight-area: color-mix(in srgb, var(--hl-blue-49) 12%, transparent);
 
   width: 100%;
   max-width: 1600px;
@@ -264,7 +264,7 @@
 
 .kpi-delta.down {
   background: var(--ana-water-soft);
-  color: #3d6b7f;
+  color: var(--hl-cyan-37);
 }
 
 .kpi-caption {
@@ -524,8 +524,8 @@
 .water-legend { background: var(--ana-water); }
 .weight-legend { background: var(--ana-weight-line); }
 .protein-legend { background: var(--hl-primary); }
-.carbs-legend { background: #d9a25a; }
-.fat-legend { background: #6f99b8; }
+.carbs-legend { background: var(--hl-orange-60); }
+.fat-legend { background: var(--hl-cyan-58); }
 
 .legend-dash {
   display: inline-block;
@@ -586,12 +586,12 @@
   width: min(100%, 34px);
   min-height: 3px;
   border-radius: 8px 8px 3px 3px;
-  background: linear-gradient(180deg, #cfd8de 0%, #93aab6 100%);
+  background: linear-gradient(180deg, #cfd8de 0%, var(--hl-cyan-65) 100%);
   transition: height 300ms ease;
 }
 
 .water-bar.met {
-  background: linear-gradient(180deg, #9cc0cf 0%, #3d6b7f 100%);
+  background: linear-gradient(180deg, var(--hl-cyan-71-b) 0%, var(--hl-cyan-37) 100%);
   box-shadow: 0 3px 9px rgb(61 107 127 / 18%);
 }
 
@@ -791,10 +791,10 @@
    ========================================== */
 
 :host-context(html[data-theme='dark']) .analytics-page {
-  --ana-line: #b3bad6;
-  --ana-line-area: color-mix(in srgb, #b3bad6 16%, transparent);
-  --ana-weight-line: #b6b2d4;
-  --ana-weight-area: color-mix(in srgb, #b6b2d4 14%, transparent);
+  --ana-line: var(--hl-blue-77);
+  --ana-line-area: color-mix(in srgb, var(--hl-blue-77) 16%, transparent);
+  --ana-weight-line: var(--hl-blue-76-c);
+  --ana-weight-area: color-mix(in srgb, var(--hl-blue-76-c) 14%, transparent);
 
   --ana-water-soft: #20313a;
   --ana-sleep-soft: #2d2b3c;
@@ -802,7 +802,7 @@
 }
 
 :host-context(html[data-theme='dark']) .kpi-calories {
-  --kpi-accent: #b3bad6;
+  --kpi-accent: var(--hl-blue-77);
   --kpi-soft: var(--hl-text);
 }
 
@@ -815,11 +815,11 @@
 }
 
 :host-context(html[data-theme='dark']) .water-bar {
-  background: linear-gradient(180deg, #6d8593 0%, #93aab6 100%);
+  background: linear-gradient(180deg, #6d8593 0%, var(--hl-cyan-65) 100%);
 }
 
 :host-context(html[data-theme='dark']) .water-bar.met {
-  background: linear-gradient(180deg, #6ea1b6 0%, #9cc0cf 100%);
+  background: linear-gradient(180deg, #6ea1b6 0%, var(--hl-cyan-71-b) 100%);
 }
 
 :host-context(html[data-theme='dark']) .panel-metric strong.positive {

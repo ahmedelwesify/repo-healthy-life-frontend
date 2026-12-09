@@ -125,7 +125,7 @@
 .session-track-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--hl-primary), #6e7ca7);
+  background: linear-gradient(90deg, var(--hl-primary), var(--hl-blue-54));
   transition: width 0.25s ease;
 }
 
@@ -136,7 +136,7 @@
   margin: 0;
   font-size: 13px;
   font-weight: 700;
-  color: #2f6b4f;
+  color: var(--hl-teal-30);
 }
 
 .session-saved-mark {
@@ -146,7 +146,7 @@
   height: 20px;
   border-radius: 999px;
   background: #e3f1e9;
-  color: #2f6b4f;
+  color: var(--hl-teal-30);
   font-size: 11px;
 }
 
@@ -216,7 +216,7 @@
 
 :host-context(html[data-theme='dark']) .session-meta,
 :host-context(html[data-theme='dark']) .session-eyebrow {
-  color: #a4a7ad;
+  color: var(--hl-neutral-66);
 }
 
 :host-context(html[data-theme='dark']) .session-track {
@@ -225,8 +225,8 @@
 
 :host-context(html[data-theme='dark']) .session-start,
 :host-context(html[data-theme='dark']) .session-finish {
-  background: #9eaacd;
-  color: #151618;
+  background: var(--hl-blue-71);
+  color: var(--hl-neutral-09);
 }
 
 :host-context(html[data-theme='dark']) .session-start:hover,
@@ -235,12 +235,12 @@
 }
 
 :host-context(html[data-theme='dark']) .session-ghost {
-  border-color: #3d3f45;
-  color: #cfd6e6;
+  border-color: var(--hl-neutral-25-c);
+  color: var(--hl-blue-86);
 }
 
 :host-context(html[data-theme='dark']) .session-ghost:hover {
-  background: #2a2c33;
+  background: var(--hl-blue-18);
 }
 
 :host-context(html[data-theme='dark']) .session-confirm {
@@ -249,7 +249,7 @@
 }
 
 :host-context(html[data-theme='dark']) .session-confirm-title {
-  color: #f0d9b0;
+  color: var(--hl-orange-82);
 }
 
 :host-context(html[data-theme='dark']) .session-confirm-line {
@@ -258,7 +258,7 @@
 
 :host-context(html[data-theme='dark']) .session-confirm-count {
   background: #3c3220;
-  color: #f0d9b0;
+  color: var(--hl-orange-82);
 }
 
 :host-context(html[data-theme='dark']) .session-confirm-hint {
@@ -266,12 +266,12 @@
 }
 
 :host-context(html[data-theme='dark']) .session-saved {
-  color: #8fd0ab;
+  color: var(--hl-green-69);
 }
 
 :host-context(html[data-theme='dark']) .session-saved-mark {
   background: #24382c;
-  color: #8fd0ab;
+  color: var(--hl-green-69);
 }
 
 @media (max-width: 720px) {

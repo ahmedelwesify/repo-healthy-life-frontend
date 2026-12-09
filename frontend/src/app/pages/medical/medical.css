@@ -12,7 +12,7 @@
   margin: 0;
   padding: 28px;
   box-sizing: border-box;
-  background: #f8fafc;
+  background: var(--hl-cyan-98);
 }
 
 .medical-page * { box-sizing: border-box; }
