@@ -1,7 +1,8 @@
 import { HlIcon } from '../../shared/hl-icon';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
+import { prefersReducedMotion } from '../../shared/prefers-reduced-motion';
 import { WorkoutSessionBar } from '../../components/workout-session-bar/workout-session-bar';
 
 interface Exercise {
@@ -20,7 +21,7 @@ interface Exercise {
   templateUrl: './arnold-split.html',
   styleUrl: './arnold-split.css',
 })
-export class ArnoldSplit implements OnInit {
+export class ArnoldSplit implements OnInit, OnDestroy {
   readonly translation = inject(TranslationService);
 
   // Exercise photos are stored inside the project (public/assets/exercises/<folder>.jpg),
@@ -472,13 +473,33 @@ export class ArnoldSplit implements OnInit {
     this.selectedDay = day;
     this.refreshSelectedExercises();
 
-    setTimeout(() => {
-      document
-        .getElementById('selected-workout')
-        ?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
+    this.scrollToSelectedWorkout();
+  }
+
+  private scrollTimer: ReturnType<typeof setTimeout> | null = null;
+
+  ngOnDestroy(): void {
+    if (this.scrollTimer !== null) {
+      clearTimeout(this.scrollTimer);
+    }
+  }
+
+  /**
+   * Brings the chosen day's exercises into view. The timer is kept so leaving
+   * the page cannot scroll a document that is already gone, and people who ask
+   * for less motion get a jump instead of a smooth glide.
+   */
+  private scrollToSelectedWorkout(): void {
+    if (this.scrollTimer !== null) {
+      clearTimeout(this.scrollTimer);
+    }
+
+    this.scrollTimer = setTimeout(() => {
+      this.scrollTimer = null;
+      document.getElementById('selected-workout')?.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      });
     });
   }
 

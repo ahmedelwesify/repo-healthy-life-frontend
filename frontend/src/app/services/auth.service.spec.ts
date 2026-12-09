@@ -232,7 +232,8 @@ describe('AuthService', () => {
 
     expect(error).toBeInstanceOf(AuthError);
     expect((error as AuthError).status).toBe(0);
-    expect((error as AuthError).message).toBe('');
+    // Pages show their own translated text first; this is the last-resort message.
+    expect((error as AuthError).message).toBe('Something went wrong. Please try again.');
   });
 
   it('logout clears the session from memory and storage', () => {

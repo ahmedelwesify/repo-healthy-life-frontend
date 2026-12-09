@@ -71,6 +71,9 @@ export interface ProfileUpdateRequest {
  * sent one. The backend puts the real reason in `error[]` and keeps `message`
  * generic, so `errors[0]` is usually the useful text.
  */
+/** Shown when a failure carries no message of its own; pages try their own translated text first. */
+const FALLBACK_ERROR_MESSAGE = 'Something went wrong. Please try again.';
+
 export class AuthError extends Error {
   constructor(
     message: string,
@@ -315,12 +318,25 @@ export class AuthService {
     return false;
   }
 
-  /** Reads exp out of the JWT payload; an unreadable token is left alone. */
+  /**
+   * Reads exp out of the JWT payload.
+   *
+   * A token that is not a JWT at all is left to the API to judge, because the
+   * backend may issue opaque tokens. A JWT whose payload cannot be read is
+   * treated as dead: the guard then sends the person to sign in instead of
+   * opening a page that fails every request with 401.
+   */
   private isExpired(token: string): boolean {
-    const payload = token.split('.')[1];
+    const parts = token.split('.');
+
+    if (parts.length !== 3) {
+      return false;
+    }
+
+    const payload = parts[1];
 
     if (!payload) {
-      return false;
+      return true;
     }
 
     try {
@@ -331,7 +347,7 @@ export class AuthService {
 
       return Number.isFinite(expiresAt) && expiresAt * 1000 <= Date.now();
     } catch {
-      return false;
+      return true;
     }
   }
 
@@ -440,10 +456,14 @@ export class AuthService {
         errors = this.problemDetailsErrors(envelope?.['errors']);
       }
 
-      return new AuthError(errors[0] ?? envelopeMessage(envelope), error.status, errors);
+      return new AuthError(
+        errors[0] ?? (envelopeMessage(envelope) || FALLBACK_ERROR_MESSAGE),
+        error.status,
+        errors,
+      );
     }
 
-    return new AuthError('');
+    return new AuthError(FALLBACK_ERROR_MESSAGE);
   }
 
   /** Flattens ProblemDetails' per-field messages, dropping repeats. */

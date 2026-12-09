@@ -1,7 +1,8 @@
 import { HlIcon } from '../../shared/hl-icon';
-import { Component, inject } from '@angular/core';
+import { Component, OnDestroy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
+import { prefersReducedMotion } from '../../shared/prefers-reduced-motion';
 import { WorkoutSessionBar } from '../../components/workout-session-bar/workout-session-bar';
 
 interface Exercise {
@@ -29,7 +30,7 @@ type DayKey =
   templateUrl: './anterior-posterior.html',
   styleUrl: './anterior-posterior.css',
 })
-export class AnteriorPosterior {
+export class AnteriorPosterior implements OnDestroy {
   readonly translation = inject(TranslationService);
 
   private readonly storageKey =
@@ -328,13 +329,33 @@ export class AnteriorPosterior {
   selectDay(day: DayKey): void {
     this.selectedDay = day;
 
-    setTimeout(() => {
-      document
-        .getElementById('selected-workout')
-        ?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
+    this.scrollToSelectedWorkout();
+  }
+
+  private scrollTimer: ReturnType<typeof setTimeout> | null = null;
+
+  ngOnDestroy(): void {
+    if (this.scrollTimer !== null) {
+      clearTimeout(this.scrollTimer);
+    }
+  }
+
+  /**
+   * Brings the chosen day's exercises into view. The timer is kept so leaving
+   * the page cannot scroll a document that is already gone, and people who ask
+   * for less motion get a jump instead of a smooth glide.
+   */
+  private scrollToSelectedWorkout(): void {
+    if (this.scrollTimer !== null) {
+      clearTimeout(this.scrollTimer);
+    }
+
+    this.scrollTimer = setTimeout(() => {
+      this.scrollTimer = null;
+      document.getElementById('selected-workout')?.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      });
     });
   }
 
