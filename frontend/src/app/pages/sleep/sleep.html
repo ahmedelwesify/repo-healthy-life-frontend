@@ -106,7 +106,7 @@
 
         <div class="form-actions">
           <button class="primary-button" type="submit">
-            {{ editingId !== null ? '💾 ' + t('sleepUpdateRecord') : '＋ ' + t('sleepSaveRecord') }}
+            {{ editingId !== null ? t('sleepUpdateRecord') : '＋ ' + t('sleepSaveRecord') }}
           </button>
           <button *ngIf="editingId !== null" class="secondary-button"
                   type="button" (click)="cancelEdit()">
