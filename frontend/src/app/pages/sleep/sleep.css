@@ -4,7 +4,7 @@
   display: block;
   min-height: 100vh;
   font-family: Arial, Helvetica, sans-serif;
-  color: #252730;
+  color: var(--hl-text);
 }
 
 * {
@@ -12,15 +12,15 @@
 }
 
 .sleep-layout {
-  --primary: #353e64;
-  --primary-dark: #262e4f;
-  --primary-light: #ebedf2;
-  --text: #252730;
-  --muted: #87898f;
-  --border: #e7e8ea;
-  --page-bg: #f8f8f9;
+  --primary: var(--hl-primary);
+  --primary-dark: var(--hl-primary-strong);
+  --primary-light: var(--hl-primary-soft);
+  --text: var(--hl-text);
+  --muted: var(--hl-text-secondary);
+  --border: var(--hl-border);
+  --page-bg: var(--hl-surface-subtle);
   --card-bg: #ffffff;
-  --soft-bg: #fbfcfd;
+  --soft-bg: var(--hl-surface-subtle);
   --shadow: 0 7px 26px rgb(36 42 58 / 6%);
 
   display: block;
@@ -33,15 +33,15 @@
 
 /* Dark theme — controlled by the moon button in Settings */
 :host-context(html[data-theme='dark']) .sleep-layout {
-  --primary: #7b88b3;
-  --primary-dark: #9eaacd;
-  --primary-light: #272a33;
-  --text: #e7e9ec;
-  --muted: #a4a7ad;
-  --border: #33353a;
+  --primary: var(--hl-primary);
+  --primary-dark: var(--hl-primary-strong);
+  --primary-light: var(--hl-primary-soft);
+  --text: var(--hl-text);
+  --muted: var(--hl-text-secondary);
+  --border: var(--hl-border);
   --page-bg: #151618;
-  --card-bg: #1f2024;
-  --soft-bg: #24262a;
+  --card-bg: var(--hl-text);
+  --soft-bg: var(--hl-surface-subtle);
   --shadow: 0 5px 22px rgb(0 0 0 / 16%);
 }
 
@@ -222,7 +222,7 @@
   height: 100%;
   min-width: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, #353e64, #8691b5);
+  background: linear-gradient(90deg, var(--hl-primary), #8691b5);
   transition: width 0.35s ease;
 }
 
@@ -335,7 +335,7 @@
 
 .primary-button {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--hl-on-dark);;
 }
 
 .primary-button:hover {
@@ -450,7 +450,7 @@
 }
 
 .chart-bar.goal-reached {
-  background: #353e64;
+  background: var(--hl-primary);
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .chart-bar {
@@ -556,7 +556,7 @@
 
 :host-context(html[data-theme='dark']) .sleep-layout .edit-row-button {
   border-color: #373d4a;
-  background: #272a33;
+  background: var(--hl-text);
   color: #b4bfd8;
 }
 
@@ -607,7 +607,7 @@
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .quality-excellent {
-  background: #272a33;
+  background: var(--hl-text);
   color: #b4bfd8;
 }
 

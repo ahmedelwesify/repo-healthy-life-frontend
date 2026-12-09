@@ -2,7 +2,7 @@
 :host {
   display: block;
   min-height: 100vh;
-  color: #252730;
+  color: var(--hl-text);
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -11,19 +11,19 @@
 }
 
 .profile-layout {
-  --primary: #353e64;
-  --primary-dark: #262e4f;
-  --primary-light: #ebedf2;
-  --text: #252730;
-  --muted: #87898f;
-  --border: #eaebee;
+  --primary: var(--hl-primary);
+  --primary-dark: var(--hl-primary-strong);
+  --primary-light: var(--hl-primary-soft);
+  --text: var(--hl-text);
+  --muted: var(--hl-text-secondary);
+  --border: var(--hl-border);
 
   display: block;
   width: 100%;
   min-width: 0;
   min-height: 100vh;
   padding: 30px 36px 26px;
-  background: #f8f8f9;
+  background: var(--hl-surface-subtle);
   color: var(--text);
 }
 
@@ -36,7 +36,7 @@
   min-height: 100vh;
   margin: 0;
   padding: 0 0 20px;
-  background: #f8f8f9;
+  background: var(--hl-surface-subtle);
 }
 
 /* Header */
@@ -54,7 +54,7 @@
 }
 
 .page-label {
-  color: #2a3361;
+  color: var(--hl-primary);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.6px;
@@ -73,7 +73,7 @@
 
 .page-header p {
   margin: 0;
-  color: #868990;
+  color: var(--hl-text-secondary);
   font-size: 14px;
   line-height: 1.7;
 }
@@ -104,8 +104,8 @@
 }
 
 .edit-button {
-  background: #2a3361;
-  color: #ffffff;
+  background: var(--hl-primary);
+  color: var(--hl-on-dark);;
   box-shadow: 0 4px 10px rgb(42 51 97 / 12%);
 }
 
@@ -117,12 +117,12 @@
 }
 
 .save-button {
-  background: #2a3361;
-  color: #ffffff;
+  background: var(--hl-primary);
+  color: var(--hl-on-dark);;
 }
 
 .cancel-button {
-  background: #ffffff;
+  background: var(--hl-surface);;
   border-color: #dee0e5;
   color: #4e5159;
 }
@@ -163,7 +163,7 @@
   gap: 22px;
   padding: 27px;
   margin-bottom: 24px;
-  background: #ffffff;
+  background: var(--hl-surface);;
   border: 1px solid #e6e8ec;
   border-radius: 18px;
   box-shadow: 0 5px 20px rgb(35 40 55 / 3%);
@@ -187,7 +187,7 @@
   border: 3px solid #e4e7ed;
   border-radius: 50%;
   background: #e7eaf0;
-  color: #2a3361;
+  color: var(--hl-primary);
   font-size: 32px;
   font-weight: 800;
   object-fit: cover;
@@ -222,7 +222,7 @@
   border: 1px solid #d2d6e0;
   border-radius: 9px;
   background: #f1f3f7;
-  color: #2a3361;
+  color: var(--hl-primary);
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -262,7 +262,7 @@
 .profile-info p {
   margin: 0 0 13px;
   overflow-wrap: anywhere;
-  color: #868990;
+  color: var(--hl-text-secondary);
   font-size: 14px;
 }
 
@@ -272,7 +272,7 @@
   padding: 7px 11px;
   border-radius: 8px;
   background: #eff1f6;
-  color: #2a3361;
+  color: var(--hl-primary);
   font-size: 11px;
   font-weight: 700;
 }
@@ -282,7 +282,7 @@
 .info-card {
   padding: 26px;
   margin-bottom: 24px;
-  background: #ffffff;
+  background: var(--hl-surface);;
   border: 1px solid #e6e8ec;
   border-radius: 18px;
   box-shadow: 0 5px 20px rgb(35 40 55 / 3%);
@@ -305,7 +305,7 @@
 
 .section-heading p {
   margin: 0;
-  color: #868990;
+  color: var(--hl-text-secondary);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -339,7 +339,7 @@
   padding: 16px;
   border: 1px solid #ebecee;
   border-radius: 12px;
-  background: #fbfcfd;
+  background: var(--hl-surface-subtle);
   transition:
     border-color 0.2s ease,
     background 0.2s ease;
@@ -347,12 +347,12 @@
 
 .info-item:focus-within {
   border-color: #8d97b4;
-  background: #ffffff;
+  background: var(--hl-surface);;
 }
 
 .info-item label {
   display: block;
-  color: #868990;
+  color: var(--hl-text-secondary);
   font-size: 12px;
   font-weight: 600;
 }
@@ -378,7 +378,7 @@
   border: 1px solid #dfe1e5;
   border-radius: 9px;
   outline: none;
-  background: #ffffff;
+  background: var(--hl-surface);;
   color: #2c2f3d;
   font-family: inherit;
   font-size: 13px;
@@ -389,7 +389,7 @@
 
 .info-item input:focus,
 .info-item select:focus {
-  border-color: #2a3361;
+  border-color: var(--hl-primary);
   box-shadow: 0 0 0 3px rgb(42 51 97 / 9%);
 }
 
@@ -461,7 +461,7 @@
 .logout-button {
   flex-shrink: 0;
   background: #c94646;
-  color: #ffffff;
+  color: var(--hl-on-dark);;
   box-shadow: 0 4px 10px rgb(201 70 70 / 12%);
 }
 
@@ -481,7 +481,7 @@
 .profile-footer {
   padding: 25px 0 12px;
   text-align: center;
-  color: #868990;
+  color: var(--hl-text-secondary);
   font-size: 12px;
 }
 
@@ -588,16 +588,16 @@
 ========================================= */
 
 :host-context(html[data-theme='dark']) {
-  color: #e7e9ec;
+  color: var(--hl-border);
 }
 
 :host-context(html[data-theme='dark']) .profile-layout {
-  --primary: #7b88b3;
-  --primary-dark: #9eaacd;
-  --primary-light: #272a33;
-  --text: #e7e9ec;
-  --muted: #a4a7ad;
-  --border: #33353a;
+  --primary: var(--hl-primary);
+  --primary-dark: var(--hl-primary-strong);
+  --primary-light: var(--hl-primary-soft);
+  --text: var(--hl-text);
+  --muted: var(--hl-text-secondary);
+  --border: var(--hl-border);
 
   background: #151618;
   color: var(--text);
@@ -605,7 +605,7 @@
 
 :host-context(html[data-theme='dark']) .profile-page {
   background: #151618;
-  color: #e7e9ec;
+  color: var(--hl-border);
 }
 
 :host-context(html[data-theme='dark']) .page-label {
@@ -616,7 +616,7 @@
 :host-context(html[data-theme='dark']) .profile-info h2,
 :host-context(html[data-theme='dark']) .section-heading h2,
 :host-context(html[data-theme='dark']) .info-item strong {
-  color: #e7e9ec;
+  color: var(--hl-border);
 }
 
 :host-context(html[data-theme='dark']) .page-header p,
@@ -629,24 +629,24 @@
 
 :host-context(html[data-theme='dark']) .profile-card,
 :host-context(html[data-theme='dark']) .info-card {
-  background: #1f2024;
-  border-color: #33353a;
+  background: var(--hl-text);
+  border-color: var(--hl-text);
   box-shadow: 0 5px 20px rgb(0 0 0 / 12%);
 }
 
 :host-context(html[data-theme='dark']) .profile-avatar {
-  background: #272a33;
+  background: var(--hl-text);
   border-color: #353941;
   color: #9eaacd;
 }
 
 :host-context(html[data-theme='dark']) .profile-badge {
-  background: #272a33;
+  background: var(--hl-text);
   color: #9eaacd;
 }
 
 :host-context(html[data-theme='dark']) .image-button {
-  background: #272a33;
+  background: var(--hl-text);
   border-color: #3f434c;
   color: #9eaacd;
 }
@@ -657,11 +657,11 @@
 
 :host-context(html[data-theme='dark']) .info-item {
   background: #1a1b1f;
-  border-color: #33353a;
+  border-color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .info-item:focus-within {
-  background: #1f2024;
+  background: var(--hl-text);
   border-color: #7b88b3;
 }
 
@@ -669,7 +669,7 @@
 :host-context(html[data-theme='dark']) .info-item select {
   background: #151618;
   border-color: #3d4045;
-  color: #e7e9ec;
+  color: var(--hl-border);
 }
 
 :host-context(html[data-theme='dark']) .info-item input::placeholder {
@@ -677,7 +677,7 @@
 }
 
 :host-context(html[data-theme='dark']) .cancel-button {
-  background: #1f2024;
+  background: var(--hl-text);
   border-color: #3d4045;
   color: #d3d5da;
 }
@@ -764,11 +764,11 @@
 :host-context(html[data-theme='dark']) .profile-layout,
 :host-context(html[data-theme='dark']) .profile-page {
   background: #151618;
-  color: #e7e9ec;
+  color: var(--hl-border);
 }
 
 :host-context(html[data-theme='dark']) .page-header h1 {
-  color: #e7e9ec;
+  color: var(--hl-border);
 }
 
 @media (max-width: 520px) {

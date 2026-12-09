@@ -32,6 +32,12 @@
   --hl-border: #e5e6e8;
   --hl-border-strong: #d7d9dd;
 
+  /* Text that always sits on a dark navy surface, in both themes */
+  --hl-on-dark: #ffffff;
+
+  /* Completed / done state used by the workout splits */
+  --hl-done: #2f8f6b;
+
   /* Feedback */
   --hl-success: #323a5d;
   --hl-warning: #8c6133;
@@ -86,6 +92,9 @@ html[data-theme='dark'] {
   --hl-warning: #d5b388;
   --hl-danger: #d99595;
   --hl-info: #8db6c9;
+
+  --hl-on-dark: #ffffff;
+  --hl-done: #4fb389;
 
   --hl-shadow-sm: 0 2px 8px rgb(0 0 0 / 12%);
   --hl-shadow-md: 0 10px 28px rgb(0 0 0 / 18%);

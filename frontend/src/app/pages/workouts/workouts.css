@@ -2,7 +2,7 @@
   display: block;
   min-height: 100vh;
   font-family: Arial, Helvetica, sans-serif;
-  color: #252730;
+  color: var(--hl-text);
 }
 
 * {
@@ -10,17 +10,17 @@
 }
 
 .workouts-container {
-  --primary: #353e64;
-  --primary-dark: #262e4f;
-  --primary-light: #ebedf2;
-  --text: #252730;
-  --muted: #87898f;
-  --border: #eaebee;
+  --primary: var(--hl-primary);
+  --primary-dark: var(--hl-primary-strong);
+  --primary-light: var(--hl-primary-soft);
+  --text: var(--hl-text);
+  --muted: var(--hl-text-secondary);
+  --border: var(--hl-border);
 
   display: block;
   width: 100%;
   min-height: 100vh;
-  background: #f8f8f9;
+  background: var(--hl-surface-subtle);
 }
 
 .main-content {
@@ -87,7 +87,7 @@
   padding: 27px 22px 23px;
   border: 1px solid var(--border);
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--hl-surface);;
   box-shadow: 0 5px 20px rgb(36 42 58 / 4%);
   text-align: center;
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
@@ -108,7 +108,7 @@
   margin-bottom: 22px;
   border: 5px solid var(--primary-light);
   border-radius: 50%;
-  background: #ebedf2;
+  background: var(--hl-border);
   box-shadow: 0 4px 14px rgb(53 62 100 / 12%);
 }
 
@@ -166,7 +166,7 @@
   border: 0;
   border-radius: 11px;
   background: var(--primary);
-  color: #ffffff;
+  color: var(--hl-on-dark);;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -197,18 +197,18 @@
 
 /* Dark Theme */
 :host-context(html[data-theme='dark']) .workouts-container {
-  --primary: #424c68;
-  --primary-dark: #373f57;
-  --primary-light: #272a33;
-  --text: #e7e9ec;
-  --muted: #a4a7ad;
-  --border: #33353a;
+  --primary: var(--hl-primary);
+  --primary-dark: var(--hl-primary-strong);
+  --primary-light: var(--hl-primary-soft);
+  --text: var(--hl-text);
+  --muted: var(--hl-text-secondary);
+  --border: var(--hl-border);
   background: #151618;
   color: var(--text);
 }
 
 :host-context(html[data-theme='dark']) .program-card {
-  background: #1f2024;
+  background: var(--hl-text);
   border-color: var(--border);
   color: var(--text);
   box-shadow: 0 5px 20px rgb(0 0 0 / 12%);
@@ -220,7 +220,7 @@
 }
 
 :host-context(html[data-theme='dark']) .program-image {
-  background: #272a33;
+  background: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .workouts-footer {
