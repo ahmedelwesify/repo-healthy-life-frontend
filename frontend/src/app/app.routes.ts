@@ -183,7 +183,9 @@ children: [
 // Unknown Routes
 {
 path: '**',
-redirectTo: 'dashboard',
+title: 'Page not found · Healthy Life',
+loadComponent: () =>
+import('./pages/not-found/not-found').then((m) => m.NotFound),
 },
 
 ];
