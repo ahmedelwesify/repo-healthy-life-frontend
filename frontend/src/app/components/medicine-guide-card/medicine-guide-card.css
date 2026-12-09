@@ -95,3 +95,18 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 
 .pharmacist { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--hl-surface-subtle); font-size: 12.5px; line-height: 1.8; color: var(--hl-text-secondary); }
 .pharmacist-icon { flex-shrink: 0; margin-top: 1px; color: var(--hl-primary); }
+
+
+/* Wider coverage: the extra topics and the long option lists stay tucked away until asked for. */
+.chip-more { border-style: dashed; }
+.topics { margin: -4px 0 16px; padding: 14px; border: 1px solid var(--hl-border); border-radius: 12px; background: var(--hl-surface-subtle); }
+.topics-loading { margin: 0; font-size: 12px; color: var(--hl-text-muted); }
+.topic-group { margin-bottom: 12px; }
+.topic-group:last-child { margin-bottom: 0; }
+.topic-group h4 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--hl-text-secondary); }
+.topic-group .chips { margin-bottom: 0; }
+.closest-note { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--hl-surface-subtle); color: var(--hl-text-secondary); font-size: 12.5px; line-height: 1.7; }
+.count { margin-inline-start: 8px; font-size: 11.5px; font-weight: 400; color: var(--hl-text-muted); }
+.option.self-care { border-style: dashed; background: var(--hl-surface-subtle); }
+.show-more { display: block; width: 100%; margin: 10px 0 0; padding: 9px 12px; border: 1px solid var(--hl-border); border-radius: 10px; background: var(--hl-surface); color: var(--hl-primary); font-size: 12.5px; font-weight: 600; }
+.show-more:hover { border-color: var(--hl-primary); }

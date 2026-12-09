@@ -376,13 +376,16 @@ export interface MedicineOption {
   uses_ar: string;
   cautions_en: string;
   cautions_ar: string;
+  /** False for a self-care row (steam, a compress, a diet change) that is not a medicine. */
   otc: boolean;
+  self_care?: boolean;
 }
 
 export interface MedicineNeed {
   id: string;
   title_en: string;
   title_ar: string;
+  category?: string;
   options: MedicineOption[];
   doctor_if_en: string[];
   doctor_if_ar: string[];
@@ -390,10 +393,30 @@ export interface MedicineNeed {
   note_ar: string;
 }
 
+/** A group of topics in the browse list. */
+export interface MedicineGroup {
+  id: string;
+  title_en: string;
+  title_ar: string;
+  needs: { id: string; title_en: string; title_ar: string }[];
+}
+
+/** Body of GET /v1/medicines/needs. */
+export interface MedicineNeedsList {
+  needs: { id: string; title_en: string; title_ar: string; category: string }[];
+  categories: { id: string; title_en: string; title_ar: string }[];
+}
+
 /** Body of POST /v1/medicines/guide. */
 export interface MedicineGuide {
   /** ok, referral (needs a doctor) or no_match. */
   status: string;
+  /** exact, or closest when no keyword matched and the nearest topics are shown. */
+  match?: string;
+  match_note_ar?: string;
+  match_note_en?: string;
+  /** On no_match: every topic, grouped, so the user always has something to tap. */
+  groups?: MedicineGroup[];
   query: string;
   needs: MedicineNeed[];
   safety_ar: string;
@@ -570,6 +593,11 @@ export class AiService {
     });
   }
 
+  /** Every topic the medicine guide covers, for the "more topics" list. */
+  medicineNeeds(): Observable<MedicineNeedsList> {
+    return this.http.get<MedicineNeedsList>(`${this.baseUrl}/v1/medicines/needs`);
+  }
+
   /** Common over-the-counter options for a symptom or a need. */
   medicineGuide(query: string): Observable<MedicineGuide> {
     return this.http.post<MedicineGuide>(`${this.baseUrl}/v1/medicines/guide`, {
@@ -594,3 +622,4 @@ export class AiService {
     return this.http.post<BarcodeLookup>(`${this.baseUrl}/v1/barcode/lookup`, body);
   }
 }
+

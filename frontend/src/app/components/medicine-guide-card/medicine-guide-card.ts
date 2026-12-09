@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription, catchError, finalize, of, timeout } from 'rxjs';
 
-import { AiService, MedicineGuide, MedicineNeed, MedicineOption } from '../../services/ai.service';
+import { AiService, MedicineGroup, MedicineGuide, MedicineNeed, MedicineOption } from '../../services/ai.service';
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
 
@@ -37,15 +37,28 @@ export class MedicineGuideCard {
 
   readonly configured = this.ai.configured;
 
-  /** The examples the card offers, in the order they are shown. */
+  /**
+   * The few examples shown up front. The rest of the catalogue sits behind "More topics",
+   * grouped, so the card does not turn into a wall of chips.
+   */
   readonly chips: { query: string; key: string }[] = [
     { query: 'برد ورشح', key: 'medChipCold' },
+    { query: 'صداع', key: 'medChipHeadache' },
+    { query: 'وجع بطن', key: 'medChipStomach' },
+    { query: 'حساسية', key: 'medChipAllergy' },
     { query: 'ألم في الظهر', key: 'medChipBack' },
-    { query: 'مرهم لشد العضل', key: 'medChipMuscle' },
     { query: 'تنميل وألم أعصاب', key: 'medChipNerve' },
-    { query: 'فيتامين ب', key: 'medChipVitaminB' },
     { query: 'فيتامين سي', key: 'medChipVitaminC' },
   ];
+
+  /** Options shown per topic before "Show all". */
+  readonly visibleOptions = 4;
+
+  /** All topics, grouped, loaded the first time "More topics" is opened. */
+  groups: MedicineGroup[] = [];
+  topicsOpen = false;
+  topicsLoading = false;
+  private expanded = new Set<string>();
 
   query = '';
   result: MedicineGuide | null = null;
@@ -75,6 +88,7 @@ export class MedicineGuideCard {
     this.errorKey = '';
     this.isLoading = true;
     this.result = null;
+    this.expanded.clear();
     this.sub?.unsubscribe();
 
     this.sub = this.ai
@@ -95,6 +109,62 @@ export class MedicineGuideCard {
           this.result = guide;
         }
       });
+  }
+
+  toggleTopics(): void {
+    this.topicsOpen = !this.topicsOpen;
+    if (!this.topicsOpen || this.groups.length || this.topicsLoading) {
+      return;
+    }
+    this.topicsLoading = true;
+    this.ai
+      .medicineNeeds()
+      .pipe(
+        timeout(REQUEST_TIMEOUT_MS),
+        catchError(() => of(null)),
+        finalize(() => {
+          this.topicsLoading = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe((list) => {
+        if (!list) {
+          return;
+        }
+        this.groups = list.categories
+          .map((category) => ({
+            id: category.id,
+            title_en: category.title_en,
+            title_ar: category.title_ar,
+            needs: list.needs.filter((item) => item.category === category.id),
+          }))
+          .filter((group) => group.needs.length > 0);
+      });
+  }
+
+  groupTitle(group: { title_ar: string; title_en: string }): string {
+    return this.pick(group.title_ar, group.title_en);
+  }
+
+  /** The options to show now: the first few, or all once the user asks for them. */
+  shownOptions(need: MedicineNeed): MedicineOption[] {
+    return this.expanded.has(need.id) ? need.options : need.options.slice(0, this.visibleOptions);
+  }
+
+  hasMore(need: MedicineNeed): boolean {
+    return need.options.length > this.visibleOptions;
+  }
+
+  isExpanded(need: MedicineNeed): boolean {
+    return this.expanded.has(need.id);
+  }
+
+  toggleOptions(need: MedicineNeed): void {
+    if (this.expanded.has(need.id)) {
+      this.expanded.delete(need.id);
+    } else {
+      this.expanded.add(need.id);
+    }
   }
 
   needTitle(need: MedicineNeed): string {
@@ -134,3 +204,4 @@ export class MedicineGuideCard {
     this.search();
   }
 }
+

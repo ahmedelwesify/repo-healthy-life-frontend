@@ -1509,6 +1509,15 @@ export class TranslationService {
       medChipNerve: 'Nerve pain',
       medChipVitaminB: 'Vitamin B',
       medChipVitaminC: 'Vitamin C',
+      medChipHeadache: 'Headache',
+      medChipStomach: 'Stomach ache',
+      medChipAllergy: 'Allergy',
+      medMoreTopics: 'More topics',
+      medFewerTopics: 'Fewer topics',
+      medShowAll: 'Show all',
+      medShowLess: 'Show fewer',
+      medOptionsCount: 'options',
+      medSelfCare: 'No medicine needed',
     },
     // ================= ARABIC =================
     ar: {
@@ -3009,6 +3018,15 @@ export class TranslationService {
       medChipNerve: 'تنميل وألم أعصاب',
       medChipVitaminB: 'فيتامين ب',
       medChipVitaminC: 'فيتامين سي',
+      medChipHeadache: 'صداع',
+      medChipStomach: 'وجع بطن',
+      medChipAllergy: 'حساسية',
+      medMoreTopics: 'مواضيع تانية',
+      medFewerTopics: 'مواضيع أقل',
+      medShowAll: 'اعرض الكل',
+      medShowLess: 'اعرض أقل',
+      medOptionsCount: 'اختيارات',
+      medSelfCare: 'من غير دوا',
     },
   };
 
