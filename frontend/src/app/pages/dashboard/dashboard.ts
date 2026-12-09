@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
 import { DailyMetricsService } from '../../services/daily-metrics.service';
 import { CountUpDirective } from '../../shared/count-up.directive';
+import { RevealDirective } from '../../shared/reveal.directive';
 import {
   WorkoutSessionService,
   workoutSplitLabelKey,
@@ -80,7 +81,7 @@ interface WeeklyDay {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, CountUpDirective],
+  imports: [RouterLink, CountUpDirective, RevealDirective],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -216,13 +217,13 @@ export class Dashboard implements OnInit, OnDestroy {
       return;
     }
 
-    const duration = 850;
+    const duration = 240;
     const startedAt = performance.now();
     this.ringReveal = 0;
 
     const step = (now: number) => {
       const progress = Math.min(1, (now - startedAt) / duration);
-      this.ringReveal = 1 - Math.pow(1 - progress, 3);
+      this.ringReveal = 1 - Math.pow(1 - progress, 2);
       this.cdr.markForCheck();
 
       if (progress < 1) {

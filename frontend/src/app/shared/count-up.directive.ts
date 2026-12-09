@@ -18,7 +18,7 @@ import {
 export class CountUpDirective implements OnChanges, OnDestroy {
   @Input('hlCountUp') value: number | null = null;
   @Input() hlCountUpDecimals = 0;
-  @Input() hlCountUpDuration = 900;
+  @Input() hlCountUpDuration = 500;
 
   private frame = 0;
   private current = 0;

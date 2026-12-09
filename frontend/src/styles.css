@@ -308,108 +308,172 @@ html[data-theme='light'] {
 }
 /* ==========================================================================
    Motion
-   Everything below is decorative: it is switched off when the visitor asks
-   for reduced motion.
+   One easing curve and one duration scale for the whole site. Only opacity
+   and transform are animated, nothing overshoots, and every entrance runs
+   once. The two loops that stay are the hero drift and the loading shimmer.
    ========================================================================== */
 
-/* Page-to-page transitions (the router runs these through the View
-   Transitions API, so no animation library is involved). */
+:root {
+  --hl-ease: cubic-bezier(0.2, 0, 0, 1);
+  --hl-dur-fast: 150ms;
+  --hl-dur: 200ms;
+  --hl-dur-slow: 240ms;
+  --hl-stagger: 40ms;
+}
+
+/* Page-to-page transitions: the router drives these through the browser's
+   View Transitions API, so no animation package is involved. */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) {
-    animation: hl-page-out 160ms ease-in both;
+    animation: hl-page-out var(--hl-dur-fast) var(--hl-ease) both;
   }
 
   ::view-transition-new(root) {
-    animation: hl-page-in 240ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+    animation: hl-page-in var(--hl-dur) var(--hl-ease) both;
+  }
+
+  /* Scroll reveal. The class is added by the reveal directive, so nothing is
+     ever hidden when JavaScript does not run. */
+  .hl-reveal {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+
+  .hl-reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity var(--hl-dur) var(--hl-ease),
+      transform var(--hl-dur) var(--hl-ease);
+    transition-delay: var(--hl-reveal-delay, 0ms);
+  }
+
+  /* Bars, rings and fills move once, ease-out, inside a revealed block. */
+  .hl-reveal.is-visible .metric-progress-fill,
+  .hl-reveal.is-visible .goal-progress-fill,
+  .hl-reveal.is-visible .progress-track > span,
+  .hl-reveal.is-visible .progress-fill {
+    transform-origin: left center;
+    animation: hl-grow-x var(--hl-dur-slow) var(--hl-ease) both;
+  }
+
+  html[dir='rtl'] .hl-reveal.is-visible .metric-progress-fill,
+  html[dir='rtl'] .hl-reveal.is-visible .goal-progress-fill,
+  html[dir='rtl'] .hl-reveal.is-visible .progress-track > span,
+  html[dir='rtl'] .hl-reveal.is-visible .progress-fill {
+    transform-origin: right center;
+  }
+
+  .hl-reveal.is-visible .chart-bar {
+    transform-origin: bottom center;
+    animation: hl-grow-y var(--hl-dur-slow) var(--hl-ease) both;
+  }
+
+  .hl-reveal.is-visible .bar-chart-column:nth-child(2) .chart-bar { animation-delay: calc(var(--hl-stagger) * 1); }
+  .hl-reveal.is-visible .bar-chart-column:nth-child(3) .chart-bar { animation-delay: calc(var(--hl-stagger) * 2); }
+  .hl-reveal.is-visible .bar-chart-column:nth-child(4) .chart-bar { animation-delay: calc(var(--hl-stagger) * 3); }
+  .hl-reveal.is-visible .bar-chart-column:nth-child(5) .chart-bar { animation-delay: calc(var(--hl-stagger) * 4); }
+  .hl-reveal.is-visible .bar-chart-column:nth-child(6) .chart-bar { animation-delay: calc(var(--hl-stagger) * 5); }
+  .hl-reveal.is-visible .bar-chart-column:nth-child(7) .chart-bar { animation-delay: calc(var(--hl-stagger) * 6); }
+
+  /* Chart lines draw themselves once, then the newest point settles in. */
+  .line-chart [pathLength] {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+
+  .hl-reveal.is-visible .line-chart [pathLength] {
+    animation: hl-draw var(--hl-dur-slow) var(--hl-ease) forwards;
+  }
+
+  .hl-reveal.is-visible .line-chart .series-dot:last-of-type {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hl-point-in var(--hl-dur) var(--hl-ease) 240ms both;
+  }
+
+  /* The one primary metric on a page scales in with its count-up. */
+  .hl-primary-metric {
+    animation: hl-metric-in var(--hl-dur) var(--hl-ease) both;
+  }
+
+  /* Hero: a slow, low-contrast drift. 26s per loop, no glow. */
+  .hero-aurora {
+    animation: hl-drift 26s var(--hl-ease) infinite alternate;
   }
 }
 
 @keyframes hl-page-out {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @keyframes hl-page-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Progress fills grow from zero the first time they are drawn. */
-@media (prefers-reduced-motion: no-preference) {
-  .metric-progress-fill,
-  .goal-progress-fill,
-  .progress-track > span,
-  .hl-grow-x {
-    transform-origin: left center;
-    animation: hl-grow-x 850ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
-  }
-
-  html[dir='rtl'] .metric-progress-fill,
-  html[dir='rtl'] .goal-progress-fill,
-  html[dir='rtl'] .progress-track > span,
-  html[dir='rtl'] .hl-grow-x {
-    transform-origin: right center;
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes hl-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes hl-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes hl-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes hl-point-in {
   from {
-    transform: scaleX(0);
+    opacity: 0.35;
+    transform: scale(0.6);
   }
   to {
-    transform: scaleX(1);
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-/* Skeleton shimmer: while an API read is in flight the real numbers are
-   replaced by shimmering bars of the same size, so nothing jumps. */
+@keyframes hl-metric-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hl-drift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}
+
+/* Skeleton: a quiet pulse on the placeholder, not a sweeping gradient. */
 .hl-loading .metric-value,
 .hl-loading .metric-status,
 .hl-loading .hl-skeleton {
   color: transparent !important;
   border-radius: 8px;
   background-color: var(--hl-border);
-  background-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.55) 50%,
-    transparent 100%
-  );
-  background-size: 200% 100%;
-  background-repeat: no-repeat;
-  animation: hl-shimmer 1.3s ease-in-out infinite;
+  animation: hl-pulse 1.4s ease-in-out infinite;
 }
 
-html[data-theme='dark'] .hl-loading .metric-value,
-html[data-theme='dark'] .hl-loading .metric-status,
-html[data-theme='dark'] .hl-loading .hl-skeleton {
-  background-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.16) 50%,
-    transparent 100%
-  );
-}
-
-@keyframes hl-shimmer {
-  from {
-    background-position: -100% 0;
-  }
-  to {
-    background-position: 200% 0;
-  }
+@keyframes hl-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

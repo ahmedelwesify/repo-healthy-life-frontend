@@ -1,6 +1,8 @@
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
+import { CountUpDirective } from '../../shared/count-up.directive';
+import { RevealDirective } from '../../shared/reveal.directive';
 import { DailyMetricsService } from '../../services/daily-metrics.service';
 
 interface StoredNutritionFood {
@@ -136,7 +138,7 @@ const EMPTY_SUMMARY: AnalyticsSummary = {
 @Component({
   selector: 'app-analytics',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, CountUpDirective, RevealDirective],
   templateUrl: './analytics.html',
   styleUrl: './analytics.css',
 })

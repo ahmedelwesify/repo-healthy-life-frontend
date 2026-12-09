@@ -2169,3 +2169,24 @@
   cursor: not-allowed;
   opacity: 0.6;
 }
+
+
+/* The check that draws itself when a log succeeds. */
+.success-check {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .success-check path {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: hl-draw var(--hl-dur-slow) var(--hl-ease) 40ms forwards;
+  }
+}

@@ -234,9 +234,9 @@
 }
 
 .day-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   border-color: #bfc5d5;
-  box-shadow: 0 12px 25px rgb(36 42 58 / 8%);
+  box-shadow: 0 6px 16px rgb(36 42 58 / 5%);
 }
 
 .day-card.selected {
@@ -739,3 +739,15 @@
 .reset-day:hover:not(:disabled){background:var(--primary-light)}
 .reset-day:disabled{opacity:.4;cursor:default}
 .progress-heading .progress-meta{display:flex;align-items:center;gap:12px}
+
+
+/* The card lifts 2px and its photo eases in a little. */
+@media (prefers-reduced-motion: no-preference) {
+  .day-image {
+    transition: transform var(--hl-dur) var(--hl-ease);
+  }
+
+  .day-card:hover .day-image {
+    transform: scale(1.03);
+  }
+}
