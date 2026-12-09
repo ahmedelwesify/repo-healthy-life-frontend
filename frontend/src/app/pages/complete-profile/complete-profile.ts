@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { Component, inject } from '@angular/core';
 import {
   AbstractControl,
@@ -15,7 +16,7 @@ import { TranslationService } from '../../services/translation.service';
 @Component({
   selector: 'app-complete-profile',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, HlIcon],
   templateUrl: './complete-profile.html',
   styleUrl: './complete-profile.css',
 })

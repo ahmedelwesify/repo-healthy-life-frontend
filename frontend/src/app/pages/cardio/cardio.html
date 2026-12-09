@@ -171,7 +171,7 @@
   } @empty {
 
     <div class="empty-state">
-      <span>🏃</span>
+      <span><hl-icon name="activity" /></span>
       <h3>{{ translation.translate('cardioNoActivities') }}</h3>
       <p>{{ translation.translate('cardioStartFirstActivity') }}</p>
     </div>
@@ -292,7 +292,7 @@
         } @else {
 
           <div class="image-placeholder">
-            <span>🏃</span>
+            <span><hl-icon name="activity" /></span>
             <small>{{ translation.translate('cardioExerciseImage') }}</small>
           </div>
 
@@ -317,7 +317,7 @@
         <div class="exercise-details">
 
           <div class="detail-item">
-            <span>🎯</span>
+            <span><hl-icon name="target" /></span>
             <div>
               <small>{{ translation.translate('cardioTarget') }}</small>
               <p>{{ translateValue(exercise.target) }}</p>
@@ -327,7 +327,7 @@
           <div class="detail-row">
 
             <div class="detail-item">
-              <span>⚡</span>
+              <span><hl-icon name="activity" /></span>
               <div>
                 <small>{{ translation.translate('cardioIntensity') }}</small>
                 <p>{{ translateValue(exercise.type) }}</p>
@@ -374,7 +374,7 @@
   } @empty {
 
     <div class="empty-state">
-      <span>🔍</span>
+      <span><hl-icon name="search" /></span>
       <h3>{{ translation.translate('cardioNoExercisesFound') }}</h3>
       <p>{{ translation.translate('cardioChangeSearchFilters') }}</p>
 
@@ -511,7 +511,7 @@
       }
 
       <div class="calories-notice">
-        <span>🔥</span>
+        <span><hl-icon name="flame" /></span>
 
         <p>{{ translation.translate('cardioCaloriesNotice') }}</p>
       </div>

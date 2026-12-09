@@ -1,3 +1,4 @@
+import { HlIcon } from '../shared/hl-icon';
 import { Component, inject } from '@angular/core';
 
 import {
@@ -14,8 +15,7 @@ standalone: true,
 imports: [
 RouterOutlet,
 RouterLink,
-RouterLinkActive
-],
+RouterLinkActive, HlIcon],
 templateUrl: './main-layout.html',
 styleUrl: './main-layout.css'
 })

@@ -87,7 +87,7 @@
   max-width: 680px;
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.8;
 }
 
@@ -124,13 +124,13 @@
   place-items: center;
   border-radius: 16px;
   background: var(--primary-light);
-  font-size: 27px;
+  font-size: 28px;
 }
 
 .summary-card p {
   margin: 0 0 7px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -170,14 +170,14 @@
 .section-heading h2 {
   margin: 0 0 7px;
   color: var(--text);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
 }
 
 .section-heading p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.7;
 }
 
@@ -189,7 +189,7 @@
   place-items: center;
   border-radius: 14px;
   background: var(--primary-light);
-  font-size: 22px;
+  font-size: 20px;
 }
 
 /* Sleep goal progress */
@@ -200,12 +200,12 @@
   gap: 14px;
   margin-bottom: 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .progress-info strong {
   color: var(--primary-dark);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -234,7 +234,7 @@
 .chart-note {
   margin: 14px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.8;
 }
 
@@ -254,7 +254,7 @@
 
 .form-field label {
   color: var(--text);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -297,7 +297,7 @@
 
 .duration-preview span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -327,7 +327,7 @@
   border: 1px solid transparent;
   border-radius: 10px;
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
@@ -360,7 +360,7 @@
   margin: 0 0 18px;
   border: 1px solid transparent;
   border-radius: 10px;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.7;
 }
 
@@ -403,13 +403,13 @@
 
 .weekly-average span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
 .weekly-average strong {
   color: var(--primary-dark);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 800;
 }
 
@@ -428,7 +428,7 @@
 
 .chart-day {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -463,7 +463,7 @@
 
 .chart-value {
   color: var(--text);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   text-align: right;
 }
@@ -500,7 +500,7 @@
   padding: 15px 14px;
   border-bottom: 1px solid var(--border);
   color: var(--text);
-  font-size: 12px;
+  font-size: 11px;
   vertical-align: middle;
 }
 
@@ -581,7 +581,7 @@
   justify-content: center;
   padding: 6px 9px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -646,13 +646,13 @@
   place-items: center;
   border-radius: 18px;
   background: var(--primary-light);
-  font-size: 30px;
+  font-size: 28px;
 }
 
 .empty-state h3 {
   margin: 0 0 8px;
   color: var(--text);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -660,7 +660,7 @@
   max-width: 390px;
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.8;
 }
 
@@ -733,11 +733,11 @@
   }
 
   .page-header h1 {
-    font-size: 27px;
+    font-size: 28px;
   }
 
   .page-header p {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .summary-grid {
@@ -757,13 +757,13 @@
   }
 
   .section-heading h2 {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .section-icon {
     width: 40px;
     height: 40px;
-    font-size: 19px;
+    font-size: 20px;
   }
 
   .form-grid {
@@ -786,7 +786,7 @@
 
   .chart-day,
   .chart-value {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .duration-preview {
@@ -820,7 +820,7 @@
    Larger UI scale — Sleep Tracker
    ========================================================= */
 .sleep-layout {
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .sleep-page {
@@ -840,7 +840,7 @@
 }
 
 .page-header p {
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .summary-grid {
@@ -862,7 +862,7 @@
 }
 
 .summary-card p {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .summary-card h2 {
@@ -884,27 +884,27 @@
 }
 
 .section-heading h2 {
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .section-heading p {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .section-icon {
   width: 54px;
   height: 54px;
-  font-size: 26px;
+  font-size: 28px;
 }
 
 .progress-info,
 .goal-note,
 .chart-note {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .progress-info strong {
-  font-size: 19px;
+  font-size: 20px;
 }
 
 .progress-track {
@@ -920,7 +920,7 @@
 }
 
 .form-field label {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .form-field input,
@@ -937,7 +937,7 @@
 }
 
 .duration-preview span {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .duration-preview strong {
@@ -950,13 +950,13 @@
 .delete-row-button {
   min-height: 48px;
   padding: 13px 21px;
-  font-size: 14px;
+  font-size: 13px;
   border-radius: 12px;
 }
 
 .message {
   padding: 15px 18px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .weekly-average {
@@ -965,7 +965,7 @@
 }
 
 .weekly-average span {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .weekly-average strong {
@@ -983,7 +983,7 @@
 
 .chart-day,
 .chart-value {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .chart-track {
@@ -997,19 +997,19 @@
 
 .table-wrapper td {
   padding: 18px 17px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .quality-badge {
   padding: 7px 11px;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .edit-row-button,
 .delete-row-button {
   min-height: 38px;
   padding: 8px 13px;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .empty-state {
@@ -1023,11 +1023,11 @@
 }
 
 .empty-state h3 {
-  font-size: 19px;
+  font-size: 20px;
 }
 
 .empty-state p {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .page-footer {
@@ -1042,11 +1042,11 @@
 
 @media (max-width: 600px) {
   .page-header h1 {
-    font-size: 30px;
+    font-size: 28px;
   }
 
   .page-header p {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .summary-card {
@@ -1058,13 +1058,13 @@
   }
 
   .section-heading h2 {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .form-field input,
   .form-field select {
     min-height: 50px;
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .chart-row {

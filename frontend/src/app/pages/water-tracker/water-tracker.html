@@ -5,14 +5,14 @@
       <header class="page-header">
         <div>
           <span class="eyebrow">HEALTHY LIFE</span>
-          <h1>{{ t('waterTitle') }} <span class="water-icon">💧</span></h1>
+          <h1>{{ t('waterTitle') }} <span class="water-icon"><hl-icon name="drop" /></span></h1>
           <p class="page-subtitle">
             {{ t('waterSubtitle') }}
           </p>
         </div>
 
         <div class="today-badge">
-          <span class="calendar-icon">📅</span>
+          <span class="calendar-icon"><hl-icon name="calendar" /></span>
           <span>{{ todayEntries.length }} {{ t('waterEntriesToday') }}</span>
         </div>
       </header>
@@ -54,7 +54,7 @@
               [style.--progress]="ringProgress + '%'"
             >
               <div class="progress-circle-inner">
-                <span class="drop-icon">💧</span>
+                <span class="drop-icon"><hl-icon name="drop" /></span>
                 <strong>{{ progressPercentage }}%</strong>
                 <span class="progress-label">{{ t('waterCompleted') }}</span>
               </div>
@@ -95,13 +95,13 @@
         <!-- Quick Add -->
         <section class="content-card quick-add-card" hlReveal>
           <div class="section-heading">
-            <div><span class="section-icon">➕</span><h2>{{ t('waterQuickAdd') }}</h2></div>
+            <div><span class="section-icon"><hl-icon name="plus" /></span><h2>{{ t('waterQuickAdd') }}</h2></div>
             <p>{{ t('waterQuickAddDescription') }}</p>
           </div>
 
           <div class="quick-add-options">
             <button type="button" class="amount-button" *ngFor="let amount of quickAmounts" (click)="addWater(amount)">
-              <span class="amount-icon">💧</span>
+              <span class="amount-icon"><hl-icon name="drop" /></span>
               <strong>+{{ amount }} ml</strong>
             </button>
           </div>
@@ -141,12 +141,12 @@
         <!-- {{ t('waterTodayLog') }} -->
         <section class="content-card water-log-card" hlReveal>
           <div class="section-heading log-heading">
-            <div><span class="section-icon">📝</span><h2>{{ t('waterTodayLog') }}</h2></div>
+            <div><span class="section-icon"><hl-icon name="edit" /></span><h2>{{ t('waterTodayLog') }}</h2></div>
             <span class="entries-count">{{ todayEntries.length }} {{ t('waterEntries') }}</span>
           </div>
 
           <div class="empty-state" *ngIf="todayEntries.length === 0">
-            <span class="empty-icon">🥤</span>
+            <span class="empty-icon"><hl-icon name="drop" /></span>
             <h3>{{ t('waterNoRecorded') }}</h3>
             <p>{{ t('waterFirstGlass') }}</p>
           </div>
@@ -166,7 +166,7 @@
         <!-- Weekly Statistics -->
         <section class="content-card weekly-card" hlReveal>
           <div class="section-heading">
-            <div><span class="section-icon">📈</span><h2>{{ t('waterWeeklyStats') }}</h2></div>
+            <div><span class="section-icon"><hl-icon name="chart" /></span><h2>{{ t('waterWeeklyStats') }}</h2></div>
             <p>{{ t('waterLastSevenDays') }}</p>
           </div>
 
@@ -190,7 +190,7 @@
         <!-- Reminders -->
         <section class="content-card reminders-card" hlReveal>
           <div class="section-heading">
-            <div><span class="section-icon">🔔</span><h2>{{ t('waterReminders') }}</h2></div>
+            <div><span class="section-icon"><hl-icon name="bell" /></span><h2>{{ t('waterReminders') }}</h2></div>
             <p>{{ t('waterReminderDescription') }}</p>
           </div>
 

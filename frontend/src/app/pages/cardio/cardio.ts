@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule, DecimalPipe } from '@angular/common';
@@ -65,7 +66,7 @@ const LEVEL_WALKING_MET_BANDS: ReadonlyArray<{ minSpeedKmh: number; maxSpeedKmh:
 @Component({
 selector: 'app-cardio',
 standalone: true,
-imports: [CommonModule, FormsModule, DecimalPipe],
+imports: [CommonModule, FormsModule, DecimalPipe, HlIcon],
 templateUrl: './cardio.html',
 styleUrl: './cardio.css',
 })

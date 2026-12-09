@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -52,7 +53,7 @@ const API_TO_QUALITY: Record<number, string> = {
 @Component({
   selector: 'app-sleep',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HlIcon],
   templateUrl: './sleep.html',
   styleUrl: './sleep.css',
 })

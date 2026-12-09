@@ -170,7 +170,7 @@
 
   color: var(--text-main);
 
-  font-size: 29px;
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.8px;
 }
@@ -273,7 +273,7 @@
 
   color: #343640;
 
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -458,7 +458,7 @@
 
   text-align: center;
 
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -488,7 +488,7 @@
   color: var(--hl-on-dark);
 
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.15px;
 
@@ -530,7 +530,7 @@
 
   text-align: center;
 
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.7;
 }
 
@@ -568,7 +568,7 @@
 
   text-align: center;
 
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -649,15 +649,15 @@
 
     border-radius: 15px;
 
-    font-size: 29px;
+    font-size: 28px;
   }
 
   .brand h1 {
-    font-size: 26px;
+    font-size: 28px;
   }
 
   .brand p {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .auth-heading {
@@ -665,11 +665,11 @@
   }
 
   .auth-heading h2 {
-    font-size: 22px;
+    font-size: 20px;
   }
 
   .auth-heading p {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .section-title {
@@ -733,7 +733,7 @@
   }
 
   .form-group > label {
-    font-size: 12px;
+    font-size: 11px;
   }
 }
 /* ---------- Submitting State ---------- */

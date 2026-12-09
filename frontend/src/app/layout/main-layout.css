@@ -86,7 +86,7 @@
 
   border-radius: 15px;
 
-  font-size: 22px;
+  font-size: 20px;
 
   transition:
     transform 200ms ease,
@@ -209,7 +209,7 @@
 
   color: currentColor;
 
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
 
   transition: transform 200ms ease;
@@ -355,7 +355,7 @@
   }
 
   .menu-button-icon {
-    font-size: 22px;
+    font-size: 20px;
     line-height: 1;
   }
 
@@ -378,7 +378,7 @@
     border: 1px solid var(--hl-border);
     border-radius: 11px;
 
-    font-size: 22px;
+    font-size: 20px;
     line-height: 1;
 
     cursor: pointer;

@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { TranslationService } from '../../services/translation.service';
 import {
@@ -15,7 +16,7 @@ type ConfirmMode = 'none' | 'finish' | 'replace' | 'cancel';
 
 @Component({
   selector: 'app-workout-session-bar',
-  imports: [],
+  imports: [HlIcon],
   templateUrl: './workout-session-bar.html',
   styleUrl: './workout-session-bar.css',
 })

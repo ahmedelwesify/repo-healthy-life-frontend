@@ -91,7 +91,7 @@
   max-width: 480px;
   margin: 0 0 24px;
   color: #e3e4e7;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.8;
 }
 
@@ -104,7 +104,7 @@
   border-radius: 10px;
   color: var(--hl-on-dark);
   background: rgb(255 255 255 / 10%);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   text-decoration: none;
   transition: background 0.2s ease;
@@ -163,7 +163,7 @@
 .summary-card p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 /* Section headings */
@@ -183,7 +183,7 @@
   display: block;
   margin: 0 0 9px;
   color: var(--primary);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.8px;
 }
@@ -260,7 +260,7 @@
   display: inline-block;
   margin-bottom: 9px;
   color: var(--primary);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.5px;
 }
@@ -268,7 +268,7 @@
 .day-card h3 {
   margin: 0 0 8px;
   color: var(--text);
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 800;
   line-height: 1.4;
 }
@@ -276,7 +276,7 @@
 .day-card-content > p {
   margin: 0 0 17px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.7;
 }
 
@@ -292,7 +292,7 @@
   border-radius: 9px;
   background: var(--primary);
   color: var(--hl-on-dark);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -337,7 +337,7 @@
   border-radius: 8px;
   background: var(--hl-border);
   color: var(--primary-dark);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.5px;
 }
@@ -373,12 +373,12 @@
   gap: 12px;
   margin-bottom: 12px;
   color: #4d5056;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .progress-heading strong {
   color: var(--primary-dark);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .progress-track {
@@ -446,7 +446,7 @@
   display: block;
   margin-bottom: 8px;
   color: var(--primary);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.3px;
 }
@@ -463,7 +463,7 @@
 .exercise-info p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .exercise-details {
@@ -481,13 +481,13 @@
   display: block;
   margin-bottom: 5px;
   color: var(--text);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
 }
 
 .exercise-stat span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1px;
 }
@@ -497,7 +497,7 @@
   align-items: center;
   gap: 7px;
   color: var(--hl-text-secondary);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -520,13 +520,13 @@
 .empty-icon {
   display: block;
   margin-bottom: 14px;
-  font-size: 38px;
+  font-size: 40px;
 }
 
 .empty-workout h2 {
   margin: 0 0 9px;
   color: var(--text);
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .empty-workout p {
@@ -726,7 +726,7 @@
 }
 
 /* ---- Done button (round tick) + Reset day ---- */
-.completed-control{position:relative;flex-direction:column;gap:6px;padding:4px 6px;min-width:64px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
+.completed-control{position:relative;flex-direction:column;gap:6px;padding:4px 6px;min-width:64px;font-size: 11px;color:var(--muted);cursor:pointer;user-select:none}
 .completed-control input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
 .completed-control:focus-within{outline:2px solid var(--primary);outline-offset:2px}
 .completed-control::before{content:"";width:44px;height:44px;border-radius:50%;border:2px solid var(--border);background:transparent;transition:all .18s ease}
@@ -735,7 +735,7 @@
 .completed-control:hover::before{border-color:var(--hl-done)}
 .completed-control:has(input:checked)::before{background:var(--hl-done);border-color:var(--hl-done)}
 .completed-control:has(input:checked){color:var(--hl-done)}
-.reset-day{border:1px solid var(--border);background:transparent;color:var(--primary-dark);font:inherit;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
+.reset-day{border:1px solid var(--border);background:transparent;color:var(--primary-dark);font:inherit;font-size: 11px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
 .reset-day:hover:not(:disabled){background:var(--primary-light)}
 .reset-day:disabled{opacity:.4;cursor:default}
 .progress-heading .progress-meta{display:flex;align-items:center;gap:12px}

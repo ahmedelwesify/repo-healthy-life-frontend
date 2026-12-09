@@ -29,7 +29,7 @@
 
       <article class="kpi-card kpi-calories" hlReveal [hlRevealDelay]="0">
         <div class="kpi-top">
-          <span class="kpi-icon" aria-hidden="true">🔥</span>
+          <span class="kpi-icon" aria-hidden="true"><hl-icon name="flame" /></span>
           <span class="kpi-label">{{ t('anaAvgCalories') }}</span>
         </div>
 
@@ -55,7 +55,7 @@
 
       <article class="kpi-card kpi-water" hlReveal [hlRevealDelay]="40">
         <div class="kpi-top">
-          <span class="kpi-icon" aria-hidden="true">💧</span>
+          <span class="kpi-icon" aria-hidden="true"><hl-icon name="drop" /></span>
           <span class="kpi-label">{{ t('anaAvgWater') }}</span>
         </div>
 
@@ -81,7 +81,7 @@
 
       <article class="kpi-card kpi-sleep" hlReveal [hlRevealDelay]="80">
         <div class="kpi-top">
-          <span class="kpi-icon" aria-hidden="true">🌙</span>
+          <span class="kpi-icon" aria-hidden="true"><hl-icon name="moon" /></span>
           <span class="kpi-label">{{ t('anaAvgSleep') }}</span>
         </div>
 
@@ -107,7 +107,7 @@
 
       <article class="kpi-card kpi-weight" hlReveal [hlRevealDelay]="120">
         <div class="kpi-top">
-          <span class="kpi-icon" aria-hidden="true">⚖️</span>
+          <span class="kpi-icon" aria-hidden="true"><hl-icon name="scale" /></span>
           <span class="kpi-label">{{ t('anaWeight') }}</span>
         </div>
 
@@ -159,7 +159,7 @@
 
       @if (summary.daysWithMeals === 0) {
         <div class="empty-state">
-          <span class="empty-state-icon" aria-hidden="true">🥗</span>
+          <span class="empty-state-icon" aria-hidden="true"><hl-icon name="apple" /></span>
           <div class="empty-state-copy">
             <strong>{{ t('anaNoCalories') }}</strong>
             <p>{{ t('anaNoCaloriesSub') }}</p>
@@ -260,7 +260,7 @@
 
         @if (summary.waterAvgMl === 0) {
           <div class="empty-state">
-            <span class="empty-state-icon" aria-hidden="true">💧</span>
+            <span class="empty-state-icon" aria-hidden="true"><hl-icon name="drop" /></span>
             <div class="empty-state-copy">
               <strong>{{ t('anaNoWater') }}</strong>
               <p>{{ t('anaNoWaterSub') }}</p>
@@ -331,7 +331,7 @@
 
         @if (weightPoints.length < 2) {
           <div class="empty-state">
-            <span class="empty-state-icon" aria-hidden="true">⚖️</span>
+            <span class="empty-state-icon" aria-hidden="true"><hl-icon name="scale" /></span>
             <div class="empty-state-copy">
               <strong>{{ t('anaNoWeight') }}</strong>
               <p>{{ t('anaNoWeightSub') }}</p>
@@ -410,7 +410,7 @@
 
         @if (!hasMacroData) {
           <div class="empty-state">
-            <span class="empty-state-icon" aria-hidden="true">🍽️</span>
+            <span class="empty-state-icon" aria-hidden="true"><hl-icon name="utensils" /></span>
             <div class="empty-state-copy">
               <strong>{{ t('anaNoMacros') }}</strong>
               <p>{{ t('anaNoMacrosSub') }}</p>
@@ -465,7 +465,7 @@
 
         @if (summary.daysTracked === 0) {
           <div class="empty-state">
-            <span class="empty-state-icon" aria-hidden="true">📊</span>
+            <span class="empty-state-icon" aria-hidden="true"><hl-icon name="chart" /></span>
             <div class="empty-state-copy">
               <strong>{{ t('anaNoHabits') }}</strong>
               <p>{{ t('anaNoHabitsSub') }}</p>

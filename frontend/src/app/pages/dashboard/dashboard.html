@@ -99,7 +99,7 @@
       <!-- Calories -->
       <article class="metric-card metric-calories" hlReveal [hlRevealDelay]="0" [class.hl-loading]="metricsLoading">
         <div class="metric-card-top">
-          <span class="metric-icon">🔥</span>
+          <span class="metric-icon"><hl-icon name="flame" /></span>
           <span class="metric-label">{{ t('dashCalories') }}</span>
         </div>
 
@@ -123,7 +123,7 @@
       <!-- Water -->
       <article class="metric-card metric-water" hlReveal [hlRevealDelay]="40" [class.hl-loading]="metricsLoading">
         <div class="metric-card-top">
-          <span class="metric-icon">💧</span>
+          <span class="metric-icon"><hl-icon name="drop" /></span>
           <span class="metric-label">{{ t('dashWaterIntake') }}</span>
         </div>
 
@@ -156,7 +156,7 @@
       <!-- Cardio -->
       <article class="metric-card metric-activity" hlReveal [hlRevealDelay]="80" [class.hl-loading]="metricsLoading">
         <div class="metric-card-top">
-          <span class="metric-icon">🏃</span>
+          <span class="metric-icon"><hl-icon name="activity" /></span>
           <span class="metric-label">{{ t('dashCardioActivity') }}</span>
         </div>
 
@@ -180,7 +180,7 @@
       <!-- Sleep -->
       <article class="metric-card metric-sleep" hlReveal [hlRevealDelay]="120" [class.hl-loading]="metricsLoading">
         <div class="metric-card-top">
-          <span class="metric-icon">🌙</span>
+          <span class="metric-icon"><hl-icon name="moon" /></span>
           <span class="metric-label">{{ t('dashSleep') }}</span>
         </div>
 
@@ -234,7 +234,7 @@
           </p>
         </div>
 
-        <span class="chart-header-icon">🔥</span>
+        <span class="chart-header-icon"><hl-icon name="flame" /></span>
       </div>
 
       <div class="chart-summary">
@@ -281,7 +281,7 @@
           </p>
         </div>
 
-        <span class="chart-header-icon">📊</span>
+        <span class="chart-header-icon"><hl-icon name="chart" /></span>
       </div>
 
       <div class="activity-chart-legend">
@@ -327,13 +327,13 @@
 
       <div class="activity-chart-footer">
         <div>
-          <span class="activity-footer-icon">💧</span>
+          <span class="activity-footer-icon"><hl-icon name="drop" /></span>
           <span>{{ t('dashWaterTotal') }}</span>
           <strong>{{ (weeklyWaterTotal / 1000).toFixed(1) }} {{ t('dashLWord') }}</strong>
         </div>
 
         <div>
-          <span class="activity-footer-icon">🏃</span>
+          <span class="activity-footer-icon"><hl-icon name="activity" /></span>
           <span>{{ t('dashCardioTotal') }}</span>
           <strong>{{ weeklyCardioTotal }} {{ t('dashMinWord') }}</strong>
         </div>
@@ -417,7 +417,7 @@
 
         <article class="macro-detail-card protein-card">
           <div class="macro-detail-top">
-            <span class="macro-detail-icon">🥩</span>
+            <span class="macro-detail-icon"><hl-icon name="utensils" /></span>
             <span>{{ t('dashProteinCap') }}</span>
           </div>
 
@@ -431,7 +431,7 @@
 
         <article class="macro-detail-card carbs-card">
           <div class="macro-detail-top">
-            <span class="macro-detail-icon">🍞</span>
+            <span class="macro-detail-icon"><hl-icon name="utensils" /></span>
             <span>{{ t('dashCarbsCap') }}</span>
           </div>
 
@@ -445,7 +445,7 @@
 
         <article class="macro-detail-card fat-card">
           <div class="macro-detail-top">
-            <span class="macro-detail-icon">🥑</span>
+            <span class="macro-detail-icon"><hl-icon name="apple" /></span>
             <span>{{ t('dashFatCap') }}</span>
           </div>
 
@@ -506,7 +506,7 @@
         </div>
       } @else {
         <div class="empty-state">
-          <span class="empty-state-icon">🥗</span>
+          <span class="empty-state-icon"><hl-icon name="apple" /></span>
           <strong>{{ t('dashNoMeals') }}</strong>
           <p>{{ t('dashAddFirst') }}</p>
         </div>
@@ -536,7 +536,7 @@
       <div class="goals-list">
 
         <a class="goal-row goal-water" routerLink="/water-tracker">
-          <span class="goal-row-icon">💧</span>
+          <span class="goal-row-icon"><hl-icon name="drop" /></span>
 
           <span class="goal-row-copy">
             <strong>{{ t('dashDrinkWater') }}</strong>
@@ -556,7 +556,7 @@
         </a>
 
         <a class="goal-row goal-activity" routerLink="/cardio">
-          <span class="goal-row-icon">🏃</span>
+          <span class="goal-row-icon"><hl-icon name="activity" /></span>
 
           <span class="goal-row-copy">
             <strong>{{ t('dashStayActive') }}</strong>
@@ -567,7 +567,7 @@
         </a>
 
         <a class="goal-row goal-sleep" routerLink="/sleep">
-          <span class="goal-row-icon">🌙</span>
+          <span class="goal-row-icon"><hl-icon name="moon" /></span>
 
           <span class="goal-row-copy">
             <strong>{{ t('dashSleepWell') }}</strong>
@@ -610,25 +610,25 @@
     <div class="quick-actions-grid">
 
       <a class="quick-action" routerLink="/nutrition">
-        <span class="quick-action-icon quick-food-icon">🥗</span>
+        <span class="quick-action-icon quick-food-icon"><hl-icon name="apple" /></span>
         <span>{{ t('dashLogFood') }}</span>
         <span class="quick-action-arrow">↗</span>
       </a>
 
       <a class="quick-action" routerLink="/workouts">
-        <span class="quick-action-icon quick-workout-icon">🏋️</span>
+        <span class="quick-action-icon quick-workout-icon"><hl-icon name="dumbbell" /></span>
         <span>{{ t('dashStartWorkout') }}</span>
         <span class="quick-action-arrow">↗</span>
       </a>
 
       <a class="quick-action" routerLink="/sleep">
-        <span class="quick-action-icon quick-sleep-icon">🌙</span>
+        <span class="quick-action-icon quick-sleep-icon"><hl-icon name="moon" /></span>
         <span>{{ t('dashLogSleep') }}</span>
         <span class="quick-action-arrow">↗</span>
       </a>
 
       <a class="quick-action" routerLink="/cardio">
-        <span class="quick-action-icon quick-activity-icon">🏃</span>
+        <span class="quick-action-icon quick-activity-icon"><hl-icon name="activity" /></span>
         <span>{{ t('dashCardio') }}</span>
         <span class="quick-action-arrow">↗</span>
       </a>

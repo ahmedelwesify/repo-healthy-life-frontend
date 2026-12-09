@@ -14,7 +14,7 @@
 
 .photo-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 22px; }
 
-.photo-head h2 { margin: 0 0 8px; font-size: 19px; }
+.photo-head h2 { margin: 0 0 8px; font-size: 20px; }
 
 .photo-head p { margin: 0; color: var(--muted, var(--hl-text-secondary)); font-size: 13px; line-height: 1.6; max-width: 680px; }
 
@@ -56,9 +56,9 @@
 
 .photo-drop:focus-within { border-color: var(--green, var(--hl-primary)); box-shadow: 0 0 0 3px #35426315; }
 
-.photo-drop strong { font-size: 14px; }
+.photo-drop strong { font-size: 13px; }
 
-.photo-drop-icon { display: grid; width: 50px; height: 50px; place-items: center; border-radius: 13px; background: #eef0f4; font-size: 22px; }
+.photo-drop-icon { display: grid; width: 50px; height: 50px; place-items: center; border-radius: 13px; background: #eef0f4; font-size: 20px; }
 
 .photo-drop-hint { color: var(--muted, var(--hl-text-secondary)); font-size: 12.5px; line-height: 1.7; max-width: 330px; }
 
@@ -68,19 +68,19 @@
 
 .photo-preview { display: flex; flex-direction: column; gap: 13px; padding: 16px; border: 1px solid var(--border, var(--hl-border)); border-radius: 14px; background: var(--hl-surface); min-width: 0; }
 
-.photo-preview-label { color: var(--muted, var(--hl-text-secondary)); font-size: 12px; font-weight: 600; }
+.photo-preview-label { color: var(--muted, var(--hl-text-secondary)); font-size: 11px; font-weight: 600; }
 
 .photo-file { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
 .photo-thumb { display: block; width: 62px; height: 62px; flex-shrink: 0; border-radius: 10px; object-fit: cover; background: #f1f3f5; }
 
-.photo-thumb-empty { display: grid; place-items: center; color: #b7bcc4; font-size: 22px; }
+.photo-thumb-empty { display: grid; place-items: center; color: #b7bcc4; font-size: 20px; }
 
 .photo-file-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
 .photo-file-name { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 
-.photo-file-meta { color: var(--muted, var(--hl-text-secondary)); font-size: 12px; }
+.photo-file-meta { color: var(--muted, var(--hl-text-secondary)); font-size: 11px; }
 
 .photo-preview-actions { display: flex; gap: 8px; }
 
@@ -115,7 +115,7 @@
   background: var(--green, var(--hl-primary));
   color: var(--hl-on-dark);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: background .2s;
@@ -137,17 +137,17 @@
 
 .result-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 
-.result-head h3 { margin: 0; font-size: 16px; }
+.result-head h3 { margin: 0; font-size: 15px; }
 
 .estimate-tag { padding: 6px 11px; border-radius: 20px; background: var(--light-green, #edeff3); color: var(--green, var(--hl-primary)); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 
 .result-predicted { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
 
-.result-label { display: block; margin-bottom: 6px; color: var(--muted, var(--hl-text-secondary)); font-size: 12px; }
+.result-label { display: block; margin-bottom: 6px; color: var(--muted, var(--hl-text-secondary)); font-size: 11px; }
 
 .result-dish { font-size: 20px; }
 
-.confidence-pill { padding: 8px 13px; border-radius: 20px; background: #f2f4f7; color: #3c4657; font-size: 12px; font-weight: 600; }
+.confidence-pill { padding: 8px 13px; border-radius: 20px; background: #f2f4f7; color: #3c4657; font-size: 11px; font-weight: 600; }
 
 .result-suggestions { margin-bottom: 16px; }
 
@@ -165,11 +165,11 @@
 
 .number-cell { padding: 14px; border: 1px solid var(--border, var(--hl-border)); border-radius: 12px; background: var(--hl-surface-subtle); min-width: 0; }
 
-.number-cell strong { font-size: 17px; overflow-wrap: anywhere; }
+.number-cell strong { font-size: 15px; overflow-wrap: anywhere; }
 
 .multiplier-control { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
 
-.multiplier-control button { width: 26px; height: 26px; flex-shrink: 0; border: 1px solid var(--border, var(--hl-border)); border-radius: 7px; background: var(--hl-surface); color: var(--green, var(--hl-primary)); font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; }
+.multiplier-control button { width: 26px; height: 26px; flex-shrink: 0; border: 1px solid var(--border, var(--hl-border)); border-radius: 7px; background: var(--hl-surface); color: var(--green, var(--hl-primary)); font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1; cursor: pointer; }
 
 .multiplier-control button:disabled { opacity: .45; cursor: not-allowed; }
 
@@ -187,13 +187,13 @@
 
 .meal-field { display: flex; flex-direction: column; gap: 7px; min-width: 150px; }
 
-.meal-field span { color: var(--muted, var(--hl-text-secondary)); font-size: 12px; }
+.meal-field span { color: var(--muted, var(--hl-text-secondary)); font-size: 11px; }
 
 .meal-field select { padding: 12px 14px; border: 1px solid #e1e3e6; border-radius: 10px; background: var(--hl-surface-subtle); color: #26282f; font-family: inherit; font-size: 13px; }
 
 .log-button { width: auto; flex: 0 0 auto; min-width: 230px; padding-inline: 26px; }
 
-.photo-hint { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; color: var(--muted, var(--hl-text-secondary)); font-size: 12px; line-height: 1.7; }
+.photo-hint { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; color: var(--muted, var(--hl-text-secondary)); font-size: 11px; line-height: 1.7; }
 
 /* ---------- Narrow screens: drop zone, then preview, stacked ---------- */
 
@@ -290,7 +290,7 @@
    theme's text colour and stays readable in both light and dark. */
 .photo-slow-hint {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.5;
   opacity: 0.75;
 }

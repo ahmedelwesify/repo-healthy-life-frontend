@@ -78,7 +78,7 @@
 
   color: var(--water-primary);
 
-  font-size: 12px;
+  font-size: 11px;
 
   font-weight: 800;
 
@@ -106,7 +106,7 @@
 
 .water-icon {
 
-  font-size: 30px;
+  font-size: 28px;
 
 }
 
@@ -118,7 +118,7 @@
 
   color: var(--water-muted);
 
-  font-size: 14px;
+  font-size: 13px;
 
   line-height: 1.7;
 
@@ -156,7 +156,7 @@
 
 .calendar-icon {
 
-  font-size: 18px;
+  font-size: 20px;
 
 }
 
@@ -206,7 +206,7 @@
 
   color: var(--water-text);
 
-  font-size: 19px;
+  font-size: 20px;
 
   font-weight: 800;
 
@@ -240,7 +240,7 @@
 
   color: var(--hl-primary);
 
-  font-size: 12px;
+  font-size: 11px;
 
   font-weight: 800;
 
@@ -322,7 +322,7 @@
 
   margin-bottom: 5px;
 
-  font-size: 27px;
+  font-size: 28px;
 
 }
 
@@ -346,7 +346,7 @@
 
   color: var(--water-muted);
 
-  font-size: 12px;
+  font-size: 11px;
 
 }
 
@@ -400,7 +400,7 @@
 
   color: var(--water-muted);
 
-  font-size: 16px;
+  font-size: 15px;
 
   font-weight: 600;
 
@@ -468,7 +468,7 @@
 
   color: var(--water-text);
 
-  font-size: 19px;
+  font-size: 20px;
 
   font-weight: 800;
 
@@ -534,7 +534,7 @@
 
   color: #335765;
 
-  font-size: 12px;
+  font-size: 11px;
 
   line-height: 1.6;
 
@@ -596,7 +596,7 @@
 
   background: var(--water-light);
 
-  font-size: 18px;
+  font-size: 20px;
 
 }
 
@@ -674,7 +674,7 @@
 
 .amount-button strong {
 
-  font-size: 16px;
+  font-size: 15px;
 
   font-weight: 800;
 
@@ -742,7 +742,7 @@
 
   font: inherit;
 
-  font-size: 14px;
+  font-size: 13px;
 
 }
 
@@ -896,7 +896,7 @@
 
   color: var(--water-muted);
 
-  font-size: 12px;
+  font-size: 11px;
 
 }
 
@@ -954,7 +954,7 @@
 
   color: var(--water-dark);
 
-  font-size: 12px;
+  font-size: 11px;
 
   font-weight: 700;
 
@@ -986,7 +986,7 @@
 
   margin-bottom: 13px;
 
-  font-size: 42px;
+  font-size: 40px;
 
 }
 
@@ -998,7 +998,7 @@
 
   color: var(--water-text);
 
-  font-size: 16px;
+  font-size: 15px;
 
 }
 
@@ -1080,7 +1080,7 @@
 
   background: var(--water-light);
 
-  font-size: 21px;
+  font-size: 20px;
 
 }
 
@@ -1116,7 +1116,7 @@
 
   color: var(--water-muted);
 
-  font-size: 12px;
+  font-size: 11px;
 
 }
 
@@ -1134,7 +1134,7 @@
 
   color: #b85858;
 
-  font-size: 12px;
+  font-size: 11px;
 
   font-weight: 700;
 
@@ -1192,7 +1192,7 @@
 
   color: var(--water-muted);
 
-  font-size: 10px;
+  font-size: 11px;
 
   font-weight: 700;
 
@@ -1254,7 +1254,7 @@
 
   color: var(--water-text);
 
-  font-size: 12px;
+  font-size: 11px;
 
   font-weight: 700;
 
@@ -1266,7 +1266,7 @@
 
   color: var(--water-muted);
 
-  font-size: 10px;
+  font-size: 11px;
 
 }
 
@@ -1286,7 +1286,7 @@
 
   color: var(--water-muted);
 
-  font-size: 12px;
+  font-size: 11px;
 
 }
 
@@ -1340,7 +1340,7 @@
 
   color: var(--water-text);
 
-  font-size: 14px;
+  font-size: 13px;
 
 }
 
@@ -1350,7 +1350,7 @@
 
   color: var(--water-muted);
 
-  font-size: 12px;
+  font-size: 11px;
 
   line-height: 1.6;
 
@@ -1374,7 +1374,7 @@
 
   color: #5d6a73;
 
-  font-size: 12px;
+  font-size: 11px;
 
   font-weight: 800;
 
@@ -1556,7 +1556,7 @@
 
   .progress-circle-inner strong {
 
-    font-size: 29px;
+    font-size: 28px;
 
   }
 
@@ -1672,7 +1672,7 @@
 
   .goal-comparison strong {
 
-    font-size: 16px;
+    font-size: 15px;
 
   }
 
@@ -1784,7 +1784,7 @@
 
   .chart-value {
 
-    font-size: 9px;
+    font-size: 11px;
 
   }
 
