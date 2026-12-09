@@ -17,6 +17,7 @@ import { AiService, FoodPrediction, FoodSuggestion, FoodSwap, VoiceParsed } from
 import { API_BASE } from '../../config/app-config';
 import { TranslationService } from '../../services/translation.service';
 import { trackByIdentity } from '../../shared/track-by';
+import { HlIcon } from '../../shared/hl-icon';
 
 type PhotoMeal = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 
@@ -100,7 +101,7 @@ const DISH_ALIASES: Record<string, string> = {
 @Component({
   selector: 'app-food-photo-card',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HlIcon],
   templateUrl: './food-photo-card.html',
   styleUrl: './food-photo-card.css',
 })
@@ -132,6 +133,21 @@ export class FoodPhotoCard implements OnDestroy {
   isDragging = false;
   isAnalyzing = false;
   errorKey = '';
+
+  // ---- Recording ----
+  isRecording = false;
+  recordSeconds = 0;
+  isUploading = false;
+  private recorder: MediaRecorder | null = null;
+  private recordStream: MediaStream | null = null;
+  private recordChunks: BlobPart[] = [];
+  private recordTimer: number | null = null;
+
+  /** MediaRecorder is the only way to get audio off a phone browser. */
+  get micSupported(): boolean {
+    return typeof MediaRecorder !== 'undefined'
+      && !!navigator.mediaDevices?.getUserMedia;
+  }
 
   /** The sentence typed in the card, and what the service made of it. */
   voiceText = '';
@@ -397,6 +413,124 @@ export class FoodPhotoCard implements OnDestroy {
 
     if (DISH_IDS.includes(normalized)) return normalized;
     return DISH_ALIASES[normalized] ?? null;
+  }
+
+  /**
+   * Records one sentence and sends it to /v1/log/voice.
+   *
+   * The service is asked first whether it can transcribe at all, so a phone that
+   * records into a switched-off service is told so instead of uploading for nothing.
+   */
+  startRecording(): void {
+    if (this.isRecording || this.isUploading) {
+      return;
+    }
+
+    this.voiceError = '';
+    this.voiceResult = '';
+
+    this.ai.voiceStatus().subscribe({
+      next: (status) => void this.openMicrophone(status?.available === true),
+      error: () => void this.openMicrophone(false),
+    });
+  }
+
+  private async openMicrophone(available: boolean): Promise<void> {
+    if (!available) {
+      this.voiceError = this.t('voiceUnavailable');
+      this.cdr.markForCheck();
+      return;
+    }
+
+    try {
+      this.recordStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      this.voiceError = this.t('voiceMicDenied');
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const type = ['audio/webm', 'audio/mp4', 'audio/ogg']
+      .find((candidate) => MediaRecorder.isTypeSupported?.(candidate));
+
+    this.recorder = type
+      ? new MediaRecorder(this.recordStream, { mimeType: type })
+      : new MediaRecorder(this.recordStream);
+    this.recordChunks = [];
+    this.recorder.ondataavailable = (event) => {
+      if (event.data && event.data.size) {
+        this.recordChunks.push(event.data);
+      }
+    };
+    this.recorder.onstop = () => this.finishRecording();
+    this.recorder.start();
+
+    this.isRecording = true;
+    this.recordSeconds = 0;
+    // One sentence is seconds; half a minute is a generous ceiling for a clip.
+    this.recordTimer = window.setInterval(() => {
+      this.recordSeconds += 1;
+
+      if (this.recordSeconds >= 30) {
+        this.stopRecording();
+        return;
+      }
+
+      this.cdr.markForCheck();
+    }, 1000);
+    this.cdr.markForCheck();
+  }
+
+  stopRecording(): void {
+    if (this.recordTimer !== null) {
+      clearInterval(this.recordTimer);
+      this.recordTimer = null;
+    }
+
+    this.isRecording = false;
+    this.recorder?.stop();
+    this.cdr.markForCheck();
+  }
+
+  private finishRecording(): void {
+    const type = this.recorder?.mimeType || 'audio/webm';
+    const clip = new Blob(this.recordChunks, { type });
+
+    this.recordChunks = [];
+    this.recorder = null;
+    this.recordStream?.getTracks().forEach((track) => track.stop());
+    this.recordStream = null;
+
+    if (!clip.size) {
+      this.voiceError = this.t('voiceRecordFailed');
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.isUploading = true;
+    this.cdr.markForCheck();
+
+    // Whisper on a CPU takes seconds; the service asks clients for 90 s or more.
+    this.ai.logVoice(clip, this.today()).pipe(timeout(120000)).subscribe({
+      next: (result) => {
+        this.isUploading = false;
+        this.applyParsedSentence(result.parsed);
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isUploading = false;
+        this.voiceError = this.t('voiceRecordFailed');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  private today(): string {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+
+    return `${now.getFullYear()}-${month}-${day}`;
   }
 
   /**

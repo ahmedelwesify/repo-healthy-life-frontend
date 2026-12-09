@@ -35,6 +35,22 @@ export interface FoodSwap {
   kcal_saved_per_100g: number;
 }
 
+/** Body of GET /v1/voice/status. */
+export interface VoiceStatus {
+  available: boolean;
+  backend?: string;
+  model?: string;
+  hint?: string;
+}
+
+/** Body of POST /v1/log/voice. */
+export interface VoiceLogResult {
+  transcription?: { text: string; backend?: string; language?: string; audio_seconds?: number };
+  parsed: VoiceParsed;
+  /** Null on a dry run, which is what the app sends: it logs through its own paths. */
+  logged: unknown;
+}
+
 /** The profile fields POST /v1/chat accepts. Every one is optional. */
 export interface ChatProfile {
   weight_kg?: number;
@@ -254,6 +270,27 @@ export class AiService {
    */
   parseVoiceText(text: string): Observable<VoiceParsed> {
     return this.http.post<VoiceParsed>(`${this.baseUrl}/v1/voice/parse`, { text });
+  }
+
+  /** Whether the service can transcribe audio at all right now. */
+  voiceStatus(): Observable<VoiceStatus> {
+    return this.http.get<VoiceStatus>(`${this.baseUrl}/v1/voice/status`);
+  }
+
+  /**
+   * Sends a short clip to be transcribed and parsed.
+   *
+   * Always called with dryRun: the service's own log is not the app's log, so the
+   * app writes the entry itself through the paths it already uses.
+   */
+  logVoice(clip: Blob, day: string, dryRun = true): Observable<VoiceLogResult> {
+    const extension = clip.type.includes('mp4') ? 'm4a' : clip.type.includes('ogg') ? 'ogg' : 'webm';
+    const form = new FormData();
+    form.append('audio', clip, `clip.${extension}`);
+
+    return this.http.post<VoiceLogResult>(`${this.baseUrl}/v1/log/voice`, form, {
+      params: { day, dry_run: String(dryRun) },
+    });
   }
 
   /** Asks the coach one question. The answer arrives whole, not streamed. */

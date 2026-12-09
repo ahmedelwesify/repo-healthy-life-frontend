@@ -81,7 +81,30 @@
   </div>
 
     <!-- Typed sentence: the fallback when speech recognition is off -->
-  <div class="voice-text" *ngIf="aiReady">
+  <!-- Record one sentence instead of typing it -->
+    <div class="voice-record" *ngIf="aiReady && micSupported">
+      <button
+        type="button"
+        class="voice-record-button"
+        [class.recording]="isRecording"
+        [disabled]="isUploading"
+        (click)="isRecording ? stopRecording() : startRecording()">
+        <hl-icon [name]="isRecording ? 'close' : 'activity'" [size]="15" />
+        {{ isRecording ? t('voiceRecordStop') : t('voiceRecordStart') }}
+      </button>
+
+      <span class="voice-record-state" *ngIf="isRecording" role="status">
+        {{ t('voiceRecordElapsed').replace('{seconds}', recordSeconds.toString()) }}
+      </span>
+
+      <span class="voice-record-state" *ngIf="isUploading" role="status">
+        {{ t('voiceRecordUploading') }}
+      </span>
+
+      <span class="voice-record-hint" *ngIf="!isRecording && !isUploading">{{ t('voiceRecordHint') }}</span>
+    </div>
+
+    <div class="voice-text" *ngIf="aiReady">
       <label class="voice-text-label" for="voice-sentence">{{ t('voiceTextBoxLabel') }}</label>
 
       <div class="voice-text-row">
