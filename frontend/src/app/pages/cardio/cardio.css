@@ -797,7 +797,7 @@ color: var(--text);
 :host-context(html[data-theme='dark']) .empty-state,
 :host-context(html[data-theme='dark']) .exercise-modal {
 border-color: var(--border);
-background: var(--hl-text);
+background: var(--hl-surface);
 color: var(--text);
 }
 
@@ -823,11 +823,11 @@ color: var(--hl-on-dark);
 }
 
 :host-context(html[data-theme='dark']) .image-placeholder {
-background: var(--hl-text);
+background: var(--hl-surface-subtle);
 }
 
 :host-context(html[data-theme='dark']) .exercise-modal {
-background: var(--hl-text);
+background: var(--hl-surface);
 }
 
 :host-context(html[data-theme='dark']) .modal-info-item,
@@ -1193,7 +1193,7 @@ grid-template-columns: 1fr;
 :host-context(html[data-theme='dark']) .activity-stat-card,
 :host-context(html[data-theme='dark']) .activity-row {
   border-color: var(--border);
-  background: var(--hl-text);
+  background: var(--hl-surface);
 }
 
 :host-context(html[data-theme='dark']) .activity-stat-card h3,
@@ -1203,7 +1203,7 @@ grid-template-columns: 1fr;
   color: var(--text);
 }
 
-:host-context(html[data-theme='dark']) .stat-icon { background: var(--hl-text); }
+:host-context(html[data-theme='dark']) .stat-icon { background: var(--hl-surface-subtle); }
 
 /* dark icon tiles: the nth-child colours above are more specific than the rule before */
 :host-context(html[data-theme='dark']) .summary-card:nth-child(2) .summary-icon,
@@ -1211,7 +1211,7 @@ grid-template-columns: 1fr;
 :host-context(html[data-theme='dark']) .activity-stat-card:nth-child(2) .stat-icon,
 :host-context(html[data-theme='dark']) .activity-stat-card:nth-child(3) .stat-icon,
 :host-context(html[data-theme='dark']) .activity-stat-card:nth-child(4) .stat-icon {
-  background: var(--hl-text);
+  background: var(--hl-surface-subtle);
 }
 
 :host-context(html[data-theme='dark']) .demo-notice {

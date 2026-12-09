@@ -588,7 +588,7 @@
 ========================================= */
 
 :host-context(html[data-theme='dark']) {
-  color: var(--hl-border);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .profile-layout {
@@ -605,7 +605,7 @@
 
 :host-context(html[data-theme='dark']) .profile-page {
   background: var(--hl-neutral-09);
-  color: var(--hl-border);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .page-label {
@@ -616,7 +616,7 @@
 :host-context(html[data-theme='dark']) .profile-info h2,
 :host-context(html[data-theme='dark']) .section-heading h2,
 :host-context(html[data-theme='dark']) .info-item strong {
-  color: var(--hl-border);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .page-header p,
@@ -629,24 +629,24 @@
 
 :host-context(html[data-theme='dark']) .profile-card,
 :host-context(html[data-theme='dark']) .info-card {
-  background: var(--hl-text);
-  border-color: var(--hl-text);
+  background: var(--hl-surface);
+  border-color: var(--hl-border);
   box-shadow: 0 5px 20px rgb(0 0 0 / 12%);
 }
 
 :host-context(html[data-theme='dark']) .profile-avatar {
-  background: var(--hl-text);
+  background: var(--hl-surface-subtle);
   border-color: var(--hl-blue-23-b);
   color: var(--hl-blue-71);
 }
 
 :host-context(html[data-theme='dark']) .profile-badge {
-  background: var(--hl-text);
+  background: var(--hl-surface-subtle);
   color: var(--hl-blue-71);
 }
 
 :host-context(html[data-theme='dark']) .image-button {
-  background: var(--hl-text);
+  background: var(--hl-surface-subtle);
   border-color: var(--hl-blue-27);
   color: var(--hl-blue-71);
 }
@@ -655,21 +655,26 @@
   background: var(--hl-blue-22-b);
 }
 
+:host-context(html[data-theme='dark']) .section-icon {
+  background: var(--hl-surface-subtle);
+  color: var(--hl-blue-71);
+}
+
 :host-context(html[data-theme='dark']) .info-item {
-  background: var(--hl-neutral-11);
-  border-color: var(--hl-text);
+  background: var(--hl-surface-subtle);
+  border-color: var(--hl-border);
 }
 
 :host-context(html[data-theme='dark']) .info-item:focus-within {
-  background: var(--hl-text);
+  background: var(--hl-surface-subtle);
   border-color: var(--hl-blue-59);
 }
 
 :host-context(html[data-theme='dark']) .info-item input,
 :host-context(html[data-theme='dark']) .info-item select {
-  background: var(--hl-neutral-09);
-  border-color: var(--hl-neutral-25-d);
-  color: var(--hl-border);
+  background: var(--hl-surface);
+  border-color: var(--hl-border-strong);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .info-item input::placeholder {
@@ -677,7 +682,7 @@
 }
 
 :host-context(html[data-theme='dark']) .cancel-button {
-  background: var(--hl-text);
+  background: var(--hl-surface-subtle);
   border-color: var(--hl-neutral-25-d);
   color: #d3d5da;
 }
@@ -764,11 +769,11 @@
 :host-context(html[data-theme='dark']) .profile-layout,
 :host-context(html[data-theme='dark']) .profile-page {
   background: var(--hl-neutral-09);
-  color: var(--hl-border);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .page-header h1 {
-  color: var(--hl-border);
+  color: var(--hl-text);
 }
 
 @media (max-width: 520px) {
