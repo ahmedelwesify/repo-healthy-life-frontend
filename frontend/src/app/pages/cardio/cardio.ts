@@ -126,12 +126,29 @@ private unwrap(value: unknown): unknown {
   return 'data' in envelope ? envelope['data'] : value;
 }
 
+/**
+ * Reads a field whatever its casing. The backend publishes no response
+ * schema, so a PascalCase payload must not break the page.
+ */
+private field(record: Record<string, unknown>, name: string): unknown {
+  const key = Object.keys(record).find(candidate => candidate.toLowerCase() === name.toLowerCase());
+  return key ? record[key] : undefined;
+}
+
+/** Accepts a real boolean, or the 0/1 and "true"/"false" the API may send. */
+private flag(value: unknown): boolean {
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return value !== 0;
+  if (typeof value === 'string') return value.trim().toLowerCase() === 'true' || value.trim() === '1';
+  return false;
+}
+
 private parseToday(value: unknown): TodayCardio {
   const data = this.unwrap(value);
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid today cardio');
   const row = data as Record<string, unknown>;
-  const isDone = row['isDone'];
-  const rawMinutes = row['durationMinutes'];
+  const isDone = this.flag(this.field(row, 'isDone'));
+  const rawMinutes = this.field(row, 'durationMinutes');
   const durationMinutes = rawMinutes === null || rawMinutes === undefined ? null : Number(rawMinutes);
   if (typeof isDone !== 'boolean' || (durationMinutes !== null && (!Number.isInteger(durationMinutes) || durationMinutes < 0))) {
     throw new Error('Invalid today cardio shape');
@@ -143,14 +160,15 @@ private parseWeekly(value: unknown): { days: CardioWeekDay[]; totalMinutes: numb
   const data = this.unwrap(value);
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid cardio weekly');
   const row = data as Record<string, unknown>;
-  if (!Array.isArray(row['days'])) throw new Error('Invalid cardio days');
-  const totalMinutes = Number(row['totalMinutes']);
+  const rawDays = this.field(row, 'days');
+  if (!Array.isArray(rawDays)) throw new Error('Invalid cardio days');
+  const totalMinutes = Number(this.field(row, 'totalMinutes'));
   if (!Number.isFinite(totalMinutes) || totalMinutes < 0) throw new Error('Invalid cardio weekly total');
-  const days = row['days'].map((value): CardioWeekDay => {
+  const days = rawDays.map((value): CardioWeekDay => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid cardio day');
     const day = value as Record<string, unknown>;
-    const date = day['date'];
-    const raw = day['durationMinutes'];
+    const date = this.field(day, 'date');
+    const raw = this.field(day, 'durationMinutes');
     const durationMinutes = raw === null || raw === undefined ? null : Number(raw);
     if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(date) ||
         (durationMinutes !== null && (!Number.isInteger(durationMinutes) || durationMinutes < 0))) throw new Error('Invalid cardio day shape');
