@@ -1264,6 +1264,48 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 .barcode-macro b { font-size: 16px; }
 .barcode-macro small { font-size: 11px; color: var(--hl-muted); }
 
+.barcode-log {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.barcode-meal {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hl-muted);
+}
+
+.barcode-meal select {
+  padding: 10px 12px;
+  border: 1px solid var(--hl-border);
+  border-radius: 10px;
+  background: var(--hl-surface);
+  color: var(--hl-text);
+  font: inherit;
+  font-weight: 500;
+}
+
+.barcode-add {
+  flex: 0 0 auto;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--green, var(--hl-primary));
+  color: var(--hl-on-dark);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.barcode-add:hover:not(:disabled) { background: var(--dark-green, #242e4a); }
+.barcode-add:disabled { opacity: .5; cursor: not-allowed; }
+
 .barcode-day { margin: 12px 0 0; font-size: 12px; color: var(--hl-muted); }
 .barcode-note { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: var(--hl-muted); }
 .barcode-source { margin: 4px 0 0; font-size: 11px; color: var(--hl-muted); }

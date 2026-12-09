@@ -32,16 +32,16 @@
 
         <div class="plan-stats" *ngIf="plan.has_log && plan.remaining">
           <div class="plan-stat">
-            <span class="plan-value">{{ plan.remaining.kcal | number: '1.0-0' }}</span>
-            <span class="plan-label">{{ t('planKcalLeft') }}</span>
+            <span class="plan-value">{{ leftOrOver(plan.remaining.kcal) | number: '1.0-0' }}</span>
+            <span class="plan-label">{{ remainingLabel(plan.remaining.kcal, 'planKcalLeft', 'planKcalOver') }}</span>
           </div>
           <div class="plan-stat">
-            <span class="plan-value">{{ plan.remaining.protein_g | number: '1.0-0' }}</span>
-            <span class="plan-label">{{ t('planProteinLeft') }}</span>
+            <span class="plan-value">{{ leftOrOver(plan.remaining.protein_g) | number: '1.0-0' }}</span>
+            <span class="plan-label">{{ remainingLabel(plan.remaining.protein_g, 'planProteinLeft', 'planProteinOver') }}</span>
           </div>
           <div class="plan-stat" *ngIf="plan.remaining.water_ml !== null">
-            <span class="plan-value">{{ plan.remaining.water_ml | number: '1.0-0' }}</span>
-            <span class="plan-label">{{ t('planWaterLeft') }}</span>
+            <span class="plan-value">{{ leftOrOver(plan.remaining.water_ml) | number: '1.0-0' }}</span>
+            <span class="plan-label">{{ remainingLabel(plan.remaining.water_ml, 'planWaterLeft', 'planWaterOver') }}</span>
           </div>
         </div>
 

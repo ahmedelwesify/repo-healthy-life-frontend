@@ -65,6 +65,22 @@ export class PlanDrawer {
   }
 
   /**
+   * A remaining figure without its sign. Once the log passes a target the
+   * service sends a negative number; the chip then shows how far over it is
+   * instead of a negative amount still "left".
+   */
+  leftOrOver(value: number | null | undefined): number {
+    const number = Number(value);
+
+    return Number.isFinite(number) ? Math.abs(number) : 0;
+  }
+
+  /** "kcal left" while the figure is positive, "kcal over" once it is not. */
+  remainingLabel(value: number | null | undefined, leftKey: string, overKey: string): string {
+    return this.t(Number(value) < 0 ? overKey : leftKey);
+  }
+
+  /**
    * The service words every sentence twice; pick the one that matches the page.
    * Falls back to the other when the service sent only one of them.
    */

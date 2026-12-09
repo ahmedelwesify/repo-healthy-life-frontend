@@ -40,9 +40,13 @@ interface BarcodeView {
   protein: number | null;
   carbs: number | null;
   fat: number | null;
+  fiber: number | null;
+  sugar: number | null;
   percentOfDay: number | null;
   source: string;
   note: string;
+  /** True only when the service sent numbers for this portion, so it can be logged. */
+  canLog: boolean;
 }
 type MacroKey = 'calories' | 'protein' | 'carbs' | 'fat';
 type Goal = 'lose' | 'maintain' | 'gain';
@@ -461,6 +465,11 @@ export class Nutrition implements OnInit, OnDestroy {
   barcodeError = '';
   barcodeView: BarcodeView | null = null;
 
+  // ---- Adding a looked-up product to today's log ----
+  /** The meal the product goes into; starts on the one the clock points at. */
+  barcodeMeal: MealType = this.mealForNow();
+  barcodeLogged = false;
+
   // ---- Camera scanner for the digits field ----
   barcodeScanOpen = false;
   barcodeScanError = '';
@@ -616,6 +625,7 @@ export class Nutrition implements OnInit, OnDestroy {
     this.isLookingUpBarcode = true;
     this.barcodeError = '';
     this.barcodeView = null;
+    this.barcodeLogged = false;
 
     this.ai.lookupBarcode(code, grams).subscribe({
       next: (result) => {
@@ -652,9 +662,13 @@ export class Nutrition implements OnInit, OnDestroy {
         protein: null,
         carbs: null,
         fat: null,
+        fiber: null,
+        sugar: null,
         percentOfDay: null,
         source,
         note: this.t('barcodeNoNutrition'),
+        // No numbers for this portion: there is nothing honest to put in the log.
+        canLog: false,
       };
     }
 
@@ -666,10 +680,56 @@ export class Nutrition implements OnInit, OnDestroy {
       protein: nutrition.protein_g,
       carbs: nutrition.carbs_g,
       fat: nutrition.fat_g,
+      fiber: nutrition.fiber_g,
+      sugar: nutrition.sugar_g,
       percentOfDay: result.percent_of_2000_kcal ?? null,
       source,
       note: this.t('barcodeNotePortion'),
+      canLog: nutrition.grams > 0,
     };
+  }
+
+  /**
+   * Puts the looked-up product in today's log.
+   *
+   * Same entry and the same handler the photo and the typed meal use, with the
+   * service's numbers for the portion that was looked up. The button only exists
+   * when the response carried nutrition, so nothing here is ever a guess.
+   */
+  addBarcodeToLog(): void {
+    const view = this.barcodeView;
+
+    if (!view || !view.canLog || view.grams === null || view.kcal === null) {
+      return;
+    }
+
+    this.addPhotoEstimate({
+      dishId: 'barcode',
+      name: view.name,
+      brand: view.brand || undefined,
+      quantity: view.grams,
+      meal: this.barcodeMeal,
+      nutrients: {
+        calories: view.kcal,
+        protein: view.protein ?? 0,
+        carbs: view.carbs ?? 0,
+        fat: view.fat ?? 0,
+        fiber: view.fiber,
+        sugar: view.sugar,
+      },
+    });
+
+    this.barcodeLogged = true;
+    this.cdr.markForCheck();
+  }
+
+  /** The log has four meals; start on the one the clock points at. */
+  private mealForNow(): MealType {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 11) return 'Breakfast';
+    if (hour >= 11 && hour < 16) return 'Lunch';
+    if (hour >= 16 && hour < 19) return 'Snack';
+    return 'Dinner';
   }
 
   /** Adds the estimate from the meal-photo card, or a typed sentence, to today's log. */
@@ -678,7 +738,7 @@ export class Nutrition implements OnInit, OnDestroy {
       id: this.createId(),
       foodId: `photo-${payload.dishId}`,
       name: payload.name,
-      brand: this.t('foodPhotoBrandLabel'),
+      brand: payload.brand ?? this.t('foodPhotoBrandLabel'),
       image: null,
       quantity: payload.quantity,
       meal: payload.meal,

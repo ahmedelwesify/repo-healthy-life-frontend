@@ -197,7 +197,9 @@ export class WaterTracker implements OnInit, OnDestroy {
 
     this.ai.predictWater(request).subscribe({
       next: (target) => {
-        const liters = Number(target?.total_water_target_liters_day);
+        // The drinking-water figure: the block sits next to the goal this page
+        // measures, and the service's total also counts the water in food.
+        const liters = Number(target?.predicted_plain_water_intake_liters_day);
 
         if (!Number.isFinite(liters) || liters <= 0) {
           return;

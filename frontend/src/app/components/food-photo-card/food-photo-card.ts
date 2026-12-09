@@ -25,6 +25,8 @@ type PhotoMeal = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 export interface FoodPhotoLogPayload {
   dishId: string;
   name: string;
+  /** The product's brand when the caller knows one; the card never sets it. */
+  brand?: string;
   quantity: number;
   meal: PhotoMeal;
   nutrients: {

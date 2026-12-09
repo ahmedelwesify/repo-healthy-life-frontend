@@ -87,7 +87,7 @@
 
               <div class="ai-target" *ngIf="aiTarget">
                 <span class="detail-label">{{ t('waterAiTarget') }}</span>
-                <strong dir="ltr">{{ aiTarget.total_water_target_liters_day | number:'1.1-1' }} L</strong>
+                <strong dir="ltr">{{ aiTarget.predicted_plain_water_intake_liters_day | number:'1.1-1' }} L</strong>
                 <span class="ai-target-hint">{{ t('waterAiTargetHint') }}</span>
               </div>
               <p class="profile-warning" *ngIf="dailyGoalMl === 0">

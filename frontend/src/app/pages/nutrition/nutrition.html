@@ -278,6 +278,23 @@
           {{ t('barcodeOfDay').replace('{percent}', barcodeView.percentOfDay.toFixed(0)) }}
         </p>
 
+        <div class="barcode-log" *ngIf="barcodeView.canLog">
+          <label class="barcode-meal">
+            <span>{{ t('foodPhotoMeal') }}</span>
+            <select [(ngModel)]="barcodeMeal">
+              <option *ngFor="let option of meals; trackBy: trackByIdentity" [ngValue]="option">{{ mealLabel(option) }}</option>
+            </select>
+          </label>
+
+          <button
+            type="button"
+            class="barcode-add"
+            [disabled]="barcodeLogged"
+            (click)="addBarcodeToLog()">
+            {{ barcodeLogged ? t('barcodeAdded') : t('barcodeAddToLog') }}
+          </button>
+        </div>
+
         <p class="barcode-note">{{ barcodeView.note }}</p>
         <p class="barcode-source" *ngIf="barcodeView.source">
           {{ t('barcodeSource').replace('{source}', barcodeView.source) }}
