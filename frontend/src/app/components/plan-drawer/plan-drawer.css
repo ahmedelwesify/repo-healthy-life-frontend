@@ -1,0 +1,131 @@
+/* The plan button and the panel it opens: the coach chat's twin, other side. */
+
+.plan-fab {
+  position: fixed;
+  inset-block-start: 50%;
+  inset-inline-end: 20px;
+  transform: translateY(-50%);
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hl-primary);
+  color: var(--hl-on-dark);
+  box-shadow: 0 10px 24px rgb(15 23 42 / 22%);
+  cursor: pointer;
+}
+
+.plan-fab:hover { background: var(--hl-primary-strong); }
+
+.plan-panel {
+  position: fixed;
+  inset-block-start: 50%;
+  inset-inline-end: 84px;
+  transform: translateY(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 120px));
+  max-height: min(70vh, 560px);
+  border: 1px solid var(--hl-border);
+  border-radius: 16px;
+  background: var(--hl-surface);
+  box-shadow: 0 18px 44px rgb(15 23 42 / 20%);
+  overflow: hidden;
+}
+
+.plan-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--hl-border);
+}
+
+.plan-head h2 { margin: 0; font-size: 14px; }
+.plan-head p { margin: 4px 0 0; font-size: 11px; letter-spacing: .06em; color: var(--hl-muted); }
+
+.plan-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid var(--hl-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hl-text);
+  cursor: pointer;
+}
+
+.plan-body { padding: 14px 16px 16px; overflow-y: auto; }
+
+.plan-message { margin: 0; font-size: 13.5px; line-height: 1.75; color: var(--hl-text); }
+
+.plan-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.plan-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 92px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--hl-surface-alt, #f5f7f6);
+}
+
+.plan-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--hl-primary);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.plan-label { font-size: 11px; color: var(--hl-muted); }
+
+.plan-suggestion {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid rgb(15 118 110 / 18%);
+  background: rgb(15 118 110 / 5%);
+}
+
+.plan-suggestion-head { margin: 0; font-size: 13px; }
+.plan-suggestion-head strong { font-size: 14px; }
+.plan-grams { margin-inline-start: 6px; color: var(--hl-muted); }
+.plan-suggestion-reason { margin: 6px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--hl-muted); }
+
+.plan-loading, .plan-error { margin: 0; font-size: 13px; }
+.plan-loading { color: var(--hl-muted); }
+.plan-error { color: #b3392b; }
+
+.plan-disclaimer { margin: 12px 0 0; font-size: 11px; color: var(--hl-muted); text-align: right; }
+
+/* Phones: a sheet above both floating buttons, with the button out of the way. */
+@media (max-width: 640px) {
+  /* Phones: stacked above the chat button on the same edge, so neither hides
+     the other and neither sits over the sheet. */
+  .plan-fab {
+    inset-block-start: auto;
+    inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px));
+    inset-inline-end: 20px;
+    transform: none;
+  }
+
+  .plan-fab.open { opacity: 0; pointer-events: none; }
+
+  .plan-panel {
+    inset-block-start: auto;
+    inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px));
+    inset-inline: 8px;
+    transform: none;
+    width: auto;
+    max-height: min(66vh, 520px);
+  }
+}

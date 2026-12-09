@@ -72,59 +72,6 @@
     </a>
   </section>
 
-  <!-- TODAY'S PLAN -->
-  @if (planReady) {
-    <section class="plan-card" hlReveal>
-      <div class="plan-head">
-        <div>
-          <p class="eyebrow plan-eyebrow">{{ t('planEyebrow') }}</p>
-          <h2>{{ t('planTitle') }}</h2>
-        </div>
-        <div class="plan-icon" aria-hidden="true"><hl-icon name="star" [size]="16" /></div>
-      </div>
-
-      @if (isLoadingPlan) {
-        <p class="plan-loading" role="status">{{ t('planLoading') }}</p>
-      } @else if (planFailed) {
-        <p class="plan-error" role="alert">{{ t('planFailed') }}</p>
-      } @else if (plan) {
-        <p class="plan-message">{{ plan.message_ar }}</p>
-
-        @if (plan.has_log && plan.remaining) {
-          <div class="plan-stats">
-            <div class="plan-stat">
-              <span class="plan-value">{{ plan.remaining.kcal | number: '1.0-0' }}</span>
-              <span class="plan-label">{{ t('planKcalLeft') }}</span>
-            </div>
-            <div class="plan-stat">
-              <span class="plan-value">{{ plan.remaining.protein_g | number: '1.0-0' }}</span>
-              <span class="plan-label">{{ t('planProteinLeft') }}</span>
-            </div>
-            @if (plan.remaining.water_ml !== null) {
-              <div class="plan-stat">
-                <span class="plan-value">{{ plan.remaining.water_ml | number: '1.0-0' }}</span>
-                <span class="plan-label">{{ t('planWaterLeft') }}</span>
-              </div>
-            }
-          </div>
-        }
-
-        @if (plan.suggestion) {
-          <div class="plan-suggestion">
-            <p class="plan-suggestion-head">
-              {{ t('planSuggestion') }}:
-              <strong>{{ plan.suggestion.name_ar }}</strong>
-              <span class="plan-grams">{{ plan.suggestion.grams | number: '1.0-0' }} جم</span>
-            </p>
-            <p class="plan-suggestion-reason">{{ plan.suggestion.reason_ar }}</p>
-          </div>
-        }
-
-        <p class="plan-disclaimer" dir="auto">{{ planDisclaimerText }}</p>
-      }
-    </section>
-  }
-
   <!-- STATISTICS -->
   <section class="dashboard-section" hlReveal>
     <div class="section-header">
