@@ -21,7 +21,7 @@
     <!-- Summary -->
     <section class="summary-grid">
       <article class="summary-card">
-        <span class="summary-icon">📅</span>
+        <span class="summary-icon"><hl-icon name="calendar" /></span>
         <div>
           <h3>{{ translation.translate('ulSevenDays') }}</h3>
           <p>{{ translation.translate('ulWeeklySchedule') }}</p>
@@ -29,7 +29,7 @@
       </article>
 
       <article class="summary-card">
-        <span class="summary-icon">💪</span>
+        <span class="summary-icon"><hl-icon name="dumbbell" /></span>
         <div>
           <h3>{{ translation.translate('ulFourWorkouts') }}</h3>
           <p>{{ translation.translate('ulTrainingSessions') }}</p>
@@ -37,7 +37,7 @@
       </article>
 
       <article class="summary-card">
-        <span class="summary-icon">🛌</span>
+        <span class="summary-icon"><hl-icon name="moon" /></span>
         <div>
           <h3>{{ translation.translate('ulThreeRestDays') }}</h3>
           <p>{{ translation.translate('ulRestRecovery') }}</p>
@@ -196,7 +196,7 @@
           </app-workout-session-bar>
         } @else {
           <div class="empty-workout">
-            <span class="empty-icon">🛌</span>
+            <span class="empty-icon"><hl-icon name="moon" /></span>
             <h2>{{ selectedWorkoutTitle }}</h2>
             <p>{{ translation.translate('ulRestDayMessage') }}</p>
             <span class="rest-label">{{ translation.translate('ulRestRecover') }}</span>
@@ -204,7 +204,7 @@
         }
       } @else {
         <div class="empty-workout">
-          <span class="empty-icon">🏋️</span>
+          <span class="empty-icon"><hl-icon name="dumbbell" /></span>
           <h2>{{ translation.translate('ulReadyToTrain') }}</h2>
           <p>{{ translation.translate('ulSelectTrainingDay') }}</p>
         </div>

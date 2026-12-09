@@ -68,13 +68,13 @@
 }
 
 .page-header h1 span {
-  font-size: 27px;
+  font-size: 28px;
 }
 
 .page-header p {
   margin: 0;
   color: var(--hl-text-secondary);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -263,7 +263,7 @@
   margin: 0 0 13px;
   overflow-wrap: anywhere;
   color: var(--hl-text-secondary);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .profile-badge {
@@ -299,7 +299,7 @@
 .section-heading h2 {
   margin: 0 0 7px;
   color: #232632;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 800;
 }
 
@@ -319,7 +319,7 @@
   flex-shrink: 0;
   border-radius: 12px;
   background: #eff1f5;
-  font-size: 21px;
+  font-size: 20px;
 }
 
 /* Information Grid */
@@ -353,7 +353,7 @@
 .info-item label {
   display: block;
   color: var(--hl-text-secondary);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -361,7 +361,7 @@
   display: block;
   overflow-wrap: anywhere;
   color: #2c2f3d;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.6;
 }
@@ -454,7 +454,7 @@
 .logout-description p {
   margin: 0;
   color: #8f7c7b;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -466,7 +466,7 @@
 }
 
 .logout-button span {
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1;
 }
 
@@ -482,7 +482,7 @@
   padding: 25px 0 12px;
   text-align: center;
   color: var(--hl-text-secondary);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 /* Tablet */
@@ -525,7 +525,7 @@
   }
 
   .page-header h1 {
-    font-size: 27px;
+    font-size: 28px;
   }
 
   .edit-button {
@@ -545,7 +545,7 @@
   }
 
   .profile-info h2 {
-    font-size: 19px;
+    font-size: 20px;
   }
 
   .info-card {
@@ -558,7 +558,7 @@
   }
 
   .section-heading h2 {
-    font-size: 17px;
+    font-size: 15px;
   }
 
   .editing-actions,

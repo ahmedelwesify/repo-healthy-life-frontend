@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
@@ -15,7 +16,7 @@ interface Exercise {
 @Component({
   selector: 'app-arnold-split',
   standalone: true,
-  imports: [RouterLink, WorkoutSessionBar],
+  imports: [RouterLink, WorkoutSessionBar, HlIcon],
   templateUrl: './arnold-split.html',
   styleUrl: './arnold-split.css',
 })

@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
@@ -26,7 +27,7 @@ type SavedWorkoutProgress = Partial<Record<DayKey, boolean[]>>;
 @Component({
   selector: 'app-push-pull-legs',
   standalone: true,
-  imports: [RouterLink, WorkoutSessionBar],
+  imports: [RouterLink, WorkoutSessionBar, HlIcon],
   templateUrl: './push-pull-legs.html',
   styleUrl: './push-pull-legs.css',
 })

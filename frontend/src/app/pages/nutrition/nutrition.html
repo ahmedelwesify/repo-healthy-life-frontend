@@ -24,7 +24,7 @@
           <h2>{{ t('nutritionProfileTargets') }}</h2>
           <p>{{ t('nutritionTargetsDescription') }}</p>
         </div>
-        <span class="calculator-icon">👤</span>
+        <span class="calculator-icon"><hl-icon name="user" /></span>
       </div>
 
       <div class="message-box error-message" *ngIf="profileMessage" role="alert">
@@ -62,25 +62,25 @@
 
         <div class="target-grid">
           <article class="target-card calorie-target">
-            <div class="target-card-top"><span class="target-icon">🔥</span><span class="target-caption">{{ t('nutritionDailyCalories') }}</span></div>
+            <div class="target-card-top"><span class="target-icon"><hl-icon name="flame" /></span><span class="target-caption">{{ t('nutritionDailyCalories') }}</span></div>
             <strong>{{ dailyTarget | number:'1.0-0' }} <small>kcal</small></strong>
             <div class="progress-track"><span [style.width.%]="dailyTarget > 0 ? Math.min(100, totalCalories / dailyTarget * 100) : 0"></span></div>
             <p>{{ dailyConsumedCalories | number:'1.0-0' }} {{ t('nutritionKcalConsumed') }}</p>
           </article>
           <article class="target-card protein-target">
-            <div class="target-card-top"><span class="target-icon">💪</span><span class="target-caption">{{ t('nutritionProteinLabel') }}</span></div>
+            <div class="target-card-top"><span class="target-icon"><hl-icon name="dumbbell" /></span><span class="target-caption">{{ t('nutritionProteinLabel') }}</span></div>
             <strong>{{ proteinTarget | number:'1.0-0' }} <small>g</small></strong>
             <div class="progress-track"><span [style.width.%]="proteinTarget > 0 ? Math.min(100, dailyConsumedProtein / proteinTarget * 100) : 0"></span></div>
             <p>{{ dailyConsumedProtein | number:'1.0-1' }} {{ t('nutritionGramsConsumed') }}</p>
           </article>
           <article class="target-card carbs-target">
-            <div class="target-card-top"><span class="target-icon">🌾</span><span class="target-caption">{{ t('nutritionCarbsLabel') }}</span></div>
+            <div class="target-card-top"><span class="target-icon"><hl-icon name="leaf" /></span><span class="target-caption">{{ t('nutritionCarbsLabel') }}</span></div>
             <strong>{{ carbsTarget | number:'1.0-0' }} <small>g</small></strong>
             <div class="progress-track"><span [style.width.%]="carbsTarget > 0 ? Math.min(100, dailyConsumedCarbs / carbsTarget * 100) : 0"></span></div>
             <p>{{ dailyConsumedCarbs | number:'1.0-1' }} {{ t('nutritionGramsConsumed') }}</p>
           </article>
           <article class="target-card fat-target">
-            <div class="target-card-top"><span class="target-icon">🥑</span><span class="target-caption">{{ t('nutritionFatLabel') }}</span></div>
+            <div class="target-card-top"><span class="target-icon"><hl-icon name="apple" /></span><span class="target-caption">{{ t('nutritionFatLabel') }}</span></div>
             <strong>{{ fatTarget | number:'1.0-0' }} <small>g</small></strong>
             <div class="progress-track"><span [style.width.%]="fatTarget > 0 ? Math.min(100, dailyConsumedFat / fatTarget * 100) : 0"></span></div>
             <p>{{ dailyConsumedFat | number:'1.0-1' }} {{ t('nutritionGramsConsumed') }}</p>
@@ -126,12 +126,12 @@
           <h2>{{ t('nutritionFindFood') }}</h2>
           <p>{{ t('nutritionSearchDescription') }}</p>
         </div>
-        <span class="calculator-icon">🔎</span>
+        <span class="calculator-icon"><hl-icon name="search" /></span>
       </div>
 
       <form class="search-form" (ngSubmit)="searchFoods()">
         <label class="search-box">
-          <span aria-hidden="true">🔍</span>
+          <span aria-hidden="true"><hl-icon name="search" /></span>
           <input type="search" name="searchQuery" [(ngModel)]="searchQuery" placeholder="{{ t('nutritionSearchPlaceholder') }}" aria-label="{{ t('nutritionSearchFoods') }}" minlength="2">
           <button class="clear-search" type="button" *ngIf="searchQuery" (click)="clearSearch()" [attr.aria-label]="t('nutritionClearSearch')">✕</button>
         </label>
@@ -149,12 +149,12 @@
       </div>
 
       <div class="search-hint" *ngIf="!hasSearched && !isLoading">
-        <span>💡</span>
+        <span><hl-icon name="info" /></span>
         <p>{{ t('nutritionSearchHint') }}</p>
       </div>
 
       <div class="empty-state" *ngIf="hasSearched && !isLoading && foods.length === 0 && !errorMessage">
-        <span>🥣</span><h3>{{ t('nutritionNoFoods') }}</h3><p>{{ t('nutritionTryAnotherFood') }}</p>
+        <span><hl-icon name="utensils" /></span><h3>{{ t('nutritionNoFoods') }}</h3><p>{{ t('nutritionTryAnotherFood') }}</p>
       </div>
 
       <div class="results-heading" *ngIf="foods.length > 0">
@@ -165,7 +165,7 @@
       <div class="food-list" *ngIf="foods.length > 0">
         <button type="button" class="food-option" *ngFor="let food of foods" [class.selected]="selectedFood?.id === food.id" (click)="selectFood(food)">
           <img *ngIf="food.image" class="food-option-image" [src]="food.image" [alt]="food.name" loading="lazy">
-          <span *ngIf="!food.image" class="food-option-icon" aria-hidden="true">🥗</span>
+          <span *ngIf="!food.image" class="food-option-icon" aria-hidden="true"><hl-icon name="apple" /></span>
           <span class="food-option-details">
             <strong>{{ food.name }}</strong>
             <span>{{ food.brand || t('nutritionFoodProduct') }}</span>
@@ -186,17 +186,17 @@
           <h2>{{ t('nutritionCalculator') }}</h2>
           <p>{{ t('nutritionCalculatorDescription') }}</p>
         </div>
-        <span class="calculator-icon">🧮</span>
+        <span class="calculator-icon"><hl-icon name="scale" /></span>
       </div>
 
       <div class="empty-state calculator-empty" *ngIf="!selectedFood">
-        <span>🍽️</span><h3>{{ t('nutritionNoFoodSelected') }}</h3><p>{{ t('nutritionSelectFoodHint') }}</p>
+        <span><hl-icon name="utensils" /></span><h3>{{ t('nutritionNoFoodSelected') }}</h3><p>{{ t('nutritionSelectFoodHint') }}</p>
       </div>
 
       <ng-container *ngIf="selectedFood">
         <div class="selected-food-banner">
           <img *ngIf="selectedFood.image" [src]="selectedFood.image" [alt]="selectedFood.name">
-          <span *ngIf="!selectedFood.image" class="food-option-icon">🥗</span>
+          <span *ngIf="!selectedFood.image" class="food-option-icon"><hl-icon name="apple" /></span>
           <div><strong>{{ selectedFood.name }}</strong><span>{{ selectedFood.brand || t('nutritionPer100g') }}</span></div>
         </div>
 
@@ -237,7 +237,7 @@
           <h2>{{ t('nutritionMeal') }}</h2>
           <p>{{ t('nutritionAddFoodHint') }}</p>
         </div>
-        <span class="calculator-icon">🍽️</span>
+        <span class="calculator-icon"><hl-icon name="utensils" /></span>
       </div>
 
       <div class="meal-preference-grid">
@@ -376,7 +376,7 @@
       </div>
 
       <div class="empty-state" *ngIf="todayFoods.length === 0">
-        <span>📝</span><h3>{{ t('nutritionNoFoodsLogged') }}</h3><p>{{ t('nutritionAddFoodHint') }}</p>
+        <span><hl-icon name="edit" /></span><h3>{{ t('nutritionNoFoodsLogged') }}</h3><p>{{ t('nutritionAddFoodHint') }}</p>
       </div>
 
       <div class="meal-group" *ngFor="let meal of meals">
@@ -384,7 +384,7 @@
           <div class="meal-group-header"><h3>{{ mealLabel(meal) }}</h3><span>{{ mealCalories(meal) | number:'1.0-0' }} kcal</span></div>
           <article class="logged-food-item" *ngFor="let food of foodsByMeal[meal]">
             <img *ngIf="food.image" class="logged-food-icon logged-food-image" [src]="food.image" [alt]="food.name" loading="lazy">
-            <span *ngIf="!food.image" class="logged-food-icon" aria-hidden="true">🥗</span>
+            <span *ngIf="!food.image" class="logged-food-icon" aria-hidden="true"><hl-icon name="apple" /></span>
             <div class="logged-food-details">
               <strong>{{ food.name }}</strong>
               <span>{{ food.quantity | number:'1.0-0' }} g · {{ food.nutrients.calories | number:'1.0-0' }} kcal</span>

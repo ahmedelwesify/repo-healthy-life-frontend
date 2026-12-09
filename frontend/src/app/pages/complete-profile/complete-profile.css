@@ -185,7 +185,7 @@
   color: #293457;
   background: #eff1f5;
   border-radius: 30px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.2px;
 }
@@ -277,7 +277,7 @@
   position: absolute;
   right: 14px;
   color: #364263;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   pointer-events: none;
 }
@@ -353,7 +353,7 @@
   border-radius: 10px;
   background: #2e3a59;
   color: var(--hl-on-dark);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   box-shadow: 0 5px 13px rgba(46, 58, 89, 0.16);
   cursor: pointer;
@@ -371,7 +371,7 @@
 }
 
 .submit-btn span {
-  font-size: 19px;
+  font-size: 20px;
 }
 
 /* Privacy Note */
@@ -388,7 +388,7 @@
   display: block;
   margin-top: 2px;
   color: #ca3838;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -438,7 +438,7 @@
   }
 
   .profile-heading p {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .form-row {
@@ -447,12 +447,12 @@
 
   .input-wrapper input,
   .form-group select {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .option-content {
     gap: 6px;
-    font-size: 12px;
+    font-size: 11px;
   }
 }
 

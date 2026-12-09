@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
@@ -42,7 +43,7 @@ function createExercises(items: ExerciseData[]): Exercise[] {
 @Component({
   selector: 'app-bro-split',
   standalone: true,
-  imports: [RouterLink, WorkoutSessionBar],
+  imports: [RouterLink, WorkoutSessionBar, HlIcon],
   templateUrl: './bro-split.html',
   styleUrl: './bro-split.css',
 })

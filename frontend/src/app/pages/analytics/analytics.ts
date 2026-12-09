@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
@@ -138,7 +139,7 @@ const EMPTY_SUMMARY: AnalyticsSummary = {
 @Component({
   selector: 'app-analytics',
   standalone: true,
-  imports: [RouterLink, CountUpDirective, RevealDirective],
+  imports: [RouterLink, CountUpDirective, RevealDirective, HlIcon],
   templateUrl: './analytics.html',
   styleUrl: './analytics.css',
 })

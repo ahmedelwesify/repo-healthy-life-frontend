@@ -20,7 +20,7 @@
       </div>
 
       <a routerLink="/profile" class="profile-shortcut" aria-label="My Profile">
-        <span>👤</span>
+        <span><hl-icon name="user" /></span>
       </a>
     </header>
 
@@ -54,7 +54,7 @@
         <div class="hero-art" aria-hidden="true">
           <span class="hero-circle circle-one"></span>
           <span class="hero-circle circle-two"></span>
-          <span class="hero-leaf">🌿</span>
+          <span class="hero-leaf"><hl-icon name="leaf" /></span>
         </div>
       </section>
 
@@ -426,7 +426,7 @@
       <!-- Save Bar -->
       <section class="save-panel">
         <div class="save-panel-copy">
-          <span class="save-check">✓</span>
+          <span class="save-check"><hl-icon name="check" /></span>
 
           <div>
             <h3>{{ language === 'ar' ? 'كل شيء جاهز؟' : 'All set?' }}</h3>
@@ -453,7 +453,7 @@
             type="button"
             class="save-button"
             (click)="saveSettings()">
-            <span>✓</span>
+            <span><hl-icon name="check" /></span>
             {{ language === 'ar' ? 'حفظ التغييرات' : 'Save Changes' }}
           </button>
         </div>
@@ -461,7 +461,7 @@
 
       <!-- Save Feedback -->
       <div *ngIf="saveMessage" class="success-message" role="status">
-        <span>✓</span>
+        <span><hl-icon name="check" /></span>
         {{ saveMessage }}
       </div>
 
@@ -516,7 +516,7 @@
 
       <!-- Footer -->
       <footer class="settings-footer">
-        <span>🌿</span>
+        <span><hl-icon name="leaf" /></span>
 
         <p>
           {{

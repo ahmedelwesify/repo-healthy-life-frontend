@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
@@ -121,8 +122,7 @@ interface SavedPlan {
   imports: [
     CommonModule,
     FormsModule,
-    FoodPhotoCard,
-  ],
+    FoodPhotoCard, HlIcon],
   templateUrl: './nutrition.html',
   styleUrl: './nutrition.css',
 })

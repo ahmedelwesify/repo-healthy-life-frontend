@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { Component, inject } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -27,7 +28,7 @@ type SavedWorkoutProgress = Partial<Record<DayKey, boolean[]>>;
 @Component({
   selector: 'app-upper-lower',
   standalone: true,
-  imports: [RouterLink, UpperCasePipe, WorkoutSessionBar],
+  imports: [RouterLink, UpperCasePipe, WorkoutSessionBar, HlIcon],
   templateUrl: './upper-lower.html',
   styleUrl: './upper-lower.css',
 })

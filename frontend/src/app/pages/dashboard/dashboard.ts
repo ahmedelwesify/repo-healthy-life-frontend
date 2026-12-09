@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -81,7 +82,7 @@ interface WeeklyDay {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, CountUpDirective, RevealDirective],
+  imports: [RouterLink, CountUpDirective, RevealDirective, HlIcon],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })

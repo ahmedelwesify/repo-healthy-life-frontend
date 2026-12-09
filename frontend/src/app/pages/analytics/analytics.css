@@ -73,7 +73,7 @@
 .topbar-sub {
   margin: 6px 0 0;
   color: var(--ana-muted);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -94,7 +94,7 @@
   border-radius: 9px;
   background: transparent;
   color: var(--ana-secondary);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -132,7 +132,7 @@
 
 .eyebrow {
   margin: 0;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.16em;
   line-height: 1.5;
@@ -148,7 +148,7 @@
 .section-description {
   margin: 5px 0 0;
   color: var(--ana-muted);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -225,7 +225,7 @@
 
 .kpi-value strong {
   color: var(--ana-text);
-  font-size: 29px;
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 1;
@@ -252,7 +252,7 @@
   border-radius: 999px;
   background: var(--ana-subtle);
   color: var(--ana-secondary);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -269,7 +269,7 @@
 
 .kpi-caption {
   color: var(--ana-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -321,7 +321,7 @@
 
 .panel-metric span {
   color: var(--ana-muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -330,7 +330,7 @@
 
 .panel-metric strong {
   color: var(--ana-text);
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -362,7 +362,7 @@
   place-items: center;
   border-radius: 12px;
   background: var(--ana-surface);
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .empty-state-copy {
@@ -423,7 +423,7 @@
 
 .axis-text {
   fill: var(--ana-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.01em;
 }
@@ -467,7 +467,7 @@
 }
 
 .line-chart.narrow .axis-text-x {
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .line-chart.narrow .series-line {
@@ -505,7 +505,7 @@
   gap: 8px;
   margin-top: 14px;
   color: var(--ana-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -536,7 +536,7 @@
 .legend-note {
   margin-inline-start: auto;
   color: var(--ana-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -647,7 +647,7 @@
 .donut-chart-center strong {
   display: block;
   color: var(--ana-text);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.04em;
 }
@@ -656,7 +656,7 @@
   display: block;
   margin-top: 2px;
   color: var(--ana-muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -678,7 +678,7 @@
 .macro-legend-item strong {
   margin-inline-start: auto;
   color: var(--ana-text);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -731,7 +731,7 @@
   gap: 6px;
   margin-top: 13px;
   color: var(--ana-muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 650;
 }
 
@@ -760,7 +760,7 @@
 
 .habit-summary span {
   color: var(--ana-muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -780,7 +780,7 @@
 .analytics-footer {
   padding: 6px 2px 0;
   color: var(--ana-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.7;
 }
 

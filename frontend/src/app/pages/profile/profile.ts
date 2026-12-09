@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { HttpClient } from '@angular/common/http';
 
 import { AuthError, AuthService } from '../../services/auth.service';
@@ -32,7 +33,7 @@ interface ProfileData {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HlIcon],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })

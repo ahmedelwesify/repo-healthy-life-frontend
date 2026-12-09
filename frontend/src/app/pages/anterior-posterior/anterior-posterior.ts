@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
@@ -24,7 +25,7 @@ type DayKey =
 @Component({
   selector: 'app-anterior-posterior',
   standalone: true,
-  imports: [RouterLink, WorkoutSessionBar],
+  imports: [RouterLink, WorkoutSessionBar, HlIcon],
   templateUrl: './anterior-posterior.html',
   styleUrl: './anterior-posterior.css',
 })

@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -42,8 +43,7 @@ interface TodayWaterData {
     CommonModule,
     FormsModule,
     DatePipe,
-    RevealDirective,
-  ],
+    RevealDirective, HlIcon],
   templateUrl: './water-tracker.html',
   styleUrl: './water-tracker.css',
 })

@@ -2,9 +2,9 @@
 <div class="profile-page">
 <header class="page-header"><div class="header-text">
 <span class="page-label">{{ t('profilePageLabel') }}</span>
-<h1>{{ t('profilePageTitle') }} <span>👤</span></h1>
+<h1>{{ t('profilePageTitle') }} <span><hl-icon name="user" /></span></h1>
 <p>{{ t('profileDescription') }}</p></div>
-<button *ngIf="!isEditing" class="edit-button" type="button" (click)="startEditing()"><span>✏️</span> {{ t('profileEdit') }}</button>
+<button *ngIf="!isEditing" class="edit-button" type="button" (click)="startEditing()"><span><hl-icon name="edit" /></span> {{ t('profileEdit') }}</button>
 </header>
 <div *ngIf="message" class="status-message" [class.success-message]="messageType === 'success'" [class.error-message]="messageType === 'error'" role="status">{{ message }}</div>
 
@@ -18,7 +18,7 @@
 </div></div>
 <div class="profile-info"><h2>{{ fullName || t('profileYourName') }}</h2><p>{{ registration.email || t('profileNoEmail') }}</p><span class="profile-badge">🌿 {{ t('profileMember') }}</span></div></section>
 
-<section class="info-card"><div class="section-heading"><div><h2>{{ t('profilePersonalInfo') }}</h2><p>{{ t('profileBasicInfo') }}</p></div><span class="section-icon">👤</span></div>
+<section class="info-card"><div class="section-heading"><div><h2>{{ t('profilePersonalInfo') }}</h2><p>{{ t('profileBasicInfo') }}</p></div><span class="section-icon"><hl-icon name="user" /></span></div>
 <div class="info-grid">
 <div class="info-item"><label for="firstName">{{ t('profileFirstName') }}</label><input *ngIf="isEditing" id="firstName" type="text" [(ngModel)]="registration.firstName" [placeholder]="t('profileFirstName')"><strong *ngIf="!isEditing">{{ registration.firstName || t('profileNotAdded') }}</strong></div>
 <div class="info-item"><label for="lastName">{{ t('profileLastName') }}</label><input *ngIf="isEditing" id="lastName" type="text" [(ngModel)]="registration.lastName" [placeholder]="t('profileLastName')"><strong *ngIf="!isEditing">{{ registration.lastName || t('profileNotAdded') }}</strong></div>
@@ -28,7 +28,7 @@
 <div class="info-item"><label for="gender">{{ t('profileGender') }}</label><select *ngIf="isEditing" id="gender" [(ngModel)]="profile.gender"><option [ngValue]="''">{{ t('profileSelectGender') }}</option><option [ngValue]="1">{{ t('profileMale') }}</option><option [ngValue]="2">{{ t('profileFemale') }}</option></select><strong *ngIf="!isEditing">{{ genderLabel }}</strong></div>
 </div></section>
 
-<section class="info-card"><div class="section-heading"><div><h2>{{ t('profileBodyInfo') }}</h2><p>{{ t('profileBodyDescription') }}</p></div><span class="section-icon">💪</span></div>
+<section class="info-card"><div class="section-heading"><div><h2>{{ t('profileBodyInfo') }}</h2><p>{{ t('profileBodyDescription') }}</p></div><span class="section-icon"><hl-icon name="dumbbell" /></span></div>
 <div class="info-grid">
 <div class="info-item"><label for="heightCm">{{ t('profileHeight') }}</label><input *ngIf="isEditing" id="heightCm" type="number" min="1" max="300" [(ngModel)]="profile.heightCm" [placeholder]="t('profileEnterHeight')"><strong *ngIf="!isEditing">{{ profile.heightCm ? profile.heightCm + ' cm' : t('profileNotAdded') }}</strong></div>
 <div class="info-item"><label for="currentWeightKg">{{ t('profileCurrentWeight') }}</label><input *ngIf="isEditing" id="currentWeightKg" type="number" min="1" max="500" step="0.1" [(ngModel)]="profile.currentWeightKg" [placeholder]="t('profileEnterCurrentWeight')"><strong *ngIf="!isEditing">{{ profile.currentWeightKg ? profile.currentWeightKg + ' kg' : t('profileNotAdded') }}</strong></div>
@@ -38,7 +38,7 @@
 <div class="info-item"><label for="goal">{{ t('profileGoal') }}</label><select *ngIf="isEditing" id="goal" [(ngModel)]="profile.goal"><option [ngValue]="''">{{ t('profileChooseGoal') }}</option><option *ngFor="let goalOption of goals" [ngValue]="goalOption.value">{{ goalOption.label }}</option></select><strong *ngIf="!isEditing">{{ goalLabel }}</strong></div>
 </div></section>
 
-<section class="info-card"><div class="section-heading"><div><h2>{{ t('profileHealthGoals') }}</h2><p>{{ t('profileHealthGoalsDescription') }}</p></div><span class="section-icon">🎯</span></div>
+<section class="info-card"><div class="section-heading"><div><h2>{{ t('profileHealthGoals') }}</h2><p>{{ t('profileHealthGoalsDescription') }}</p></div><span class="section-icon"><hl-icon name="target" /></span></div>
 <div class="info-grid">
 <div class="info-item"><label for="waterGoal">{{ t('profileWaterGoal') }}</label><input *ngIf="isEditing" id="waterGoal" type="number" min="0.5" max="10" step="0.1" [(ngModel)]="profile.waterGoal" readonly><strong *ngIf="!isEditing">{{ profile.waterGoal }} {{ t('profileLiters') }}</strong></div>
 <div class="info-item"><label for="sleepGoal">{{ t('profileSleepGoal') }}</label><input *ngIf="isEditing" id="sleepGoal" type="number" min="1" max="24" step="0.5" [(ngModel)]="profile.sleepGoal"><strong *ngIf="!isEditing">{{ profile.sleepGoal }} {{ t('profileHours') }}</strong></div>
