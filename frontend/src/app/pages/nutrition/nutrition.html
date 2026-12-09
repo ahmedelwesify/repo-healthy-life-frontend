@@ -166,7 +166,7 @@
           <span class="food-option-details">
             <strong>{{ food.name }}</strong>
             <span>{{ food.brand || t('nutritionFoodProduct') }}</span>
-            <span class="food-macros">{{ food.nutrients.calories | number:'1.0-0' }} kcal · P {{ food.nutrients.protein | number:'1.0-1' }} g · C {{ food.nutrients.carbs | number:'1.0-1' }} g</span>
+            <span class="food-macros food-figures" dir="ltr">{{ food.nutrients.calories | number:'1.0-0' }} kcal · P {{ food.nutrients.protein | number:'1.0-1' }} g · C {{ food.nutrients.carbs | number:'1.0-1' }} g</span>
           </span>
           <span class="select-indicator" aria-hidden="true">{{ selectedFood?.id === food.id ? '✓' : '+' }}</span>
         </button>
@@ -485,14 +485,14 @@
 
       <div class="meal-group" *ngFor="let meal of meals; trackBy: trackByIdentity">
         <ng-container *ngIf="foodsByMeal[meal].length > 0">
-          <div class="meal-group-header"><h3>{{ mealLabel(meal) }}</h3><span>{{ mealCalories(meal) | number:'1.0-0' }} kcal</span></div>
+          <div class="meal-group-header"><h3>{{ mealLabel(meal) }}</h3><span class="food-figures" dir="ltr">{{ mealCalories(meal) | number:'1.0-0' }} kcal</span></div>
           <article class="logged-food-item" *ngFor="let food of foodsByMeal[meal]; trackBy: trackByIdentity">
             <img *ngIf="food.image" class="logged-food-icon logged-food-image" [src]="food.image" [alt]="food.name" loading="lazy">
             <span *ngIf="!food.image" class="logged-food-icon" aria-hidden="true"><hl-icon name="apple" /></span>
             <div class="logged-food-details">
               <strong>{{ food.name }}</strong>
-              <span>{{ food.quantity | number:'1.0-0' }} g · {{ food.nutrients.calories | number:'1.0-0' }} kcal</span>
-              <span>P {{ food.nutrients.protein | number:'1.0-1' }} g · C {{ food.nutrients.carbs | number:'1.0-1' }} g · F {{ food.nutrients.fat | number:'1.0-1' }} g</span>
+              <span class="food-figures" dir="ltr">{{ food.quantity | number:'1.0-0' }} g · {{ food.nutrients.calories | number:'1.0-0' }} kcal</span>
+              <span class="food-figures" dir="ltr">P {{ food.nutrients.protein | number:'1.0-1' }} g · C {{ food.nutrients.carbs | number:'1.0-1' }} g · F {{ food.nutrients.fat | number:'1.0-1' }} g</span>
             </div>
             <button type="button" class="remove-button" (click)="deleteFood(food.id)" [attr.aria-label]="t('nutritionRemove') + foodLabel(food.name)"><hl-icon name="close" [size]="16" /></button>
           </article>

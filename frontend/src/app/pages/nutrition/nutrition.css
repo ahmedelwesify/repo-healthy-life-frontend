@@ -156,6 +156,14 @@
 
 .meal-group-empty { margin: 0; padding: 16px; color:var(--muted); font-size: 13px; }
 
+/* A line of numbers and units reads left to right even in the Arabic UI, so each
+   one is isolated from the surrounding RTL text and keeps its own order. */
+.food-figures {
+  display: inline-block;
+  unicode-bidi: isolate;
+  align-self: flex-start;
+}
+
 .logged-food-item { display:flex; align-items:center; gap: 12px; padding: 16px 0; border-bottom:1px solid var(--hl-border); }
 
 .logged-food-details { flex-basis:0; }
