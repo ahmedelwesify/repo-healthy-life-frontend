@@ -1,0 +1,72 @@
+:host {
+  display: block;
+  min-height: 100%;
+  color: var(--hl-text);
+  font-family: inherit;
+}
+
+.medical-page {
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  margin: 0;
+  padding: 28px;
+  box-sizing: border-box;
+  background: #f8fafc;
+}
+
+.medical-page * { box-sizing: border-box; }
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--hl-primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.page-header h1 {
+  margin: 0;
+  color: var(--hl-text);
+  font-size: clamp(27px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.page-icon { display: inline-flex; vertical-align: -4px; color: var(--hl-primary); }
+
+.page-subtitle {
+  margin: 8px 0 0;
+  color: var(--hl-text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.page-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 24px;
+  padding: 12px 14px;
+  border: 1px solid var(--hl-border);
+  border-radius: 12px;
+  background: var(--hl-surface);
+  color: var(--hl-text-secondary);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.note-icon { flex-shrink: 0; margin-top: 1px; color: var(--hl-primary); }
+
+@media (max-width: 720px) {
+  .medical-page { padding: 18px; }
+}

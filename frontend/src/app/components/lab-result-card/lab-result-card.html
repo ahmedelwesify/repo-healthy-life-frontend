@@ -1,0 +1,114 @@
+<section class="lab-card" id="lab-result">
+  <div class="card-head">
+    <div>
+      <h2>{{ t('labTitle') }}</h2>
+      <p>{{ t('labIntro') }}</p>
+    </div>
+    <span class="card-head-icon" aria-hidden="true"><hl-icon name="activity" [size]="22" /></span>
+  </div>
+
+  <!-- Visible before any result, not only inside it. -->
+  <p class="safety-strip" role="note">
+    <span class="safety-icon" aria-hidden="true"><hl-icon name="warning" [size]="16" /></span>
+    <span>{{ t('labSafety') }}</span>
+  </p>
+
+  <p class="offline-note" *ngIf="!configured">{{ t('medicalAiOffline') }}</p>
+
+  <div class="mode-row" role="tablist">
+    <button type="button" class="mode" [class.active]="mode === 'file'" (click)="setMode('file')">{{ t('labModeFile') }}</button>
+    <button type="button" class="mode" [class.active]="mode === 'text'" (click)="setMode('text')">{{ t('labModeText') }}</button>
+  </div>
+
+  <!-- Upload -->
+  <div class="body-grid" *ngIf="mode === 'file'">
+    <label
+      class="drop"
+      [class.dragging]="isDragging"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)">
+      <input
+        #fileInput
+        class="file-input"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        (change)="onFileSelected($event)" />
+      <span class="drop-icon" aria-hidden="true"><hl-icon name="camera" [size]="24" /></span>
+      <strong>{{ t('labDropTitle') }}</strong>
+      <span class="drop-hint">{{ t('labDropHint') }}</span>
+    </label>
+
+    <div class="preview">
+      <span class="preview-label">{{ t('labSelected') }}</span>
+      <div class="preview-file">
+        <span class="file-badge" aria-hidden="true"><hl-icon [name]="selectedFile && selectedFile.type === 'application/pdf' ? 'plan' : 'camera'" [size]="16" /></span>
+        <div class="preview-text">
+          <span class="preview-name">{{ selectedFile ? selectedFile.name : '—' }}</span>
+          <span class="preview-meta" *ngIf="selectedFile">{{ (selectedFile.size / 1024) | number: '1.0-0' }} KB</span>
+          <span class="preview-meta" *ngIf="!selectedFile">{{ t('labNothingSelected') }}</span>
+        </div>
+      </div>
+
+      <div class="preview-actions">
+        <button type="button" class="ghost" [disabled]="!selectedFile || isReading" (click)="openPicker()">{{ t('labReplace') }}</button>
+        <button type="button" class="ghost danger" [disabled]="!selectedFile || isReading" (click)="removeFile()">{{ t('labRemove') }}</button>
+      </div>
+
+      <button type="button" class="primary" [disabled]="!canRead" (click)="read()">
+        <span *ngIf="isReading" class="spinner" aria-hidden="true"></span>
+        {{ isReading ? t('labReading') : t('labRead') }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Typed values -->
+  <div class="text-mode" *ngIf="mode === 'text'">
+    <label class="text-label" for="lab-text">{{ t('labTextLabel') }}</label>
+    <textarea
+      id="lab-text"
+      rows="6"
+      maxlength="20000"
+      [(ngModel)]="typedText"
+      [placeholder]="t('labTextPlaceholder')"></textarea>
+    <div class="text-actions">
+      <button type="button" class="primary" [disabled]="!canRead" (click)="read()">
+        <span *ngIf="isReading" class="spinner" aria-hidden="true"></span>
+        {{ isReading ? t('labReading') : t('labRead') }}
+      </button>
+      <span class="hint">{{ t('labTextHint') }}</span>
+    </div>
+  </div>
+
+  <p class="error" *ngIf="errorKey" role="alert">{{ t(errorKey) }}</p>
+
+  <!-- Result -->
+  <div class="result" *ngIf="result as report">
+    <p class="summary">{{ summary }}</p>
+
+    <p class="needs-text" *ngIf="report.status !== 'ok'">{{ t('labNeedsText') }}</p>
+
+    <div class="value-list" *ngIf="report.values.length">
+      <article class="value-row" *ngFor="let value of report.values">
+        <div class="value-head">
+          <span class="value-name">{{ valueName(value) }}</span>
+          <span class="value-number">
+            <strong>{{ value.value }}</strong>
+            <span class="value-unit">{{ value.unit }}</span>
+          </span>
+          <span class="chip" [class]="'chip ' + statusClass(value)">{{ valueLabel(value) }}</span>
+        </div>
+        <div class="value-meta">
+          <span>{{ t('labRange') }}: {{ value.range_text }} {{ value.unit }}</span>
+          <span *ngIf="value.converted_from" class="converted">{{ t('labConverted') }} {{ value.converted_from }}</span>
+        </div>
+        <p class="value-explanation">{{ valueExplanation(value) }}</p>
+      </article>
+    </div>
+
+    <div class="result-foot">
+      <p class="next-steps">{{ nextSteps }}</p>
+      <p class="disclaimer">{{ disclaimer }}</p>
+    </div>
+  </div>
+</section>

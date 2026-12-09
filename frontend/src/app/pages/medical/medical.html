@@ -1,0 +1,20 @@
+<main class="main-content">
+  <div class="medical-page">
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">HEALTHY LIFE</span>
+        <h1>{{ t('medicalTitle') }} <span class="page-icon"><hl-icon name="activity" [size]="26" /></span></h1>
+        <p class="page-subtitle">{{ t('medicalSubtitle') }}</p>
+      </div>
+    </header>
+
+    <p class="page-note" role="note">
+      <span class="note-icon" aria-hidden="true"><hl-icon name="info" [size]="16" /></span>
+      <span>{{ t('medicalPageNote') }}</span>
+    </p>
+
+    <app-lab-result-card></app-lab-result-card>
+    <app-vitals-card></app-vitals-card>
+    <app-medicine-guide-card></app-medicine-guide-card>
+  </div>
+</main>
