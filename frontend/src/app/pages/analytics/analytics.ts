@@ -137,7 +137,6 @@ export class Analytics implements OnInit, OnDestroy {
   }
 
   private readonly nutritionKey = 'healthy-life-nutrition-log-v1';
-  private readonly cardioKey = 'healthyLifeCardioActivities';
   private readonly goalsKey = 'healthyLifeGoals';
   private readonly profileKey = 'healthyLifeProfile';
   private readonly weightHistoryKey = 'healthy-life-weight-history-v1';
