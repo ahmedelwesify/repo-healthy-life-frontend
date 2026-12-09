@@ -12,16 +12,16 @@ color: var(--text);
   }
 
 .settings-page {
-  --primary: #353e64;
-  --primary-dark: #262e4f;
-  --primary-light: #ebedf2;
-  --text: #252730;
-  --muted: #87898f;
-  --border: #eaebee;
-  --page-bg: #f8f8f9;
+  --primary: var(--hl-primary);
+  --primary-dark: var(--hl-primary-strong);
+  --primary-light: var(--hl-primary-soft);
+  --text: var(--hl-text);
+  --muted: var(--hl-text-secondary);
+  --border: var(--hl-border);
+  --page-bg: var(--hl-surface-subtle);
   --card-bg: #ffffff;
   --input-bg: #ffffff;
-  --soft-bg: #fbfcfd;
+  --soft-bg: var(--hl-surface-subtle);
   --shadow: 0 5px 20px rgb(36 42 58 / 4%);
 
   display: block;
@@ -39,17 +39,17 @@ Dark Theme
 ========================================== */
 
 :host-context(html[data-theme='dark']) .settings-page {
---primary: #7b88b3;
---primary-dark: #9eaacd;
---primary-light: #272a33;
---text: #e7e9ec;
---muted: #a4a7ad;
---border: #33353a;
+--primary: var(--hl-primary);
+--primary-dark: var(--hl-primary-strong);
+--primary-light: var(--hl-primary-soft);
+--text: var(--hl-text);
+--muted: var(--hl-text-secondary);
+--border: var(--hl-border);
 --page-bg: #151618;
---card-bg: #1f2024;
+--card-bg: var(--hl-text);
 --sidebar-bg: #1a1b1f;
 --input-bg: #1a1b1f;
---soft-bg: #24262a;
+--soft-bg: var(--hl-surface-subtle);
 --shadow: 0 5px 20px rgb(0 0 0 / 12%);
 }
 
@@ -146,7 +146,7 @@ background: linear-gradient(115deg, #edeff4 0%, #f9fafb 65%, #ffffff 100%);
 
 :host-context(html[data-theme='dark']) .settings-page .settings-hero {
 border-color: #353941;
-background: linear-gradient(115deg, #272a33, #1f2024 75%);
+background: linear-gradient(115deg, var(--hl-text), var(--hl-text) 75%);
 }
 
 .settings-page .hero-copy {
@@ -245,7 +245,7 @@ height: 75px;
 place-items: center;
 border: 1px solid rgb(255 255 255 / 80%);
 border-radius: 25px;
-background: #ffffff;
+background: var(--hl-surface);
 box-shadow: 0 10px 30px rgb(53 62 100 / 12%);
 font-size: 39px;
 transform: rotate(-7deg);
@@ -296,7 +296,7 @@ color: #527fae;
 
 .settings-page .language-icon {
 background: #e9ebf2;
-color: #353e64;
+color: var(--hl-primary);
 }
 
 .settings-page .privacy-icon {
@@ -387,7 +387,7 @@ border-radius: 4px;
 }
 
 .settings-page .light-mockup .mock-sidebar {
-background: #ffffff;
+background: var(--hl-surface);
 border: 1px solid #e7e9eb;
 }
 
@@ -405,7 +405,7 @@ border-radius: 5px;
 }
 
 .settings-page .light-mockup .mock-content {
-background: #ffffff;
+background: var(--hl-surface);
 }
 
 .settings-page .dark-mockup .mock-content {
@@ -588,7 +588,7 @@ left: 2px;
 width: 19px;
 height: 19px;
 border-radius: 50%;
-background: #ffffff;
+background: var(--hl-surface);
 box-shadow: 0 1px 4px rgb(0 0 0 / 13%);
 content: '';
 transition: transform 0.2s ease;
@@ -763,7 +763,7 @@ background: var(--soft-bg);
 .settings-page .save-button {
 border: 1px solid var(--primary);
 background: var(--primary);
-color: #ffffff;
+color: var(--hl-on-dark);
 box-shadow: 0 4px 12px rgb(53 62 100 / 14%);
 }
 

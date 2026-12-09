@@ -7,13 +7,13 @@
   display: block;
   min-height: 100vh;
   font-family: Arial, Helvetica, sans-serif;
-  color: #1d1f2e;
-  --primary: #2d3863;
-  --primary-dark: #242b45;
-  --primary-light: #e8eaf1;
-  --text-main: #1d1f2e;
-  --text-muted: #696b71;
-  --border: #dfe1e5;
+  color: var(--hl-primary-strong);
+  --primary: var(--hl-primary);
+  --primary-dark: var(--hl-primary-strong);
+  --primary-light: var(--hl-primary-soft);
+  --text-main: var(--hl-primary-strong);
+  --text-muted: var(--hl-text-secondary);
+  --border: var(--hl-border);
   --error: #cb4652;
 }
 
@@ -295,7 +295,7 @@
 
   outline: none;
 
-  background: #ffffff;
+  background: var(--hl-surface);
   color: var(--text-main);
 
   font-family: inherit;
@@ -321,7 +321,7 @@
 
   box-shadow: 0 0 0 3px rgba(45, 56, 99, 0.12);
 
-  background: #ffffff;
+  background: var(--hl-surface);
 }
 
 .form-group input:focus-visible {
@@ -421,7 +421,7 @@
   border: 1px solid #e0e3ea;
   border-radius: 10px;
 
-  background: #f6f7f9;
+  background: var(--hl-surface-subtle);
 
   color: #5c5e66;
 
@@ -482,10 +482,10 @@
   background: linear-gradient(
     135deg,
     #3a4566 0%,
-    #242b45 100%
+    var(--hl-primary-strong) 100%
   );
 
-  color: #ffffff;
+  color: var(--hl-on-dark);
 
   font-family: inherit;
   font-size: 14px;

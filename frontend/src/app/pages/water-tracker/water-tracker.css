@@ -14,17 +14,17 @@
 
 .water-page {
 
-  --water-primary: #343e66;
+  --water-primary: var(--hl-primary);
 
-  --water-dark: #262e4f;
+  --water-dark: var(--hl-primary);
 
-  --water-light: #ebedf2;
+  --water-light: var(--hl-border);
 
-  --water-border: #e2e4e9;
+  --water-border: var(--hl-border);
 
-  --water-text: #1c1f2e;
+  --water-text: var(--hl-text);
 
-  --water-muted: #6a6c73;
+  --water-muted: var(--hl-text-secondary);
 
 
 
@@ -140,7 +140,7 @@
 
   border-radius: 14px;
 
-  background: #ffffff;
+  background: var(--hl-surface);
 
   color: var(--water-text);
 
@@ -170,7 +170,7 @@
 
   padding: 28px;
 
-  border: 1px solid #dfe2e8;
+  border: 1px solid var(--hl-border);
 
   border-radius: 24px;
 
@@ -238,7 +238,7 @@
 
   background: #e4e7ee;
 
-  color: #262e4f;
+  color: var(--hl-primary);
 
   font-size: 12px;
 
@@ -286,7 +286,7 @@
 
     var(--water-primary) var(--progress),
 
-    #dfe2e8 var(--progress)
+    var(--hl-border) var(--progress)
 
   );
 
@@ -312,7 +312,7 @@
 
   border-radius: 50%;
 
-  background: #ffffff;
+  background: var(--hl-surface);
 
 }
 
@@ -418,7 +418,7 @@
 
   border-radius: 99px;
 
-  background: #dfe2e8;
+  background: var(--hl-border);
 
 }
 
@@ -430,7 +430,7 @@
 
   border-radius: inherit;
 
-  background: linear-gradient(90deg, #535f87, #262e4f);
+  background: linear-gradient(90deg, #535f87, var(--hl-primary));
 
   transition: width 0.3s ease;
 
@@ -552,7 +552,7 @@
 
   border-radius: 20px;
 
-  background: #ffffff;
+  background: var(--hl-surface);
 
   box-shadow: 0 5px 22px rgba(26, 63, 77, 0.035);
 
@@ -630,7 +630,7 @@
 
   padding: 20px 12px;
 
-  border: 1px solid #dfe2e8;
+  border: 1px solid var(--hl-border);
 
   border-radius: 16px;
 
@@ -736,7 +736,7 @@
 
   outline: none;
 
-  background: #ffffff;
+  background: var(--hl-surface);
 
   color: var(--water-text);
 
@@ -786,7 +786,7 @@
 
   background: var(--water-primary);
 
-  color: #ffffff;
+  color: var(--hl-on-dark);
 
   font-size: 13px;
 
@@ -838,7 +838,7 @@
 
   border-radius: 18px;
 
-  background: #ffffff;
+  background: var(--hl-surface);
 
   box-shadow: 0 5px 22px rgba(26, 63, 77, 0.035);
 
@@ -1234,7 +1234,7 @@
 
   border-radius: 7px 7px 2px 2px;
 
-  background: linear-gradient(180deg, #7a87aa, #343e66);
+  background: linear-gradient(180deg, #7a87aa, var(--hl-primary));
 
   transition: height 0.3s ease;
 
@@ -1244,7 +1244,7 @@
 
 .chart-bar.goal-met {
 
-  background: linear-gradient(180deg, #7584b9, #343e66);
+  background: linear-gradient(180deg, #7584b9, var(--hl-primary));
 
 }
 
@@ -1420,7 +1420,7 @@
 
   outline: none;
 
-  background: #ffffff;
+  background: var(--hl-surface);
 
   color: var(--water-text);
 
@@ -1502,7 +1502,7 @@
 
   border-radius: 18px;
 
-  background: #ffffff;
+  background: var(--hl-surface);
 
   color: var(--water-muted);
 
@@ -1872,17 +1872,17 @@
 
 :host-context(html[data-theme='dark']) .water-page {
 
-  --water-primary: #8590b5;
+  --water-primary: var(--hl-primary);
 
   --water-dark: #485378;
 
   --water-light: #222630;
 
-  --water-border: #3a3d45;
+  --water-border: var(--hl-border);
 
-  --water-text: #e5edf1;
+  --water-text: var(--hl-text);
 
-  --water-muted: #adb0b6;
+  --water-muted: var(--hl-text-secondary);
 
 }
 
@@ -2088,7 +2088,7 @@
 
 :host-context(html[data-theme='dark']) .chart-bar.goal-met {
 
-  background: linear-gradient(180deg, #8b9acb, #343e66);
+  background: linear-gradient(180deg, #8b9acb, var(--hl-primary));
 
 }
 
@@ -2168,4 +2168,25 @@
 .water-page button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+
+/* The check that draws itself when a log succeeds. */
+.success-check {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .success-check path {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: hl-draw var(--hl-dur-slow) var(--hl-ease) 40ms forwards;
+  }
 }

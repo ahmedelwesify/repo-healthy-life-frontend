@@ -3,7 +3,7 @@
   display: block;
   min-height: 100vh;
   font-family: Arial, Helvetica, sans-serif;
-  color: #252730;
+  color: var(--hl-text);
 }
 
 * {
@@ -11,17 +11,17 @@
 }
 
 .workouts-container {
-  --primary: #353e64;
-  --primary-dark: #262e4f;
-  --primary-light: #ebedf2;
-  --text: #252730;
-  --muted: #87898f;
-  --border: #eaebee;
+  --primary: var(--hl-primary);
+  --primary-dark: var(--hl-primary-strong);
+  --primary-light: var(--hl-primary-soft);
+  --text: var(--hl-text);
+  --muted: var(--hl-text-secondary);
+  --border: var(--hl-border);
 
   display: block;
   width: 100%;
   min-height: 100vh;
-  background: #f8f8f9;
+  background: var(--hl-surface-subtle);
   color: var(--text);
 }
 
@@ -49,7 +49,7 @@
   overflow: hidden;
   margin-bottom: 28px;
   border-radius: 22px;
-  background-color: #252730;
+  background-color: var(--hl-text);
   background-image:
     linear-gradient(
       90deg,
@@ -68,7 +68,7 @@
   z-index: 1;
   max-width: 620px;
   padding: 38px 42px;
-  color: #ffffff;
+  color: var(--hl-on-dark);
 }
 
 .hero-label {
@@ -102,7 +102,7 @@
   padding: 11px 16px;
   border: 1px solid rgb(255 255 255 / 35%);
   border-radius: 10px;
-  color: #ffffff;
+  color: var(--hl-on-dark);
   background: rgb(255 255 255 / 10%);
   font-size: 12px;
   font-weight: 700;
@@ -130,7 +130,7 @@
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--hl-surface);
   box-shadow: 0 5px 18px rgb(36 42 58 / 4%);
 }
 
@@ -225,7 +225,7 @@
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--hl-surface);
   box-shadow: 0 5px 18px rgb(36 42 58 / 4%);
   transition:
     transform 0.2s ease,
@@ -234,9 +234,9 @@
 }
 
 .day-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   border-color: #bfc5d5;
-  box-shadow: 0 12px 25px rgb(36 42 58 / 8%);
+  box-shadow: 0 6px 16px rgb(36 42 58 / 5%);
 }
 
 .day-card.selected {
@@ -291,7 +291,7 @@
   border: 0;
   border-radius: 9px;
   background: var(--primary);
-  color: #ffffff;
+  color: var(--hl-on-dark);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -322,7 +322,7 @@
   display: grid;
   min-height: 150px;
   place-items: center;
-  background: #ebedf2;
+  background: var(--hl-border);
   font-size: 48px;
 }
 
@@ -335,7 +335,7 @@
   align-items: center;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #ebedf2;
+  background: var(--hl-border);
   color: var(--primary-dark);
   font-size: 10px;
   font-weight: 800;
@@ -349,7 +349,7 @@
   padding: 25px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--hl-surface);
   box-shadow: 0 5px 20px rgb(36 42 58 / 4%);
 }
 
@@ -361,9 +361,9 @@
 .workout-progress {
   margin-bottom: 23px;
   padding: 17px;
-  border: 1px solid #eaebee;
+  border: 1px solid var(--hl-border);
   border-radius: 13px;
-  background: #fafafb;
+  background: var(--hl-surface-subtle);
 }
 
 .progress-heading {
@@ -392,7 +392,7 @@
 .progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #353e64, #6e7ca7);
+  background: linear-gradient(90deg, var(--hl-primary), #6e7ca7);
   transition: width 0.25s ease;
 }
 
@@ -410,9 +410,9 @@
   gap: 20px;
   min-width: 0;
   padding: 14px;
-  border: 1px solid #eaebee;
+  border: 1px solid var(--hl-border);
   border-radius: 15px;
-  background: #ffffff;
+  background: var(--hl-surface);
   transition:
     background 0.2s ease,
     border-color 0.2s ease;
@@ -425,7 +425,7 @@
 
 .exercise-card.completed {
   border-color: #b4bbce;
-  background: #f6f7f9;
+  background: var(--hl-surface-subtle);
 }
 
 .exercise-image {
@@ -434,7 +434,7 @@
   height: 108px;
   overflow: hidden;
   border-radius: 11px;
-  background: #eaebee;
+  background: var(--hl-border);
   object-fit: cover;
 }
 
@@ -496,7 +496,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #5e6066;
+  color: var(--hl-text-secondary);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -548,12 +548,12 @@
 
 /* Dark theme */
 :host-context(html[data-theme='dark']) .workouts-container {
-  --primary: #424c68;
-  --primary-dark: #9eaacd;
-  --primary-light: #272a33;
-  --text: #e7e9ec;
-  --muted: #a4a7ad;
-  --border: #33353a;
+  --primary: var(--hl-primary);
+  --primary-dark: var(--hl-primary-strong);
+  --primary-light: var(--hl-primary-soft);
+  --text: var(--hl-text);
+  --muted: var(--hl-text-secondary);
+  --border: var(--hl-border);
 
   background: #151618;
   color: var(--text);
@@ -563,7 +563,7 @@
 :host-context(html[data-theme='dark']) .day-card,
 :host-context(html[data-theme='dark']) .selected-workout,
 :host-context(html[data-theme='dark']) .exercise-card {
-  background-color: #1f2024;
+  background-color: var(--hl-text);
   border-color: var(--border);
   color: var(--text);
 }
@@ -732,10 +732,22 @@
 .completed-control::before{content:"";width:44px;height:44px;border-radius:50%;border:2px solid var(--border);background:transparent;transition:all .18s ease}
 .completed-control .done-check{position:absolute;top:13px;left:50%;margin-left:-8px;color:#fff;flex:none;opacity:0;transform:scale(.6);transition:all .18s ease}
 .completed-control:has(input:checked) .done-check{opacity:1;transform:scale(1)}
-.completed-control:hover::before{border-color:#2f8f6b}
-.completed-control:has(input:checked)::before{background:#2f8f6b;border-color:#2f8f6b}
-.completed-control:has(input:checked){color:#2f8f6b}
+.completed-control:hover::before{border-color:var(--hl-done)}
+.completed-control:has(input:checked)::before{background:var(--hl-done);border-color:var(--hl-done)}
+.completed-control:has(input:checked){color:var(--hl-done)}
 .reset-day{border:1px solid var(--border);background:transparent;color:var(--primary-dark);font:inherit;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
 .reset-day:hover:not(:disabled){background:var(--primary-light)}
 .reset-day:disabled{opacity:.4;cursor:default}
 .progress-heading .progress-meta{display:flex;align-items:center;gap:12px}
+
+
+/* The card lifts 2px and its photo eases in a little. */
+@media (prefers-reduced-motion: no-preference) {
+  .day-image {
+    transition: transform var(--hl-dur) var(--hl-ease);
+  }
+
+  .day-card:hover .day-image {
+    transform: scale(1.03);
+  }
+}

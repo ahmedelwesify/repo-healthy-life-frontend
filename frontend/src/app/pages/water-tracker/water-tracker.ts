@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { TranslationService } from '../../services/translation.service';
 import { ProfileCacheService } from '../../services/profile-cache.service';
+import { RevealDirective } from '../../shared/reveal.directive';
 
 interface WaterEntry {
   id: number;
@@ -41,6 +42,7 @@ interface TodayWaterData {
     CommonModule,
     FormsModule,
     DatePipe,
+    RevealDirective,
   ],
   templateUrl: './water-tracker.html',
   styleUrl: './water-tracker.css',
@@ -75,6 +77,10 @@ export class WaterTracker implements OnInit, OnDestroy {
   consumedMl = 0;
   remainingMl = 0;
   progressPercentage = 0;
+
+  /** What the ring is drawn at: it sweeps up to progressPercentage once. */
+  ringProgress = 0;
+  private ringFrame = 0;
 
   // حالة الصفحة
   isLoading = true;
@@ -193,6 +199,7 @@ export class WaterTracker implements OnInit, OnDestroy {
           this.remainingMl = today.remainingMl ?? Math.max(this.dailyGoalMl - this.consumedMl, 0);
           this.progressPercentage = today.percentCompleted
             ?? (this.dailyGoalMl > 0 ? Math.min(Math.round((this.consumedMl / this.dailyGoalMl) * 100), 100) : 0);
+          this.animateRing();
 
         } catch {
           this.errorMessage = this.appendError(this.errorMessage, this.t('waterApiReadError'));
@@ -453,6 +460,50 @@ export class WaterTracker implements OnInit, OnDestroy {
             100
           )
         : 0;
+
+    this.animateRing();
+  }
+
+  /** Draws the ring up to the real percentage once, ease-out. */
+  private animateRing(): void {
+    if (this.ringFrame) {
+      cancelAnimationFrame(this.ringFrame);
+      this.ringFrame = 0;
+    }
+
+    const target = this.progressPercentage;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reducedMotion) {
+      this.ringProgress = target;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const duration = 240;
+    const from = this.ringProgress;
+    const startedAt = performance.now();
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - progress, 2);
+      this.ringProgress = from + (target - from) * eased;
+      this.cdr.markForCheck();
+
+      if (progress < 1) {
+        this.ringFrame = requestAnimationFrame(step);
+        return;
+      }
+
+      this.ringProgress = target;
+      this.ringFrame = 0;
+      this.cdr.markForCheck();
+    };
+
+    this.ringFrame = requestAnimationFrame(step);
   }
 
   private updateWeeklyTodayTotal(): void {

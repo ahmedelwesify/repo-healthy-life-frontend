@@ -2,21 +2,21 @@
   display: block;
   min-width: 0;
   min-height: 100%;
-  color: var(--hl-text, #1f2028);
+  color: var(--hl-text, var(--hl-text));
   font-family: var(--hl-font-sans, Inter, Arial, sans-serif);
 }
 
 .dashboard-page {
-  --dash-primary: var(--hl-primary, #262b4f);
+  --dash-primary: var(--hl-primary, var(--hl-primary));
   --dash-primary-strong: var(--hl-primary-strong, #1e2340);
   --dash-primary-soft: var(--hl-primary-soft, #e9ebef);
-  --dash-page: var(--hl-page, #f5f5f6);
+  --dash-page: var(--hl-page, var(--hl-page));
   --dash-surface: var(--hl-surface, #ffffff);
-  --dash-subtle: var(--hl-surface-subtle, #f8f9fa);
-  --dash-text: var(--hl-text, #1f2028);
-  --dash-secondary: var(--hl-text-secondary, #5e6066);
+  --dash-subtle: var(--hl-surface-subtle, var(--hl-surface-subtle));
+  --dash-text: var(--hl-text, var(--hl-text));
+  --dash-secondary: var(--hl-text-secondary, var(--hl-text-secondary));
   --dash-muted: var(--hl-text-muted, #87898e);
-  --dash-border: var(--hl-border, #e5e6e8);
+  --dash-border: var(--hl-border, var(--hl-border));
   --dash-water: var(--hl-water, #4e7f93);
   --dash-water-soft: var(--hl-water-soft, #e9f1f5);
   --dash-sleep: var(--hl-sleep, #7c79a3);
@@ -207,7 +207,7 @@
   align-items: center;
   gap: 12px;
   margin: 0;
-  color: #ffffff;
+  color: var(--hl-on-dark);
   font-size: clamp(28px, 3vw, 39px);
   font-weight: 750;
   letter-spacing: -0.045em;
@@ -386,13 +386,13 @@
   border-radius: 18px;
   background: var(--dash-surface);
   box-shadow: var(--hl-shadow-sm, 0 2px 8px rgb(31 34 44 / 4%));
-  transition: transform var(--hl-motion-normal, 220ms ease), box-shadow var(--hl-motion-normal, 220ms ease), border-color var(--hl-motion-normal, 220ms ease);
+  transition: transform var(--hl-dur) var(--hl-ease), box-shadow var(--hl-dur) var(--hl-ease), border-color var(--hl-dur) var(--hl-ease);
 }
 
 .metric-card:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--metric-accent) 30%, var(--dash-border));
-  box-shadow: var(--hl-shadow-md, 0 10px 28px rgb(31 34 44 / 7%));
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--metric-accent) 26%, var(--dash-border));
+  box-shadow: 0 6px 16px rgb(31 34 44 / 5%);
 }
 
 .metric-calories { --metric-accent: var(--dash-nutrition); --metric-soft: var(--dash-nutrition-soft); }
@@ -613,7 +613,7 @@
   border: 1px solid var(--dash-primary);
   border-radius: 12px;
   background: var(--dash-primary);
-  color: #ffffff;
+  color: var(--hl-on-dark);
   font-size: 11px;
   font-weight: 750;
   transition: background-color var(--hl-motion-fast, 150ms ease), border-color var(--hl-motion-fast, 150ms ease), transform var(--hl-motion-fast, 150ms ease), box-shadow var(--hl-motion-fast, 150ms ease);
@@ -1339,7 +1339,7 @@
   margin-top: 12px;
   overflow: hidden;
   border-radius: 20px;
-  background: var(--dash-border, #e5e6e8);
+  background: var(--dash-border, var(--hl-border));
 }
 
 .metric-progress-fill {
@@ -1529,7 +1529,7 @@
 }
 
 :host-context(html[data-theme='dark']) .metric-progress-track {
-  background: #33353a;
+  background: var(--hl-text);
 }
 
 /* Responsive - Tablets */
@@ -1680,8 +1680,8 @@
 }
 
 .metric-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 30px rgb(26 29 38 / 8%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgb(26 29 38 / 5%);
 }
 
 .metric-icon {
@@ -1931,8 +1931,8 @@
 .calories-bar,
 .calories-fill,
 .bar-calories {
-  --bar-color: linear-gradient(180deg, #9ba5ba, #363e64);
-  background: linear-gradient(180deg, #9ba5ba, #363e64);
+  --bar-color: linear-gradient(180deg, #9ba5ba, var(--hl-primary));
+  background: linear-gradient(180deg, #9ba5ba, var(--hl-primary));
 }
 
 .water-bar,
@@ -2342,7 +2342,7 @@
 .dashboard-page .section-header h2,
 .dashboard-page .panel-header h2 {
   margin: 0;
-  color: var(--dash-text, #21232b);
+  color: var(--dash-text, var(--hl-text));
   font-size: clamp(19px, 1.55vw, 23px);
   font-weight: 780;
   letter-spacing: -0.035em;
@@ -2364,7 +2364,7 @@
 .dashboard-page .dashboard-panel {
   min-width: 0;
   padding: clamp(19px, 2vw, 26px);
-  border: 1px solid var(--dash-border, #e3e5e8);
+  border: 1px solid var(--dash-border, var(--hl-border));
   border-radius: 20px;
   background: var(--dash-surface, #ffffff);
   box-shadow: 0 7px 22px rgb(31 34 44 / 4%);
@@ -2399,7 +2399,7 @@
 }
 
 .dashboard-page .chart-summary strong {
-  color: var(--dash-text, #21232b);
+  color: var(--dash-text, var(--hl-text));
   font-size: 23px;
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -2456,14 +2456,14 @@
   min-height: 0;
   flex: 0 0 auto;
   border-radius: 999px;
-  background: linear-gradient(180deg, #a6aebf 0%, #363e64 100%);
+  background: linear-gradient(180deg, #a6aebf 0%, var(--hl-primary) 100%);
   box-shadow: 0 3px 9px rgb(54 62 100 / 16%);
   transition: height 300ms ease;
 }
 
 .dashboard-page .bar-day {
   align-self: start;
-  color: var(--dash-muted, #85888e);
+  color: var(--dash-muted, var(--hl-text-secondary));
   font-size: 10px;
   font-weight: 650;
   line-height: 1.2;
@@ -2475,7 +2475,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 12px;
-  color: var(--dash-muted, #85888e);
+  color: var(--dash-muted, var(--hl-text-secondary));
   font-size: 10px;
 }
 
@@ -2488,7 +2488,7 @@
 }
 
 .dashboard-page .calories-legend {
-  background: #363e64;
+  background: var(--hl-primary);
 }
 
 /* Weekly water and cardio */
@@ -2576,7 +2576,7 @@
   gap: 10px;
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid var(--dash-border, #e3e5e8);
+  border-top: 1px solid var(--dash-border, var(--hl-border));
 }
 
 .dashboard-page .activity-chart-footer > div {
@@ -2584,13 +2584,13 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  color: var(--dash-muted, #85888e);
+  color: var(--dash-muted, var(--hl-text-secondary));
   font-size: 10px;
 }
 
 .dashboard-page .activity-chart-footer strong {
   margin-left: auto;
-  color: var(--dash-text, #21232b);
+  color: var(--dash-text, var(--hl-text));
   font-size: 12px;
   font-weight: 800;
 }
@@ -2624,7 +2624,7 @@
 
 .dashboard-page .macro-chart-panel h3 {
   margin: 0;
-  color: var(--dash-text, #21232b);
+  color: var(--dash-text, var(--hl-text));
   font-size: 16px;
   font-weight: 750;
 }
@@ -2663,7 +2663,7 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  color: var(--dash-text, #21232b);
+  color: var(--dash-text, var(--hl-text));
 }
 
 .dashboard-page .donut-chart-center strong {
@@ -2673,7 +2673,7 @@
 }
 
 .dashboard-page .donut-chart-center span {
-  color: var(--dash-muted, #85888e);
+  color: var(--dash-muted, var(--hl-text-secondary));
   font-size: 10px;
 }
 
@@ -2681,7 +2681,7 @@
   display: grid;
   gap: 9px;
   padding-top: 13px;
-  border-top: 1px solid var(--dash-border, #e3e5e8);
+  border-top: 1px solid var(--dash-border, var(--hl-border));
 }
 
 .dashboard-page .macro-legend-item {
@@ -2694,7 +2694,7 @@
 }
 
 .dashboard-page .macro-legend-item strong {
-  color: var(--dash-text, #21232b);
+  color: var(--dash-text, var(--hl-text));
   font-size: 11px;
 }
 
@@ -2726,7 +2726,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 19px 16px;
-  border: 1px solid var(--dash-border, #e3e5e8);
+  border: 1px solid var(--dash-border, var(--hl-border));
   border-radius: 18px;
   background: var(--dash-surface, #ffffff);
   box-shadow: 0 7px 22px rgb(31 34 44 / 4%);
@@ -2754,7 +2754,7 @@
 }
 
 .dashboard-page .macro-detail-card > strong {
-  color: var(--dash-text, #21232b);
+  color: var(--dash-text, var(--hl-text));
   font-size: clamp(23px, 2vw, 31px);
   font-weight: 800;
   letter-spacing: -0.05em;
@@ -2762,7 +2762,7 @@
 
 .dashboard-page .macro-detail-card > strong small {
   margin-left: 3px;
-  color: var(--dash-muted, #85888e);
+  color: var(--dash-muted, var(--hl-text-secondary));
   font-size: 12px;
   font-weight: 650;
 }
@@ -2771,7 +2771,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--dash-muted, #85888e);
+  color: var(--dash-muted, var(--hl-text-secondary));
   font-size: 10px;
   line-height: 1.45;
 }
@@ -2813,7 +2813,7 @@
   gap: 12px;
   min-width: 0;
   padding: 11px 12px;
-  border: 1px solid var(--dash-border, #e3e5e8);
+  border: 1px solid var(--dash-border, var(--hl-border));
   border-radius: 14px;
   background: var(--dash-subtle, #f7f7f8);
 }
@@ -2838,7 +2838,7 @@
 
 .dashboard-page .logged-meal-info strong {
   overflow: hidden;
-  color: var(--dash-text, #21232b);
+  color: var(--dash-text, var(--hl-text));
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2846,7 +2846,7 @@
 
 .dashboard-page .logged-meal-info span,
 .dashboard-page .logged-meal-calories span {
-  color: var(--dash-muted, #85888e);
+  color: var(--dash-muted, var(--hl-text-secondary));
   font-size: 10px;
 }
 
@@ -2889,7 +2889,7 @@
   gap: 11px;
   min-width: 0;
   padding: 13px;
-  border: 1px solid var(--dash-border, #e3e5e8);
+  border: 1px solid var(--dash-border, var(--hl-border));
   border-radius: 14px;
   background: var(--dash-subtle, #f7f7f8);
 }
@@ -2914,12 +2914,12 @@
 }
 
 .dashboard-page .goal-row-copy > strong {
-  color: var(--dash-text, #21232b);
+  color: var(--dash-text, var(--hl-text));
   font-size: 12px;
 }
 
 .dashboard-page .goal-row-copy > small {
-  color: var(--dash-muted, #85888e);
+  color: var(--dash-muted, var(--hl-text-secondary));
   font-size: 10px;
 }
 
@@ -2930,7 +2930,7 @@
   margin-top: 3px;
   overflow: hidden;
   border-radius: 99px;
-  background: var(--dash-border, #e3e5e8);
+  background: var(--dash-border, var(--hl-border));
 }
 
 .dashboard-page .goal-progress-fill {
@@ -2941,13 +2941,13 @@
 }
 
 .dashboard-page .goal-percentage {
-  color: var(--dash-text, #21232b);
+  color: var(--dash-text, var(--hl-text));
   font-size: 12px;
   white-space: nowrap;
 }
 
 .dashboard-page .goal-row-arrow {
-  color: var(--dash-muted, #85888e);
+  color: var(--dash-muted, var(--hl-text-secondary));
 }
 
 /* Quick actions */
@@ -2964,10 +2964,10 @@
   min-width: 0;
   min-height: 68px;
   padding: 12px 14px;
-  border: 1px solid var(--dash-border, #e3e5e8);
+  border: 1px solid var(--dash-border, var(--hl-border));
   border-radius: 15px;
   background: var(--dash-surface, #ffffff);
-  color: var(--dash-text, #21232b);
+  color: var(--dash-text, var(--hl-text));
   font-size: 12px;
   font-weight: 700;
   transition: transform 180ms ease, box-shadow 180ms ease;
@@ -2991,7 +2991,7 @@
 
 .dashboard-page .quick-action-arrow {
   margin-left: auto;
-  color: var(--dash-muted, #85888e);
+  color: var(--dash-muted, var(--hl-text-secondary));
 }
 
 /* Responsive */
@@ -3120,7 +3120,34 @@
 .workout-today-body h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;color:var(--dash-text)}
 .workout-today-meta{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--dash-secondary)}
 .workout-today-link{flex:0 0 auto;padding:9px 16px;border:1px solid var(--dash-border);border-radius:999px;color:var(--dash-primary);font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
-:host-context(html[data-theme='dark']) .workout-today{background:#1c1d21;border-color:#33353a}
+:host-context(html[data-theme='dark']) .workout-today{background:#1c1d21;border-color:var(--hl-text)}
 :host-context(html[data-theme='dark']) .workout-today-icon{background:#2a2c33}
 :host-context(html[data-theme='dark']) .workout-today-link{border-color:#3d3f45;color:#cfd6e6}
 @media (max-width:720px){.workout-today{align-items:flex-start;flex-wrap:wrap}.workout-today-link{width:100%;text-align:center}}
+
+
+/* Hero: a slow, low-contrast drift behind the copy. */
+.hero-aurora {
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(38% 55% at 26% 30%, rgb(124 136 196 / 24%), transparent 70%),
+    radial-gradient(44% 50% at 74% 68%, rgb(88 110 156 / 20%), transparent 72%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Panels lift the same 2px as the cards, with a softer shadow. */
+.dashboard-panel {
+  transition:
+    transform var(--hl-dur) var(--hl-ease),
+    box-shadow var(--hl-dur) var(--hl-ease),
+    border-color var(--hl-dur) var(--hl-ease);
+}
+
+.dashboard-panel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgb(26 29 38 / 5%);
+}

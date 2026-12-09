@@ -3,7 +3,7 @@
   display: block;
   width: 100%;
   min-height: 100vh;
-  color: #1d1f2e;
+  color: var(--hl-primary-strong);
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -57,9 +57,9 @@
   margin: 0 auto 14px;
 
   border-radius: 18px;
-  background: #e8eaf1;
+  background: var(--hl-border);
 
-  color: #2d3863;
+  color: var(--hl-primary);
   font-size: 35px;
   font-weight: bold;
 }
@@ -67,14 +67,14 @@
 .brand h1 {
   margin: 0;
 
-  color: #1d1f2e;
+  color: var(--hl-primary-strong);
   font-size: 30px;
   font-weight: 800;
   letter-spacing: -1px;
 }
 
 .brand h1 span {
-  color: #2d3863;
+  color: var(--hl-primary);
 }
 
 .brand p {
@@ -115,21 +115,21 @@
 }
 
 .tab.active {
-  background: #2d3863;
-  color: #ffffff;
+  background: var(--hl-primary);
+  color: var(--hl-on-dark);
 
   box-shadow: 0 4px 12px rgba(45, 56, 99, 0.2);
 }
 
 .tab:hover:not(.active) {
-  background: #e8eaf1;
+  background: var(--hl-border);
 }
 
 /* Form Heading */
 .auth-form h2 {
   margin: 0 0 8px;
 
-  color: #1d1f2e;
+  color: var(--hl-primary-strong);
   font-size: 25px;
   font-weight: 750;
 }
@@ -137,7 +137,7 @@
 .subtitle {
   margin: 0 0 25px;
 
-  color: #84878d;
+  color: var(--hl-text-secondary);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -167,8 +167,8 @@
 
   outline: none;
 
-  background: #ffffff;
-  color: #1d1f2e;
+  background: var(--hl-surface);
+  color: var(--hl-primary-strong);
 
   font-size: 14px;
 
@@ -180,7 +180,7 @@
 }
 
 .auth-form > input:focus {
-  border-color: #2d3863;
+  border-color: var(--hl-primary);
   box-shadow: 0 0 0 3px rgba(45, 56, 99, 0.1);
 }
 
@@ -206,12 +206,12 @@
 }
 
 .remember input {
-  accent-color: #2d3863;
+  accent-color: var(--hl-primary);
 }
 
 .form-options a,
 .switch-text a {
-  color: #2d3863;
+  color: var(--hl-primary);
   font-weight: 600;
 }
 
@@ -232,8 +232,8 @@
   border: none;
   border-radius: 11px;
 
-  background: linear-gradient(135deg, #3a4566, #242b45);
-  color: #ffffff;
+  background: linear-gradient(135deg, #3a4566, var(--hl-primary-strong));
+  color: var(--hl-on-dark);
 
   font-size: 15px;
   font-weight: 700;
@@ -252,7 +252,7 @@
 .switch-text {
   margin: 24px 0 0;
 
-  color: #84878d;
+  color: var(--hl-text-secondary);
   text-align: center;
   font-size: 13px;
 }

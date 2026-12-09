@@ -24,17 +24,17 @@
   </header>
 
   <!-- KPI ROW -->
-  <section class="analytics-section">
+  <section class="analytics-section" hlReveal>
     <div class="kpi-grid">
 
-      <article class="kpi-card kpi-calories">
+      <article class="kpi-card kpi-calories" hlReveal [hlRevealDelay]="0">
         <div class="kpi-top">
           <span class="kpi-icon" aria-hidden="true">🔥</span>
           <span class="kpi-label">{{ t('anaAvgCalories') }}</span>
         </div>
 
         <div class="kpi-value">
-          <strong>{{ summary.avgCalories }}</strong>
+          <strong class="hl-primary-metric" [hlCountUp]="summary.avgCalories"></strong>
           <span>{{ t('unitKcal') }}</span>
         </div>
 
@@ -53,7 +53,7 @@
         </div>
       </article>
 
-      <article class="kpi-card kpi-water">
+      <article class="kpi-card kpi-water" hlReveal [hlRevealDelay]="40">
         <div class="kpi-top">
           <span class="kpi-icon" aria-hidden="true">💧</span>
           <span class="kpi-label">{{ t('anaAvgWater') }}</span>
@@ -79,7 +79,7 @@
         </div>
       </article>
 
-      <article class="kpi-card kpi-sleep">
+      <article class="kpi-card kpi-sleep" hlReveal [hlRevealDelay]="80">
         <div class="kpi-top">
           <span class="kpi-icon" aria-hidden="true">🌙</span>
           <span class="kpi-label">{{ t('anaAvgSleep') }}</span>
@@ -105,7 +105,7 @@
         </div>
       </article>
 
-      <article class="kpi-card kpi-weight">
+      <article class="kpi-card kpi-weight" hlReveal [hlRevealDelay]="120">
         <div class="kpi-top">
           <span class="kpi-icon" aria-hidden="true">⚖️</span>
           <span class="kpi-label">{{ t('anaWeight') }}</span>
@@ -135,7 +135,7 @@
   </section>
 
   <!-- DAILY CALORIES -->
-  <section class="analytics-section">
+  <section class="analytics-section" hlReveal>
     <article class="analytics-panel calories-panel">
 
       <div class="panel-header">
@@ -239,7 +239,7 @@
   </section>
 
   <!-- WATER + WEIGHT -->
-  <section class="analytics-section">
+  <section class="analytics-section" hlReveal>
     <div class="analytics-row">
 
       <article class="analytics-panel water-panel">
@@ -396,7 +396,7 @@
   </section>
 
   <!-- MACROS + CONSISTENCY -->
-  <section class="analytics-section">
+  <section class="analytics-section" hlReveal>
     <div class="analytics-row">
 
       <article class="analytics-panel macro-panel">

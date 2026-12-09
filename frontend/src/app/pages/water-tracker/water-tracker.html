@@ -22,6 +22,9 @@
         {{ errorMessage }}
       </div>
       <div class="message success-message" *ngIf="successMessage" role="status">
+        <svg class="success-check" viewBox="0 0 24 24" aria-hidden="true">
+          <path pathLength="100" d="M5 12.5 10 17.5 19 7.5"></path>
+        </svg>
         {{ successMessage }}
       </div>
 
@@ -32,7 +35,7 @@
 
       <ng-container *ngIf="!isLoading">
         <!-- Daily Overview -->
-        <section class="overview-card">
+        <section class="overview-card" hlReveal>
           <div class="overview-heading">
             <div>
               <h2>{{ t('waterDailyHydration') }}</h2>
@@ -48,7 +51,7 @@
               [attr.aria-valuenow]="progressPercentage"
               aria-valuemin="0"
               aria-valuemax="100"
-              [style.--progress]="progressPercentage + '%'"
+              [style.--progress]="ringProgress + '%'"
             >
               <div class="progress-circle-inner">
                 <span class="drop-icon">💧</span>
@@ -90,7 +93,7 @@
         </section>
 
         <!-- Quick Add -->
-        <section class="content-card quick-add-card">
+        <section class="content-card quick-add-card" hlReveal>
           <div class="section-heading">
             <div><span class="section-icon">➕</span><h2>{{ t('waterQuickAdd') }}</h2></div>
             <p>{{ t('waterQuickAddDescription') }}</p>
@@ -114,7 +117,7 @@
         </section>
 
         <!-- Statistics -->
-        <section class="statistics-grid">
+        <section class="statistics-grid" hlReveal>
           <article class="stat-card">
             <div class="stat-icon consumed-icon">💧</div>
             <span class="stat-label">{{ t('waterTodayIntake') }}</span>
@@ -136,7 +139,7 @@
         </section>
 
         <!-- {{ t('waterTodayLog') }} -->
-        <section class="content-card water-log-card">
+        <section class="content-card water-log-card" hlReveal>
           <div class="section-heading log-heading">
             <div><span class="section-icon">📝</span><h2>{{ t('waterTodayLog') }}</h2></div>
             <span class="entries-count">{{ todayEntries.length }} {{ t('waterEntries') }}</span>
@@ -161,7 +164,7 @@
         </section>
 
         <!-- Weekly Statistics -->
-        <section class="content-card weekly-card">
+        <section class="content-card weekly-card" hlReveal>
           <div class="section-heading">
             <div><span class="section-icon">📈</span><h2>{{ t('waterWeeklyStats') }}</h2></div>
             <p>{{ t('waterLastSevenDays') }}</p>
@@ -185,7 +188,7 @@
         </section>
 
         <!-- Reminders -->
-        <section class="content-card reminders-card">
+        <section class="content-card reminders-card" hlReveal>
           <div class="section-heading">
             <div><span class="section-icon">🔔</span><h2>{{ t('waterReminders') }}</h2></div>
             <p>{{ t('waterReminderDescription') }}</p>

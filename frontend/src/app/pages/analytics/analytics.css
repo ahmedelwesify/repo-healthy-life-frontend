@@ -2,20 +2,20 @@
   display: block;
   min-width: 0;
   min-height: 100%;
-  color: var(--hl-text, #1f2028);
+  color: var(--hl-text, var(--hl-text));
   font-family: var(--hl-font-sans, Inter, Arial, sans-serif);
 }
 
 .analytics-page {
-  --ana-primary: var(--hl-primary, #262b4f);
+  --ana-primary: var(--hl-primary, var(--hl-primary));
   --ana-primary-strong: var(--hl-primary-strong, #1e2340);
-  --ana-page: var(--hl-page, #f5f5f6);
+  --ana-page: var(--hl-page, var(--hl-page));
   --ana-surface: var(--hl-surface, #ffffff);
-  --ana-subtle: var(--hl-surface-subtle, #f8f9fa);
-  --ana-text: var(--hl-text, #1f2028);
-  --ana-secondary: var(--hl-text-secondary, #5e6066);
+  --ana-subtle: var(--hl-surface-subtle, var(--hl-surface-subtle));
+  --ana-text: var(--hl-text, var(--hl-text));
+  --ana-secondary: var(--hl-text-secondary, var(--hl-text-secondary));
   --ana-muted: var(--hl-text-muted, #87898e);
-  --ana-border: var(--hl-border, #e5e6e8);
+  --ana-border: var(--hl-border, var(--hl-border));
   --ana-water: var(--hl-water, #4e7f93);
   --ana-water-soft: var(--hl-water-soft, #e9f1f5);
   --ana-sleep: var(--hl-sleep, #7c79a3);
@@ -23,8 +23,8 @@
   --ana-activity: var(--hl-activity, #b2875b);
   --ana-activity-soft: var(--hl-activity-soft, #f5efe8);
 
-  --ana-line: #363e64;
-  --ana-line-area: color-mix(in srgb, #363e64 13%, transparent);
+  --ana-line: var(--hl-primary);
+  --ana-line-area: color-mix(in srgb, var(--hl-primary) 13%, transparent);
   --ana-weight-line: #6b6890;
   --ana-weight-area: color-mix(in srgb, #6b6890 12%, transparent);
 
@@ -186,7 +186,7 @@
   box-shadow: var(--hl-shadow-md, 0 10px 28px rgb(31 34 44 / 7%));
 }
 
-.kpi-calories { --kpi-accent: #363e64; --kpi-soft: #eef0f5; }
+.kpi-calories { --kpi-accent: var(--hl-primary); --kpi-soft: #eef0f5; }
 .kpi-water { --kpi-accent: var(--ana-water); --kpi-soft: var(--ana-water-soft); }
 .kpi-sleep { --kpi-accent: var(--ana-sleep); --kpi-soft: var(--ana-sleep-soft); }
 .kpi-weight { --kpi-accent: var(--ana-activity); --kpi-soft: var(--ana-activity-soft); }
@@ -801,7 +801,7 @@
 
 :host-context(html[data-theme='dark']) .kpi-calories {
   --kpi-accent: #b3bad6;
-  --kpi-soft: #252730;
+  --kpi-soft: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .kpi-delta.up {
