@@ -469,7 +469,7 @@ readonly exercises: CardioExercise[] = [
   target: 'Cardiovascular Fitness & Lower Body',
   difficulty: 'Beginner',
   duration: '15–30 min',
-  image: '',
+  image: 'assets/exercises/Incline_Walking.jpg',
 },
 {
   id: 4,
@@ -649,7 +649,7 @@ readonly exercises: CardioExercise[] = [
   target: 'Legs & Core',
   difficulty: 'Intermediate',
   duration: '5–10 min',
-  image: '',
+  image: 'assets/exercises/High_Knees.jpg',
 },
 {
   id: 20,
@@ -660,7 +660,7 @@ readonly exercises: CardioExercise[] = [
   target: 'Hamstrings & Cardiovascular Fitness',
   difficulty: 'Beginner',
   duration: '5–10 min',
-  image: '',
+  image: 'assets/exercises/Butt_Kicks.jpg',
 },
 {
   id: 21,
@@ -682,7 +682,7 @@ readonly exercises: CardioExercise[] = [
   target: 'Glutes & Legs',
   difficulty: 'Intermediate',
   duration: '5–15 min',
-  image: '',
+  image: 'assets/exercises/Skater_Jumps.jpg',
 },
 {
   id: 23,
