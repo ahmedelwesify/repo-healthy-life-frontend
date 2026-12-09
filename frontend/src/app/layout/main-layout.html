@@ -153,6 +153,19 @@
         <span>{{ translation.translate('analytics') }}</span>
       </a>
 
+
+      <!-- Medical: lab result reading, vitals, medicine guide -->
+      <a
+        class="nav-item"
+        routerLink="/medical"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="closeSidebar()"
+      >
+        <span class="nav-icon" aria-hidden="true"><hl-icon name="heart" /></span>
+        <span>{{ translation.translate('navMedical') }}</span>
+      </a>
+
     </nav>
 
 

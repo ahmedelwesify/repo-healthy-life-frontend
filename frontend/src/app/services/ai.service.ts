@@ -270,6 +270,149 @@ export interface FoodPrediction {
   swaps?: FoodSwap[];
 }
 
+
+/** One marker in a lab report, as POST /v1/labs/read returns it. */
+export interface LabValue {
+  id: string;
+  name_en: string;
+  name_ar: string;
+  value: number;
+  unit: string;
+  range_low: number | null;
+  range_high: number | null;
+  range_text: string;
+  /** low, normal, high, or check when the printed unit could not be converted. */
+  status: string;
+  label_en: string;
+  label_ar: string;
+  explanation_en: string;
+  explanation_ar: string;
+  /** True when the range came from the report itself, not the built-in one. */
+  range_from_report: boolean;
+  converted_from?: string | null;
+}
+
+/** Body of POST /v1/labs/read and /v1/labs/read-text. */
+export interface LabReport {
+  /** ok, needs_text (a photo we could not read) or empty (no numbers found). */
+  status: string;
+  source: string;
+  values: LabValue[];
+  out_of_range: string[];
+  out_of_range_count?: number;
+  read_count?: number;
+  unread_lines?: number;
+  summary_ar: string;
+  summary_en: string;
+  not_medical_advice: boolean;
+  disclaimer_ar: string;
+  disclaimer_en: string;
+  next_steps_ar: string;
+  next_steps_en: string;
+}
+
+/** One reading the app sends to POST /v1/vitals/analyze. */
+export interface VitalsReadingIn {
+  kind: 'blood_pressure' | 'blood_sugar' | 'weight';
+  date: string;
+  systolic?: number;
+  diastolic?: number;
+  value?: number;
+  context?: 'fasting' | 'after_meal' | 'random';
+}
+
+export interface VitalsPoint {
+  date: string;
+  systolic?: number | null;
+  diastolic?: number | null;
+  value?: number | null;
+  context?: string | null;
+}
+
+/** One metric in the vitals read. */
+export interface VitalsMetric {
+  kind: string;
+  title_ar: string;
+  title_en: string;
+  unit: string;
+  count: number;
+  latest: Record<string, number | string | null>;
+  average?: Record<string, number>;
+  change?: number;
+  slope_per_week: number | null;
+  /** improving, stable, worsening, up, down or no_trend. */
+  direction: string;
+  bmi?: number | null;
+  category: { key: string; label_ar: string; label_en: string; severity: string };
+  summary_ar: string;
+  summary_en: string;
+  points: VitalsPoint[];
+  urgent?: boolean;
+}
+
+/** Body of POST /v1/vitals/analyze. */
+export interface VitalsRead {
+  status: string;
+  metrics: VitalsMetric[];
+  headline_ar: string;
+  headline_en: string;
+  attention_ar: string[];
+  attention_en: string[];
+  needs_doctor_now: boolean;
+  not_medical_advice: boolean;
+  disclaimer_ar: string;
+  disclaimer_en: string;
+  skipped?: number;
+}
+
+/** One over-the-counter option in the medicine guide. */
+export interface MedicineOption {
+  generic_en: string;
+  generic_ar: string;
+  brands: string[];
+  form_en: string;
+  form_ar: string;
+  uses_en: string;
+  uses_ar: string;
+  cautions_en: string;
+  cautions_ar: string;
+  otc: boolean;
+}
+
+export interface MedicineNeed {
+  id: string;
+  title_en: string;
+  title_ar: string;
+  options: MedicineOption[];
+  doctor_if_en: string[];
+  doctor_if_ar: string[];
+  note_en: string;
+  note_ar: string;
+}
+
+/** Body of POST /v1/medicines/guide. */
+export interface MedicineGuide {
+  /** ok, referral (needs a doctor) or no_match. */
+  status: string;
+  query: string;
+  needs: MedicineNeed[];
+  safety_ar: string;
+  safety_en: string;
+  pharmacist_note_ar: string;
+  pharmacist_note_en: string;
+  disclaimer_ar: string;
+  disclaimer_en: string;
+  not_prescriptive: boolean;
+  no_doses: boolean;
+  referral_ar?: string;
+  referral_en?: string;
+  doctor_advice_ar?: string;
+  doctor_advice_en?: string;
+  message_ar?: string;
+  message_en?: string;
+  suggestions?: { id: string; title_ar: string; title_en: string }[];
+}
+
 /**
  * Talks to the Python FastAPI AI service (AI_BASE, from config/app-config).
  *
@@ -386,6 +529,53 @@ export class AiService {
   /** Suggestion chips for an empty conversation. */
   chatTopics(): Observable<{ topics: string[] }> {
     return this.http.get<{ topics: string[] }>(`${this.baseUrl}/v1/chat/topics`);
+  }
+
+  /**
+   * Reads a lab result the person uploaded.
+   *
+   * The service answers `needs_text` when a photo has no readable text, so the
+   * card then asks for the values to be typed instead of guessing a number.
+   */
+  readLabFile(file: File, sex?: 'male' | 'female' | null): Observable<LabReport> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    form.append('lang', 'ar');
+
+    if (sex) {
+      form.append('sex', sex);
+    }
+
+    return this.http.post<LabReport>(`${this.baseUrl}/v1/labs/read`, form);
+  }
+
+  /** The same read, from values the person typed instead of a file. */
+  readLabText(text: string, sex?: 'male' | 'female' | null): Observable<LabReport> {
+    return this.http.post<LabReport>(`${this.baseUrl}/v1/labs/read-text`, {
+      text,
+      lang: 'ar',
+      sex: sex ?? null,
+    });
+  }
+
+  /** The direction of a run of blood pressure, sugar and weight readings. */
+  analyzeVitals(request: {
+    readings: VitalsReadingIn[];
+    height_cm?: number | null;
+    goal?: string | null;
+  }): Observable<VitalsRead> {
+    return this.http.post<VitalsRead>(`${this.baseUrl}/v1/vitals/analyze`, {
+      ...request,
+      lang: 'ar',
+    });
+  }
+
+  /** Common over-the-counter options for a symptom or a need. */
+  medicineGuide(query: string): Observable<MedicineGuide> {
+    return this.http.post<MedicineGuide>(`${this.baseUrl}/v1/medicines/guide`, {
+      query,
+      lang: 'ar',
+    });
   }
 
   /**

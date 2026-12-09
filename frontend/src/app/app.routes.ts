@@ -80,6 +80,13 @@ children: [
   },
 
   {
+    path: 'medical',
+    title: 'Medical · Healthy Life',
+    loadComponent: () =>
+      import('./pages/medical/medical').then((m) => m.Medical),
+  },
+
+  {
     path: 'profile',
     title: 'Profile · Healthy Life',
     loadComponent: () =>

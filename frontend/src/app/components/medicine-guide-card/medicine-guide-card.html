@@ -1,0 +1,92 @@
+<section class="med-card" id="medicine-guide">
+  <div class="card-head">
+    <div>
+      <h2>{{ t('medTitle') }}</h2>
+      <p>{{ t('medIntro') }}</p>
+    </div>
+    <span class="card-head-icon" aria-hidden="true"><hl-icon name="leaf" [size]="22" /></span>
+  </div>
+
+  <!-- The rule of the feature, on screen from the start. -->
+  <p class="safety-strip" role="note">
+    <span class="safety-icon" aria-hidden="true"><hl-icon name="warning" [size]="16" /></span>
+    <span>{{ t('medSafety') }}</span>
+  </p>
+
+  <p class="offline-note" *ngIf="!configured">{{ t('medicalAiOffline') }}</p>
+
+  <div class="search-row">
+    <label class="sr-only" for="med-query">{{ t('medTitle') }}</label>
+    <input
+      id="med-query"
+      type="text"
+      maxlength="300"
+      [(ngModel)]="query"
+      [placeholder]="t('medPlaceholder')"
+      (keyup.enter)="search()" />
+    <button type="button" class="primary" [disabled]="!canSearch" (click)="search()">
+      <span *ngIf="isLoading" class="spinner" aria-hidden="true"></span>
+      {{ isLoading ? t('medSearching') : t('medSearch') }}
+    </button>
+  </div>
+
+  <div class="chips">
+    <button type="button" class="chip-button" *ngFor="let chip of chips" (click)="useChip(chip)">{{ t(chip.key) }}</button>
+  </div>
+
+  <p class="error" *ngIf="errorKey" role="alert">{{ t(errorKey) }}</p>
+
+  <!-- Referral: this one needs a doctor -->
+  <div class="referral" *ngIf="result && result.status === 'referral'" role="alert">
+    <strong>{{ t('medReferralTitle') }}</strong>
+    <p>{{ pick(result.referral_ar || '', result.referral_en || '') }}</p>
+    <p class="referral-advice">{{ pick(result.doctor_advice_ar || '', result.doctor_advice_en || '') }}</p>
+  </div>
+
+  <!-- No match -->
+  <div class="no-match" *ngIf="result && result.status === 'no_match'">
+    <p>{{ pick(result.message_ar || '', result.message_en || '') }}</p>
+    <div class="chips" *ngIf="result.suggestions?.length">
+      <button type="button" class="chip-button" *ngFor="let suggestion of result.suggestions" (click)="suggestionQuery(suggestion)">
+        {{ suggestionTitle(suggestion) }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Options -->
+  <div class="needs" *ngIf="result && result.status === 'ok'">
+    <article class="need" *ngFor="let need of result.needs">
+      <h3>{{ needTitle(need) }}</h3>
+
+      <div class="option" *ngFor="let option of need.options">
+        <div class="option-head">
+          <span class="generic">{{ genericName(option) }}</span>
+          <span class="form">{{ formOf(option) }}</span>
+        </div>
+        <p class="uses">{{ usesOf(option) }}</p>
+        <p class="brands" *ngIf="option.brands.length">
+          <span class="brands-label">{{ t('medBrands') }}</span>
+          {{ option.brands.join(' · ') }}
+        </p>
+        <p class="cautions">
+          <span class="cautions-label">{{ t('medCautions') }}</span>
+          {{ cautionsOf(option) }}
+        </p>
+      </div>
+
+      <div class="doctor-if" *ngIf="doctorIf(need).length">
+        <strong>{{ t('medDoctorIf') }}</strong>
+        <ul>
+          <li *ngFor="let line of doctorIf(need)">{{ line }}</li>
+        </ul>
+      </div>
+
+      <p class="need-note" *ngIf="needNote(need)">{{ needNote(need) }}</p>
+    </article>
+
+    <p class="pharmacist">
+      <span class="pharmacist-icon" aria-hidden="true"><hl-icon name="info" [size]="15" /></span>
+      <span>{{ pick(result.pharmacist_note_ar, result.pharmacist_note_en) }}</span>
+    </p>
+  </div>
+</section>

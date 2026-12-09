@@ -1,0 +1,156 @@
+<section class="vitals-card" id="vitals">
+  <div class="card-head">
+    <div>
+      <h2>{{ t('vitalsTitle') }}</h2>
+      <p>{{ t('vitalsIntro') }}</p>
+    </div>
+    <span class="card-head-icon" aria-hidden="true"><hl-icon name="heart" [size]="22" /></span>
+  </div>
+
+  <!-- The safety line stays on screen whether or not there is a read yet. -->
+  <p class="safety-strip" role="note">
+    <span class="safety-icon" aria-hidden="true"><hl-icon name="warning" [size]="16" /></span>
+    <span>{{ t('vitalsSafety') }}</span>
+  </p>
+
+  <p class="offline-note" *ngIf="!configured">{{ t('medicalAiOffline') }}</p>
+
+  <!-- Add a reading -->
+  <div class="add-panel">
+    <div class="field">
+      <label for="vitals-kind">{{ t('vitalsKind') }}</label>
+      <select id="vitals-kind" [(ngModel)]="kind">
+        <option value="blood_pressure">{{ t('vitalsKind_blood_pressure') }}</option>
+        <option value="blood_sugar">{{ t('vitalsKind_blood_sugar') }}</option>
+        <option value="weight">{{ t('vitalsKind_weight') }}</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="vitals-date">{{ t('vitalsDate') }}</label>
+      <input id="vitals-date" type="date" [(ngModel)]="date" />
+    </div>
+
+    <ng-container *ngIf="kind === 'blood_pressure'">
+      <div class="field">
+        <label for="vitals-sys">{{ t('vitalsSystolic') }}</label>
+        <input id="vitals-sys" type="number" inputmode="numeric" min="60" max="300" [(ngModel)]="systolic" placeholder="120" />
+      </div>
+      <div class="field">
+        <label for="vitals-dia">{{ t('vitalsDiastolic') }}</label>
+        <input id="vitals-dia" type="number" inputmode="numeric" min="30" max="200" [(ngModel)]="diastolic" placeholder="80" />
+      </div>
+    </ng-container>
+
+    <div class="field" *ngIf="kind !== 'blood_pressure'">
+      <label for="vitals-value">{{ kind === 'weight' ? t('vitalsWeight') : t('vitalsValue') }} ({{ unit }})</label>
+      <input id="vitals-value" type="number" inputmode="decimal" step="0.1" [(ngModel)]="value" [placeholder]="kind === 'weight' ? '78' : '100'" />
+    </div>
+
+    <div class="field" *ngIf="kind === 'blood_sugar'">
+      <label for="vitals-context">{{ t('vitalsContext') }}</label>
+      <select id="vitals-context" [(ngModel)]="context">
+        <option value="fasting">{{ t('vitalsContext_fasting') }}</option>
+        <option value="after_meal">{{ t('vitalsContext_after_meal') }}</option>
+        <option value="random">{{ t('vitalsContext_random') }}</option>
+      </select>
+    </div>
+
+    <button type="button" class="primary" [disabled]="!canSave" (click)="addReading()">
+      <span class="button-icon" aria-hidden="true"><hl-icon name="plus" [size]="15" /></span>
+      {{ t('vitalsSave') }}
+    </button>
+  </div>
+
+  <!-- Charts -->
+  <div class="charts">
+    <figure class="chart-box" *ngIf="bpChart as chart">
+      <figcaption>
+        <span>{{ t('vitalsKind_blood_pressure') }}</span>
+        <span class="chart-range">{{ chart.min | number: '1.0-0' }} – {{ chart.max | number: '1.0-0' }} mmHg</span>
+      </figcaption>
+      <svg class="chart-svg" [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height" role="img" [attr.aria-label]="t('vitalsKind_blood_pressure')">
+        <line class="grid" [attr.x1]="0" [attr.y1]="chart.height / 2" [attr.x2]="chart.width" [attr.y2]="chart.height / 2" />
+        <path *ngFor="let line of chart.lines; let i = index" class="chart-line" [class.second]="i === 1" [attr.d]="line.path" fill="none" />
+      </svg>
+      <div class="chart-legend">
+        <span>{{ t('vitalsSystolic') }}</span>
+        <span>{{ t('vitalsDiastolic') }}</span>
+      </div>
+    </figure>
+
+    <figure class="chart-box" *ngIf="sugarChart as chart">
+      <figcaption>
+        <span>{{ t('vitalsKind_blood_sugar') }}</span>
+        <span class="chart-range">{{ chart.min | number: '1.0-0' }} – {{ chart.max | number: '1.0-0' }} mg/dL</span>
+      </figcaption>
+      <svg class="chart-svg" [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height" role="img" [attr.aria-label]="t('vitalsKind_blood_sugar')">
+        <path *ngFor="let line of chart.lines" class="chart-line" [attr.d]="line.path" fill="none" />
+      </svg>
+    </figure>
+
+    <figure class="chart-box" *ngIf="weightChart as chart">
+      <figcaption>
+        <span>{{ t('vitalsKind_weight') }}</span>
+        <span class="chart-range">{{ chart.min | number: '1.0-1' }} – {{ chart.max | number: '1.0-1' }} kg</span>
+      </figcaption>
+      <svg class="chart-svg" [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height" role="img" [attr.aria-label]="t('vitalsKind_weight')">
+        <path *ngFor="let line of chart.lines" class="chart-line" [attr.d]="line.path" fill="none" />
+      </svg>
+    </figure>
+  </div>
+
+  <p class="empty-note" *ngIf="!readings.length">{{ t('vitalsEmpty') }}</p>
+
+  <!-- Recent readings -->
+  <ul class="reading-list" *ngIf="recent.length">
+    <li *ngFor="let reading of recent">
+      <span class="reading-kind">{{ kindLabel(reading) }}</span>
+      <strong class="reading-value">{{ readingLabel(reading) }}</strong>
+      <span class="reading-date">{{ reading.date }}</span>
+      <button type="button" class="ghost danger" (click)="removeReading(reading.id)" [attr.aria-label]="t('vitalsDelete')">
+        <hl-icon name="trash" [size]="14" />
+      </button>
+    </li>
+  </ul>
+
+  <div class="read-row">
+    <button type="button" class="primary read-button" [disabled]="isAnalyzing || readings.length < 2" (click)="analyze()">
+      <span *ngIf="isAnalyzing" class="spinner" aria-hidden="true"></span>
+      {{ isAnalyzing ? t('vitalsReading') : t('vitalsRead') }}
+    </button>
+    <span class="hint">{{ t('vitalsReadHint') }}</span>
+  </div>
+
+  <p class="error" *ngIf="errorKey" role="alert">{{ t(errorKey) }}</p>
+
+  <!-- The read -->
+  <div class="read-result" *ngIf="read as result">
+    <p class="headline">{{ pick(result.headline_ar, result.headline_en) }}</p>
+
+    <p class="urgent" *ngIf="result.needs_doctor_now" role="alert">
+      <span aria-hidden="true"><hl-icon name="warning" [size]="16" /></span>
+      {{ t('vitalsSeeDoctorNow') }}
+    </p>
+
+    <div class="metric" *ngFor="let metric of result.metrics">
+      <div class="metric-head">
+        <span class="metric-title">{{ metricTitle(metric) }}</span>
+        <span class="chip" [class]="'chip ' + directionClass(metric)">{{ t(directionKey(metric)) }}</span>
+      </div>
+      <p class="metric-summary">{{ metricSummary(metric) }}</p>
+      <p class="metric-category" *ngIf="metric.category.label_en">
+        {{ metricLabel(metric) }}<span *ngIf="metric.bmi"> · BMI {{ metric.bmi }}</span>
+      </p>
+    </div>
+
+    <div class="attention" *ngIf="result.attention_ar.length || result.attention_en.length">
+      <strong>{{ t('vitalsAttention') }}</strong>
+      <ul>
+        <li *ngFor="let line of (translation.language() === 'ar' ? result.attention_ar : result.attention_en)">{{ line }}</li>
+      </ul>
+    </div>
+
+    <p class="disclaimer">{{ pick(result.disclaimer_ar, result.disclaimer_en) }}</p>
+  </div>
+</section>
