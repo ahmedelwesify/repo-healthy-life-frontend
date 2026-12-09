@@ -84,6 +84,12 @@
               <p class="goal-reached" *ngIf="dailyGoalMl > 0 && consumedMl >= dailyGoalMl">
                 {{ t('waterGoalReached') }}
               </p>
+
+              <div class="ai-target" *ngIf="aiTarget">
+                <span class="detail-label">{{ t('waterAiTarget') }}</span>
+                <strong dir="ltr">{{ aiTarget.total_water_target_liters_day | number:'1.1-1' }} L</strong>
+                <span class="ai-target-hint">{{ t('waterAiTargetHint') }}</span>
+              </div>
               <p class="profile-warning" *ngIf="dailyGoalMl === 0">
                 Complete your profile and add your current weight to calculate
                 your daily water target.

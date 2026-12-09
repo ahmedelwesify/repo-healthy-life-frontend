@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription, TimeoutError, catchError, finalize, of, timeout } from 'rxjs';
 
-import { AiService, FoodPrediction, FoodSuggestion } from '../../services/ai.service';
+import { AiService, FoodPrediction, FoodSuggestion, FoodSwap } from '../../services/ai.service';
 import { TranslationService } from '../../services/translation.service';
 import { trackByIdentity } from '../../shared/track-by';
 
@@ -388,6 +388,27 @@ export class FoodPhotoCard implements OnDestroy {
 
     if (DISH_IDS.includes(normalized)) return normalized;
     return DISH_ALIASES[normalized] ?? null;
+  }
+
+  /** Keeps the swap rows stable: a suggestion is identified by its dish. */
+  trackBySwap(_index: number, swap: FoodSwap): string {
+    return swap.to_dish ?? swap.to_name;
+  }
+
+  /**
+   * What one swap saves on the plate in the photo, not per 100 g: the service
+   * reports the saving per 100 g, so it is scaled to the estimated portion.
+   */
+  plateSaving(swap: FoodSwap): number {
+    const portion = Number(this.result?.estimated_portion_g);
+
+    if (!Number.isFinite(portion) || portion <= 0) {
+      return 0;
+    }
+
+    const saved = (Number(swap.kcal_saved_per_100g) * portion) / 100;
+
+    return Number.isFinite(saved) && saved > 0 ? Math.round(saved) : 0;
   }
 
   percent(confidence: number): number {

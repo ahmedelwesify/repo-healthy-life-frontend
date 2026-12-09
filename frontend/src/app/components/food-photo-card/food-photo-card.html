@@ -139,6 +139,23 @@
       </div>
     </div>
 
+    <section class="result-swaps" *ngIf="result.swaps?.length">
+      <div class="swaps-head">
+        <span class="result-label">{{ t('foodPhotoSwaps') }}</span>
+        <span class="swaps-hint">{{ t('foodPhotoSwapsHint') }}</span>
+      </div>
+
+      <ul class="swaps-list">
+        <li class="swap-item" *ngFor="let swap of result.swaps; trackBy: trackBySwap">
+          <strong class="swap-name">{{ swap.to_name }}</strong>
+          <span class="swap-reason">{{ swap.reason }}</span>
+          <span class="swap-saving" *ngIf="plateSaving(swap) > 0" dir="ltr">
+            −{{ plateSaving(swap) }} kcal
+          </span>
+        </li>
+      </ul>
+    </section>
+
     <p class="result-limit">{{ result.estimate_limit }}</p>
     <p class="result-recipe" *ngIf="result.recipe_note">{{ result.recipe_note }}</p>
     <p class="result-source">

@@ -294,3 +294,53 @@
   line-height: 1.5;
   opacity: 0.75;
 }
+
+/* Lighter swaps the service suggests for the dish it recognised. */
+.result-swaps {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.swaps-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.swaps-hint {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.swaps-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swap-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--soft-bg, var(--hl-surface-subtle));
+  font-size: 13px;
+}
+
+.swap-reason {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.swap-saving {
+  margin-inline-start: auto;
+  font-weight: 700;
+}

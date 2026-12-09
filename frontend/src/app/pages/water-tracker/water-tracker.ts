@@ -7,6 +7,7 @@ import { HttpClient } from '@angular/common/http';
 import { API_BASE } from '../../config/app-config';
 import { TranslationService } from '../../services/translation.service';
 import { ProfileCacheService } from '../../services/profile-cache.service';
+import { AiService, WaterPrediction, WaterPredictionRequest } from '../../services/ai.service';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { trackByIdentity } from '../../shared/track-by';
 
@@ -55,6 +56,7 @@ export class WaterTracker implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly apiBase = API_BASE;
   private readonly profileCache = inject(ProfileCacheService);
+  private readonly ai = inject(AiService);
 
   constructor(
     private translation: TranslationService,
@@ -73,6 +75,13 @@ export class WaterTracker implements OnInit, OnDestroy {
 
   // Daily water goal is read from Profile (liters converted to ml).
   dailyGoalMl = 2500;
+
+  /**
+   * The AI service's suggested target, or null when the service is not
+   * configured, the profile has no weight or birth date, or the call failed.
+   * The block stays hidden in every one of those cases.
+   */
+  aiTarget: WaterPrediction | null = null;
 
   // بيانات الاستهلاك
   consumedMl = 0;
@@ -106,6 +115,7 @@ export class WaterTracker implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadSavedProfile();
+    this.loadAiTarget();
     this.loadReminderSettings();
     void this.loadWaterData();
     void this.refreshProfileCache();
@@ -165,6 +175,104 @@ export class WaterTracker implements OnInit, OnDestroy {
       this.dailyGoalMl = 2500;
       this.errorMessage = this.t('waterErrorProfileRead');
     }
+  }
+
+  /**
+   * Asks the AI service for a target built from this person's weight and age.
+   *
+   * The goal on the page is the one the user set in the profile; this is a
+   * second opinion next to it. A failure is silent on purpose: a page must not
+   * show an error for a suggestion that was never required.
+   */
+  private loadAiTarget(): void {
+    if (!this.ai.configured) {
+      return;
+    }
+
+    const request = this.aiTargetRequest();
+
+    if (!request) {
+      return;
+    }
+
+    this.ai.predictWater(request).subscribe({
+      next: (target) => {
+        const liters = Number(target?.total_water_target_liters_day);
+
+        if (!Number.isFinite(liters) || liters <= 0) {
+          return;
+        }
+
+        this.aiTarget = target;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.aiTarget = null;
+      },
+    });
+  }
+
+  /** Weight and age from the saved profile, in the units the service expects. */
+  private aiTargetRequest(): WaterPredictionRequest | null {
+    try {
+      const saved = localStorage.getItem('healthyLifeProfile');
+
+      if (!saved) {
+        return null;
+      }
+
+      const profile = JSON.parse(saved) as {
+        dateOfBirth?: string;
+        currentWeightKg?: number;
+        heightCm?: number;
+        gender?: number;
+      };
+
+      const weight = Number(profile.currentWeightKg);
+      const age = this.ageInYears(profile.dateOfBirth);
+
+      if (!Number.isFinite(weight) || weight < 20 || weight > 300 || age === null || age < 10 || age > 100) {
+        return null;
+      }
+
+      const height = Number(profile.heightCm);
+      const request: WaterPredictionRequest = {
+        weight_kg: weight,
+        age_years: age,
+        sex: profile.gender === 2 ? 'female' : 'male',
+      };
+
+      if (Number.isFinite(height) && height >= 50 && height <= 250) {
+        request.height_cm = height;
+      }
+
+      return request;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Whole years since a YYYY-MM-DD birth date, or null when it is unreadable. */
+  private ageInYears(dateOfBirth: string | undefined): number | null {
+    if (!dateOfBirth) {
+      return null;
+    }
+
+    const born = new Date(dateOfBirth);
+
+    if (Number.isNaN(born.getTime())) {
+      return null;
+    }
+
+    const today = new Date();
+    let age = today.getFullYear() - born.getFullYear();
+    const monthDiff = today.getMonth() - born.getMonth();
+
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < born.getDate())) {
+      age -= 1;
+    }
+
+    return age;
   }
 
   /** Load the signed-in user's water records from the backend. */

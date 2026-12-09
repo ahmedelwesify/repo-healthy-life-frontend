@@ -24,6 +24,40 @@ export interface FoodNutrition {
   sugar_g?: number | null;
 }
 
+/** One lighter alternative the food response suggests. */
+export interface FoodSwap {
+  from_dish: string;
+  /** Null when the suggestion is not a catalog dish. */
+  to_dish: string | null;
+  to_name: string;
+  reason: string;
+  /** Per 100 g, not for the portion on the plate. */
+  kcal_saved_per_100g: number;
+}
+
+/** Body of POST /water/predict. Weight and age are the only required fields. */
+export interface WaterPredictionRequest {
+  weight_kg: number;
+  age_years: number;
+  sex?: 'male' | 'female';
+  height_cm?: number;
+}
+
+/** Response of POST /water/predict: litres per day. */
+export interface WaterPrediction {
+  model: string;
+  /** Plain drinking water for the day, in litres. */
+  predicted_plain_water_intake_liters_day: number;
+  /** Everything the day needs, drinks and food included, in litres. */
+  total_water_target_liters_day: number;
+  range_liters_day: number[];
+  target_meaning?: string;
+  /** False when the service wants a clinician to look at it first. */
+  not_a_medical_requirement?: boolean;
+  status?: string;
+  cautions?: string[];
+}
+
 /** Response of POST /food/predict. */
 export interface FoodPrediction {
   model: string;
@@ -43,6 +77,12 @@ export interface FoodPrediction {
   calorie_source_url: string;
   recipe_note: string;
   estimate_limit: string;
+  /** ok, unsure or not_food. Missing on older service versions. */
+  status?: string;
+  /** True for anything but ok, so the card asks which dish it really was. */
+  needs_confirmation?: boolean;
+  /** Up to four lighter alternatives. Missing or empty when there are none. */
+  swaps?: FoodSwap[];
 }
 
 /**
@@ -95,5 +135,15 @@ export class AiService {
     // Never set Content-Type by hand here: the browser has to add the
     // multipart boundary, and a manual header breaks the upload.
     return this.http.post<FoodPrediction>(`${this.baseUrl}/food/predict`, form);
+  }
+
+  /**
+   * Estimates how much water this person needs in a day.
+   *
+   * The path has no /v1 prefix: /water/predict is the old service's route and is
+   * kept as a compatibility shim, so it must be called exactly as written.
+   */
+  predictWater(request: WaterPredictionRequest): Observable<WaterPrediction> {
+    return this.http.post<WaterPrediction>(`${this.baseUrl}/water/predict`, request);
   }
 }

@@ -2194,6 +2194,25 @@
   }
 }
 
+.ai-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--soft-bg, var(--hl-surface-subtle));
+}
+
+.ai-target strong { font-size: 15px; }
+
+.ai-target-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 /* One icon badge per card, in the same corner on every page. */
 .stat-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
 .stat-card, .content-card, .overview-card { position: relative; }
