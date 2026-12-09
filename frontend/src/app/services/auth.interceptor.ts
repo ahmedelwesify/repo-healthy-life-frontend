@@ -1,5 +1,6 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { catchError, throwError } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
@@ -13,7 +14,8 @@ const apiBase = environment.apiBase.replace(/\/+$/, '');
  * anything else the app loads keep their requests exactly as they were.
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  const token = inject(AuthService).getToken();
+  const auth = inject(AuthService);
+  const token = auth.getToken();
 
   if (!token || !request.url.startsWith(apiBase)) {
     return next(request);
@@ -23,5 +25,16 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   // strip a "Bearer " prefix if one ever appears so the header is never doubled.
   const authorization = `Bearer ${token.replace(/^Bearer\s+/i, '')}`;
 
-  return next(request.clone({ setHeaders: { Authorization: authorization } }));
+  return next(request.clone({ setHeaders: { Authorization: authorization } })).pipe(
+    catchError((error: unknown) => {
+      // The backend issues no refresh token, so an expired JWT cannot be
+      // renewed. Drop the dead session instead of leaving the app looking
+      // signed in while every request is rejected.
+      if (error instanceof HttpErrorResponse && error.status === 401) {
+        auth.logout();
+      }
+
+      return throwError(() => error);
+    }),
+  );
 };

@@ -592,9 +592,10 @@ export class Profile implements OnInit {
   }
 
   logout(): void {
-    // This navigates to Login. Connect your authentication service
-    // here when real backend logout is implemented.
-    this.router.navigate(['/login']);
+    // Clear the JWT and the stored session before leaving, otherwise the app
+    // stays signed in and every page keeps loading the user's data.
+    this.auth.logout();
+    void this.router.navigate(['/login']);
   }
 
   private setMessage(message: string, type: 'success' | 'error'): void {

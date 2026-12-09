@@ -71,6 +71,16 @@ export class AiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.aiBase.replace(/\/+$/, '');
 
+  /**
+   * True when aiBase is a real http(s) URL.
+   *
+   * The production build ships the TODO_AI_SERVICE_URL placeholder until the AI
+   * teammate deploys, and a value like that is not a URL: the browser would
+   * resolve it against the site's own origin and get a 404. Callers check this
+   * instead of sending a request that cannot succeed.
+   */
+  readonly configured = /^https?:\/\//i.test(environment.aiBase.trim());
+
   /** Predicts the daily plain-water intake in litres from age and weight. */
   predictWater(ageYears: number, weightKg: number): Observable<WaterPrediction> {
     const body: WaterPredictionRequest = {

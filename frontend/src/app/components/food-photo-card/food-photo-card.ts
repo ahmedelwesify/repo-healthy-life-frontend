@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { TimeoutError, catchError, finalize, of, timeout } from 'rxjs';
+import { Subscription, TimeoutError, catchError, finalize, of, timeout } from 'rxjs';
 
 import { AiService, FoodPrediction, FoodSuggestion } from '../../services/ai.service';
 import { TranslationService } from '../../services/translation.service';
@@ -40,6 +40,8 @@ const ALLOWED_EXTENSIONS = /\.(jpe?g|png|webp)$/i;
 // The service loads its CLIP model on the first request after a deploy, which
 // takes 20 to 60 s. 90 s leaves room for that plus the prediction itself.
 const REQUEST_TIMEOUT_MS = 90000;
+// A cold start can take a minute; after this long the card says so.
+const SLOW_HINT_DELAY_MS = 8000;
 const MIN_MULTIPLIER = 0.25;
 const MAX_MULTIPLIER = 4;
 const MULTIPLIER_STEP = 0.25;
@@ -130,8 +132,14 @@ export class FoodPhotoCard implements OnDestroy {
   selectedDishId: string | null = null;
   meal: PhotoMeal = this.defaultMeal();
   logged = false;
+  /** True once the analysis has been running long enough to explain the wait. */
+  showSlowHint = false;
+
+  private analysisSub?: Subscription;
+  private slowHintTimer?: ReturnType<typeof setTimeout>;
 
   ngOnDestroy(): void {
+    this.cancelAnalysis();
     this.releasePreview();
   }
 
@@ -171,6 +179,9 @@ export class FoodPhotoCard implements OnDestroy {
 
   /** Client-side gate: type, then size. Rejections never reach the network. */
   acceptFile(file: File): void {
+    // A photo chosen while a request is running replaces that request, so the
+    // answer for the old photo can never land on the new one.
+    this.cancelAnalysis();
     this.errorKey = '';
     this.logged = false;
 
@@ -196,6 +207,7 @@ export class FoodPhotoCard implements OnDestroy {
   }
 
   removePhoto(): void {
+    this.cancelAnalysis();
     this.releasePreview();
     this.selectedFile = null;
     this.result = null;
@@ -228,6 +240,15 @@ export class FoodPhotoCard implements OnDestroy {
 
   analyze(): void {
     if (!this.selectedFile || this.isAnalyzing) return;
+
+    // Without a real aiBase URL the request would be resolved against the
+    // site's own origin and come back 404, so say what is missing instead.
+    if (!this.ai.configured) {
+      this.errorKey = 'foodPhotoNotConfigured';
+      this.cdr.markForCheck();
+      return;
+    }
+
     this.runAnalysis(this.selectedFile, this.portionMultiplier, this.selectedDishId ?? undefined);
   }
 
@@ -274,12 +295,18 @@ export class FoodPhotoCard implements OnDestroy {
   }
 
   private runAnalysis(file: File, multiplier: number, override?: string): void {
+    this.cancelAnalysis();
     this.isAnalyzing = true;
     this.errorKey = '';
     this.logged = false;
     this.cdr.markForCheck();
 
-    this.ai
+    this.slowHintTimer = setTimeout(() => {
+      this.showSlowHint = true;
+      this.cdr.markForCheck();
+    }, SLOW_HINT_DELAY_MS);
+
+    this.analysisSub = this.ai
       .predictFood(file, multiplier, override)
       .pipe(
         // Unsubscribing on timeout aborts the upload, which is this app's
@@ -290,6 +317,7 @@ export class FoodPhotoCard implements OnDestroy {
           return of(null);
         }),
         finalize(() => {
+          this.clearSlowHint();
           this.isAnalyzing = false;
           this.cdr.markForCheck();
         })
@@ -302,6 +330,23 @@ export class FoodPhotoCard implements OnDestroy {
         }
         this.cdr.markForCheck();
       });
+  }
+
+  /** Stops the running request so a late answer cannot change the card. */
+  private cancelAnalysis(): void {
+    this.analysisSub?.unsubscribe();
+    this.analysisSub = undefined;
+    this.clearSlowHint();
+    this.isAnalyzing = false;
+  }
+
+  private clearSlowHint(): void {
+    if (this.slowHintTimer !== undefined) {
+      clearTimeout(this.slowHintTimer);
+      this.slowHintTimer = undefined;
+    }
+
+    this.showSlowHint = false;
   }
 
   private errorKeyFor(error: unknown): string {

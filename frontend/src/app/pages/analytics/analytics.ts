@@ -1,6 +1,7 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
+import { DailyMetricsService } from '../../services/daily-metrics.service';
 
 interface StoredNutritionFood {
   id: string;
@@ -155,6 +156,15 @@ export class Analytics implements OnInit, OnDestroy {
   private readonly profileKey = 'healthyLifeProfile';
   private readonly weightHistoryKey = 'healthy-life-weight-history-v1';
 
+  private readonly metrics = inject(DailyMetricsService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  /** Water and sleep as the backend holds them, keyed by local YYYY-MM-DD. */
+  private waterByDate = new Map<string, number>();
+  private sleepByDate = new Map<string, number | null>();
+  private waterFromServer = false;
+  private sleepFromServer = false;
+
   readonly rangeOptions = [
     { days: 7, key: 'anaRange7' },
     { days: 30, key: 'anaRange30' },
@@ -230,6 +240,7 @@ export class Analytics implements OnInit, OnDestroy {
     }
 
     this.rebuild();
+    void this.loadServerMetrics();
   }
 
   ngOnDestroy(): void {
@@ -243,6 +254,26 @@ export class Analytics implements OnInit, OnDestroy {
 
     this.rangeDays = days;
     this.rebuild();
+  }
+
+  /**
+   * Water and sleep live on the backend, so the charts read them from the API
+   * instead of the localStorage keys nothing writes any more.
+   */
+  private async loadServerMetrics(): Promise<void> {
+    const snapshot = await this.metrics.load();
+
+    if (!snapshot.loadedWater && !snapshot.loadedSleep) {
+      return;
+    }
+
+    this.waterByDate = snapshot.waterByDate;
+    this.sleepByDate = snapshot.sleepByDate;
+    this.waterFromServer = snapshot.loadedWater;
+    this.sleepFromServer = snapshot.loadedSleep;
+
+    this.rebuild();
+    this.cdr.markForCheck();
   }
 
   // =====================================
@@ -374,14 +405,22 @@ export class Analytics implements OnInit, OnDestroy {
       const fat = this.sumMacro(dailyFoods, 'fat');
 
       const waterEntries = this.readStorage<WaterEntry[]>(`${this.waterKeyPrefix}${key}`);
-      const waterMl = this.sumWater(waterEntries);
+      const waterMl = this.waterFromServer
+        ? this.waterByDate.get(key) ?? 0
+        : this.sumWater(waterEntries);
 
-      const sleepRecord = sleepRecords.find(record => record?.date === key);
-      const sleepDuration = sleepRecord ? Number(sleepRecord.duration) : NaN;
-      const sleepHours =
-        Number.isFinite(sleepDuration) && sleepDuration > 0 && sleepDuration <= 24
-          ? sleepDuration
-          : null;
+      let sleepHours: number | null;
+
+      if (this.sleepFromServer) {
+        sleepHours = this.sleepByDate.get(key) ?? null;
+      } else {
+        const sleepRecord = sleepRecords.find(record => record?.date === key);
+        const sleepDuration = sleepRecord ? Number(sleepRecord.duration) : NaN;
+        sleepHours =
+          Number.isFinite(sleepDuration) && sleepDuration > 0 && sleepDuration <= 24
+            ? sleepDuration
+            : null;
+      }
 
       const cardioMinutes = cardioRecords
         .filter(activity => activity?.date === key)

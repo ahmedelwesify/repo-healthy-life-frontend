@@ -1,7 +1,8 @@
 
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
+import { DailyMetricsService } from '../../services/daily-metrics.service';
 import {
   WorkoutSessionService,
   workoutSplitLabelKey,
@@ -86,6 +87,14 @@ export class Dashboard implements OnInit {
 
   readonly translation = inject(TranslationService);
   private readonly workoutSessions = inject(WorkoutSessionService);
+  private readonly metrics = inject(DailyMetricsService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  /** Water and sleep as the backend holds them, keyed by local YYYY-MM-DD. */
+  private waterByDate = new Map<string, number>();
+  private sleepByDate = new Map<string, number | null>();
+  private waterFromServer = false;
+  private sleepFromServer = false;
 
   t(key: string): string {
     return this.translation.translate(key);
@@ -147,6 +156,29 @@ export class Dashboard implements OnInit {
 
   ngOnInit(): void {
     this.loadDashboardData();
+    void this.loadServerMetrics();
+  }
+
+  /**
+   * Water and sleep are saved on the backend, so the cards read them from the
+   * API instead of the localStorage keys nothing writes any more.
+   */
+  private async loadServerMetrics(): Promise<void> {
+    const snapshot = await this.metrics.load();
+
+    if (!snapshot.loadedWater && !snapshot.loadedSleep) {
+      return;
+    }
+
+    this.waterByDate = snapshot.waterByDate;
+    this.sleepByDate = snapshot.sleepByDate;
+    this.waterFromServer = snapshot.loadedWater;
+    this.sleepFromServer = snapshot.loadedSleep;
+
+    this.loadWaterData();
+    this.loadSleepData();
+    this.loadWeeklyData();
+    this.cdr.markForCheck();
   }
 
   private loadDashboardData(): void {
@@ -367,11 +399,15 @@ export class Dashboard implements OnInit {
   private loadWaterData(): void {
     const todayKey = this.getTodayKey();
 
-    const savedEntries = this.readStorage<WaterEntry[]>(
-      `healthyLifeWaterEntries_${todayKey}`
-    );
+    if (this.waterFromServer) {
+      this.todayWaterMl = this.waterByDate.get(todayKey) ?? 0;
+    } else {
+      const savedEntries = this.readStorage<WaterEntry[]>(
+        `healthyLifeWaterEntries_${todayKey}`
+      );
 
-    this.todayWaterMl = this.calculateWaterTotal(savedEntries);
+      this.todayWaterMl = this.calculateWaterTotal(savedEntries);
+    }
 
     const goals = this.readStorage<UserGoals>(
       'healthyLifeGoals'
@@ -414,27 +450,31 @@ export class Dashboard implements OnInit {
   // =====================================
 
   private loadSleepData(): void {
-    const records = this.readStorage<SleepRecord[]>(
-      'healthy-life-sleep-records'
-    );
-
-    if (!Array.isArray(records)) {
-      this.todaySleepHours = null;
+    if (this.sleepFromServer) {
+      this.todaySleepHours = this.sleepByDate.get(this.getTodayKey()) ?? null;
     } else {
-      const todayRecord = records.find(
-        record => record?.date === this.getTodayKey()
+      const records = this.readStorage<SleepRecord[]>(
+        'healthy-life-sleep-records'
       );
 
-      const duration = todayRecord
-        ? Number(todayRecord.duration)
-        : null;
+      if (!Array.isArray(records)) {
+        this.todaySleepHours = null;
+      } else {
+        const todayRecord = records.find(
+          record => record?.date === this.getTodayKey()
+        );
 
-      this.todaySleepHours =
-        duration !== null &&
-        Number.isFinite(duration) &&
-        duration >= 0
-          ? duration
+        const duration = todayRecord
+          ? Number(todayRecord.duration)
           : null;
+
+        this.todaySleepHours =
+          duration !== null &&
+          Number.isFinite(duration) &&
+          duration >= 0
+            ? duration
+            : null;
+      }
     }
 
     const goals = this.readStorage<UserGoals>(
@@ -513,11 +553,11 @@ export class Dashboard implements OnInit {
       const dateKey = this.getDateKey(date);
 
       // Water
-      const waterEntries = this.readStorage<WaterEntry[]>(
-        `healthyLifeWaterEntries_${dateKey}`
-      );
-
-      const waterMl = this.calculateWaterTotal(waterEntries);
+      const waterMl = this.waterFromServer
+        ? this.waterByDate.get(dateKey) ?? 0
+        : this.calculateWaterTotal(
+            this.readStorage<WaterEntry[]>(`healthyLifeWaterEntries_${dateKey}`)
+          );
 
       // Calories
       const dailyFoods = Array.isArray(nutritionRecords)
@@ -540,22 +580,28 @@ export class Dashboard implements OnInit {
       }, 0);
 
       // Sleep
-      const sleepRecord = Array.isArray(sleepRecords)
-        ? sleepRecords.find(
-            record => record?.date === dateKey
-          )
-        : undefined;
+      let sleepHours: number | null;
 
-      const sleepDuration = sleepRecord
-        ? Number(sleepRecord.duration)
-        : null;
+      if (this.sleepFromServer) {
+        sleepHours = this.sleepByDate.get(dateKey) ?? null;
+      } else {
+        const sleepRecord = Array.isArray(sleepRecords)
+          ? sleepRecords.find(
+              record => record?.date === dateKey
+            )
+          : undefined;
 
-      const sleepHours =
-        sleepDuration !== null &&
-        Number.isFinite(sleepDuration) &&
-        sleepDuration >= 0
-          ? sleepDuration
+        const sleepDuration = sleepRecord
+          ? Number(sleepRecord.duration)
           : null;
+
+        sleepHours =
+          sleepDuration !== null &&
+          Number.isFinite(sleepDuration) &&
+          sleepDuration >= 0
+            ? sleepDuration
+            : null;
+      }
 
       // Cardio
       const cardioMinutes = Array.isArray(cardioActivities)

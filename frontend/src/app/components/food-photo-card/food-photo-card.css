@@ -285,3 +285,12 @@
 :host-context(html[data-theme='dark']) .result-source a {
   color: #b6c0d9;
 }
+
+/* Shown only while a cold analysis is still running, so it inherits the
+   theme's text colour and stays readable in both light and dark. */
+.photo-slow-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.75;
+}

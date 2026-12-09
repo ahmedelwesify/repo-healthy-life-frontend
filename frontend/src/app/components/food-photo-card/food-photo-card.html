@@ -73,6 +73,10 @@
         </svg>
         </span>
       </button>
+
+      <p class="photo-slow-hint" *ngIf="isAnalyzing && showSlowHint" role="status">
+        {{ t('foodPhotoSlowHint') }}
+      </p>
     </div>
   </div>
 

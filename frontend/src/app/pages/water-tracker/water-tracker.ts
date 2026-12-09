@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 
 import { environment } from '../../../environments/environment';
 import { TranslationService } from '../../services/translation.service';
+import { ProfileCacheService } from '../../services/profile-cache.service';
 
 interface WaterEntry {
   id: number;
@@ -47,6 +48,7 @@ interface TodayWaterData {
 export class WaterTracker implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly apiBase = environment.apiBase.replace(/\/+$/, '');
+  private readonly profileCache = inject(ProfileCacheService);
 
   constructor(
     private translation: TranslationService,
@@ -99,6 +101,22 @@ export class WaterTracker implements OnInit, OnDestroy {
     this.loadSavedProfile();
     this.loadReminderSettings();
     void this.loadWaterData();
+    void this.refreshProfileCache();
+  }
+
+  /**
+   * The profile is saved on the backend and the local cache was only written
+   * after the Profile page was opened, so read it once and take the goal again
+   * when the API fills the cache.
+   */
+  private async refreshProfileCache(): Promise<void> {
+    const before = localStorage.getItem('healthyLifeProfile');
+    await this.profileCache.ensure();
+
+    if (localStorage.getItem('healthyLifeProfile') !== before) {
+      this.loadSavedProfile();
+      this.cdr.markForCheck();
+    }
   }
 
   ngOnDestroy(): void {

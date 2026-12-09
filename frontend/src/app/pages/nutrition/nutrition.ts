@@ -2,8 +2,10 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import { TranslationService } from '../../services/translation.service';
 import { FoodPhotoCard, FoodPhotoLogPayload } from '../../components/food-photo-card/food-photo-card';
+import { ProfileCacheService } from '../../services/profile-cache.service';
 import { environment } from '../../../environments/environment';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
@@ -127,6 +129,7 @@ interface SavedPlan {
 export class Nutrition implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly http = inject(HttpClient);
+  private readonly profileCache = inject(ProfileCacheService);
   private readonly apiBase = environment.apiBase.replace(/\/+$/, '');
 
   constructor(public translation: TranslationService) {}
@@ -236,6 +239,22 @@ export class Nutrition implements OnInit, OnDestroy {
     this.loadPlan();
     this.loadReminderSettings();
     this.startReminderChecker();
+    void this.refreshProfileCache();
+  }
+
+  /**
+   * The profile is saved on the backend, and the local cache was only written
+   * after the user opened the Profile page. Read it once from the API so the
+   * plan does not ask for a profile that already exists.
+   */
+  private async refreshProfileCache(): Promise<void> {
+    const before = localStorage.getItem('healthyLifeProfile');
+    await this.profileCache.ensure();
+
+    if (localStorage.getItem('healthyLifeProfile') !== before) {
+      this.loadProfile();
+      this.cdr.markForCheck();
+    }
   }
 
   ngOnDestroy(): void {
@@ -261,9 +280,9 @@ export class Nutrition implements OnInit, OnDestroy {
     const requestId = ++this.requestId;
     this.isLoading = true;
     try {
-      const response = await this.http.get<unknown>(`${this.apiBase}/api/FoodSearch/foods`, {
+      const response = await firstValueFrom(this.http.get<unknown>(`${this.apiBase}/api/FoodSearch/foods`, {
         params: { query },
-      }).toPromise();
+      }));
       if (requestId !== this.requestId) return;
       const data = this.unwrapApi(response);
       const items = Array.isArray(data) ? data : [];
@@ -389,7 +408,7 @@ export class Nutrition implements OnInit, OnDestroy {
     this.recomputeLoggedFoods();
     this.saveLoggedFoods();
     this.savePlan();
-    this.storageMessage = `${entry.name} added to ${entry.meal}.`;
+    this.storageMessage = `${this.t('nutAddedToLog')}: ${entry.name} (${this.mealLabel(entry.meal)})`;
   }
 
   /** Adds the estimate from the meal-photo card to today's log. */
@@ -423,7 +442,7 @@ export class Nutrition implements OnInit, OnDestroy {
     this.loggedFoods = this.loggedFoods.filter((food) => food.id !== id);
     this.recomputeLoggedFoods();
     this.saveLoggedFoods();
-    this.storageMessage = 'Food removed from today’s log.';
+    this.storageMessage = this.t('nutFoodRemoved');
   }
 
   clearDailyLog(): void {
@@ -440,7 +459,7 @@ export class Nutrition implements OnInit, OnDestroy {
     this.planSummary.carbsConsumed = null;
     this.planSummary.fatConsumed = null;
     this.savePlan();
-    this.storageMessage = 'Today’s food log has been cleared.';
+    this.storageMessage = this.t('nutLogCleared');
   }
 
   foodsForMeal(meal: MealType): LoggedFood[] {
@@ -461,17 +480,21 @@ export class Nutrition implements OnInit, OnDestroy {
     };
   }
 
+  // The local log already holds every meal the user logged by hand, every
+  // photo estimate, and every plan item marked as eaten, so it is the one
+  // complete source for today's intake. The backend summary counts only the
+  // plan items, which made the number disagree with the progress bar.
   get dailyConsumedCalories(): number {
-    return this.planSummary.consumedCalories ?? this.totalCalories;
+    return this.totalCalories;
   }
   get dailyConsumedProtein(): number {
-    return this.planSummary.proteinConsumed ?? this.totalProtein;
+    return this.totalProtein;
   }
   get dailyConsumedCarbs(): number {
-    return this.planSummary.carbsConsumed ?? this.totalCarbs;
+    return this.totalCarbs;
   }
   get dailyConsumedFat(): number {
-    return this.planSummary.fatConsumed ?? this.totalFat;
+    return this.totalFat;
   }
 
   get totalCalories(): number { return this.total('calories'); }
@@ -506,7 +529,7 @@ export class Nutrition implements OnInit, OnDestroy {
     } catch {
       this.loggedFoods = [];
       this.recomputeLoggedFoods();
-      this.storageMessage = 'Saved food log could not be read, so a new log was started.';
+      this.storageMessage = this.t('nutLogReadError');
     }
   }
 
@@ -514,7 +537,7 @@ export class Nutrition implements OnInit, OnDestroy {
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(this.loggedFoods));
     } catch {
-      this.storageMessage = 'Could not save the food log in this browser.';
+      this.storageMessage = this.t('nutLogSaveError');
     }
   }
 
@@ -668,7 +691,7 @@ export class Nutrition implements OnInit, OnDestroy {
       };
       localStorage.setItem(this.planStorageKey, JSON.stringify(payload));
     } catch {
-      this.storageMessage = 'Could not save the meal plan in this browser.';
+      this.storageMessage = this.t('nutPlanSaveError');
     }
   }
 
@@ -681,8 +704,7 @@ export class Nutrition implements OnInit, OnDestroy {
   loadProfile(): void {
     const savedProfile = localStorage.getItem('healthyLifeProfile');
     if (!savedProfile) {
-      this.profileMessage =
-        'Complete your profile first to calculate your personalized meal plan.';
+      this.profileMessage = this.t('nutProfileNeeded');
       return;
     }
 
@@ -710,8 +732,7 @@ export class Nutrition implements OnInit, OnDestroy {
       const goal = Number(data['goal']);
 
       if (!dateOfBirth) {
-        this.profileMessage =
-          'Your date of birth is missing or invalid. Please complete your profile again.';
+        this.profileMessage = this.t('nutProfileDobMissing');
         return;
       }
 
@@ -723,8 +744,7 @@ export class Nutrition implements OnInit, OnDestroy {
         ![1, 2, 3, 4, 5].includes(activityLevel) ||
         ![1, 2, 3].includes(goal)
       ) {
-        this.profileMessage =
-          'Your saved profile is incomplete. Please update your profile first.';
+        this.profileMessage = this.t('nutProfileIncomplete');
         return;
       }
 
@@ -748,7 +768,7 @@ export class Nutrition implements OnInit, OnDestroy {
       this.goal = this.normalizeGoal(goal);
       this.profileMessage = '';
     } catch {
-      this.profileMessage = 'We could not read your saved profile. Please complete it again.';
+      this.profileMessage = this.t('nutProfileReadError');
     }
   }
 
@@ -915,11 +935,11 @@ export class Nutrition implements OnInit, OnDestroy {
   updateWeight(): void {
     const newWeight = Number(this.weightInput);
     if (!Number.isFinite(newWeight) || newWeight < 1 || newWeight > 500) {
-      this.message = 'Please enter a valid weight between 1 and 500 kg.';
+      this.message = this.t('nutWeightInvalid');
       return;
     }
     if (!this.profile) {
-      this.message = 'Complete your profile before updating your weight.';
+      this.message = this.t('nutWeightProfileRequired');
       return;
     }
 
@@ -934,11 +954,11 @@ export class Nutrition implements OnInit, OnDestroy {
     this.planSummary.fatTarget = null;
     this.weight = newWeight;
     this.weightInput = newWeight;
-    this.message = 'Weight saved. Your nutrition targets have been updated.';
+    this.message = this.t('nutWeightSaved');
 
     if (this.generated) {
       this.generatePlan();
-      this.message = 'Weight saved and your meal plan has been recalculated.';
+      this.message = this.t('nutWeightSavedPlan');
     }
   }
 
@@ -1033,7 +1053,7 @@ export class Nutrition implements OnInit, OnDestroy {
     this.generateValidationMessage = '';
     this.planError = '';
     if (!this.profile) {
-      this.message = 'Please complete your profile before generating a meal plan.';
+      this.message = this.t('nutProfileRequired');
       return;
     }
 
@@ -1046,7 +1066,7 @@ export class Nutrition implements OnInit, OnDestroy {
     const required = mealSelections.filter(meal => meal.key !== 'snack');
     const missing = required.filter(meal => meal.names.length === 0).map(meal => meal.label);
     if (missing.length) {
-      this.generateValidationMessage = `Please select at least one food for: ${missing.join(', ')}.`;
+      this.generateValidationMessage = `${this.t('nutSelectFoodFor')}: ${missing.join(', ')}`;
       this.message = this.generateValidationMessage;
       return;
     }
@@ -1069,7 +1089,7 @@ export class Nutrition implements OnInit, OnDestroy {
         .filter(item => item.id === null)
         .map(item => `${meal.label}: ${item.name}`));
       if (unresolved.length) {
-        this.generateValidationMessage = `Could not find selected food: ${unresolved.join(', ')}. No plan was generated.`;
+        this.generateValidationMessage = `${this.t('nutFoodNotFound')}: ${unresolved.join(', ')}`;
         this.message = this.generateValidationMessage;
         return;
       }
@@ -1083,12 +1103,14 @@ export class Nutrition implements OnInit, OnDestroy {
           isReminderEnabled: meal.reminder,
         };
       }
-      const response = await this.http.post<unknown>(`${this.apiBase}/api/nutrition/meal-plan/generate`, body).toPromise();
+      const response = await firstValueFrom(
+        this.http.post<unknown>(`${this.apiBase}/api/nutrition/meal-plan/generate`, body),
+      );
       this.plan = this.parsePlan(this.unwrapApi(response));
       this.recomputeGroupedPlan();
       this.generated = this.plan.length > 0;
       this.generateValidationMessage = '';
-      this.message = 'Your meal plan has been generated with all the foods you selected.';
+      this.message = this.t('nutPlanGenerated');
       this.saveReminderSettings();
       this.savePlan();
     } catch (error) {
@@ -1102,9 +1124,9 @@ export class Nutrition implements OnInit, OnDestroy {
   private async resolveFoodName(name: string): Promise<{ name: string; id: number | null }> {
     for (const query of this.foodLookupQueries(name)) {
       try {
-        const response = await this.http.get<unknown>(`${this.apiBase}/api/FoodSearch/foods`, {
+        const response = await firstValueFrom(this.http.get<unknown>(`${this.apiBase}/api/FoodSearch/foods`, {
           params: { query },
-        }).toPromise();
+        }));
         const data = this.unwrapApi(response);
         const items = Array.isArray(data) ? data : [];
         const match = items.map(item => this.mapBackendFood(item))
@@ -1306,7 +1328,6 @@ export class Nutrition implements OnInit, OnDestroy {
   }
 
   private checkReminders(): void {
-    this.saveReminderSettings();
     if (!('Notification' in window)) return;
 
     const enabled = [
@@ -1330,25 +1351,24 @@ export class Nutrition implements OnInit, OnDestroy {
   }
 
   private async sendReminder(mealName: string): Promise<void> {
+    const text = `${this.t('nutReminderDue')} ${this.mealLabel(mealName)}`;
+
     if (!('Notification' in window)) {
-      this.reminderMessage = `It's time for ${mealName.toLowerCase()}!`;
+      this.reminderMessage = text;
       return;
     }
     if (Notification.permission === 'default') {
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') {
-        this.reminderMessage =
-          `Reminder enabled for ${mealName}, but browser notifications are blocked.`;
-        return;
-      }
+      // Browsers ignore a permission prompt that no click asked for, so show
+      // the reminder in the page and let the user enable notifications from
+      // the reminders card instead.
+      this.reminderMessage = text;
+      return;
     }
     if (Notification.permission === 'granted') {
-      new Notification('Healthy Life 🍽️', {
-        body: `It's time for ${mealName.toLowerCase()}!`,
-      });
-      this.reminderMessage = `Reminder sent: It's time for ${mealName.toLowerCase()}!`;
+      new Notification('Healthy Life', { body: text });
+      this.reminderMessage = text;
     } else {
-      this.reminderMessage = `It's time for ${mealName.toLowerCase()}!`;
+      this.reminderMessage = text;
     }
   }
 

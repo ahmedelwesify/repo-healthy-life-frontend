@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { authGuard } from './services/auth.guard';
+
 export const routes: Routes = [
 
 // Default Route
@@ -50,6 +52,8 @@ path: '',
 loadComponent: () =>
 import('./layout/main-layout').then((m) => m.MainLayout),
 
+// Every page inside the layout needs a signed-in user with a live token.
+canActivate: [authGuard],
 
 children: [
 

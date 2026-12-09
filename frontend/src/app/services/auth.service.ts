@@ -293,6 +293,48 @@ export class AuthService {
     return this.user()?.token ?? null;
   }
 
+  /**
+   * True when a session is stored and its JWT has not expired.
+   *
+   * The backend issues no refresh token, so an expired token can only mean the
+   * user has to sign in again. The route guard uses this, and drops a dead
+   * session instead of letting a page open and fail every request with 401.
+   */
+  hasValidSession(): boolean {
+    const session = this.user();
+
+    if (!session) {
+      return false;
+    }
+
+    if (!this.isExpired(session.token)) {
+      return true;
+    }
+
+    this.logout();
+    return false;
+  }
+
+  /** Reads exp out of the JWT payload; an unreadable token is left alone. */
+  private isExpired(token: string): boolean {
+    const payload = token.split('.')[1];
+
+    if (!payload) {
+      return false;
+    }
+
+    try {
+      const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+      const claims = JSON.parse(atob(padded)) as { exp?: unknown };
+      const expiresAt = Number(claims.exp);
+
+      return Number.isFinite(expiresAt) && expiresAt * 1000 <= Date.now();
+    } catch {
+      return false;
+    }
+  }
+
   /** Forgets the session in memory and in the browser. */
   logout(): void {
     this.user.set(null);
@@ -359,6 +401,13 @@ export class AuthService {
       const token = pickString(parsed, 'token');
 
       if (!token) {
+        return null;
+      }
+
+      // A token that has already expired cannot be renewed, so treat it as no
+      // session at all and let the user sign in again.
+      if (this.isExpired(token)) {
+        localStorage.removeItem(AuthService.STORAGE_KEY);
         return null;
       }
 
