@@ -11,11 +11,14 @@ import { environment } from '../../environments/environment';
  * environments/environment.production.ts (production). Nothing else in the
  * code knows these addresses.
  *
- * For a quick switch without a rebuild, set one of these keys in the browser
- * console and reload:
+ * For a quick switch without a rebuild, a development build also reads a key
+ * from this browser, set in the console and cleared the same way:
  *   localStorage.setItem('healthyLifeApiBase', 'http://localhost:5080')
  *   localStorage.setItem('healthyLifeAiBase', 'http://127.0.0.1:8000')
- * and clear it again with localStorage.removeItem(...).
+ *
+ * A production build ignores those keys on purpose. Everything the app sends
+ * goes to API_BASE, including the sign-in password and the Bearer token, so the
+ * deployed app must only ever talk to the address it was built with.
  */
 
 /** Trims a base URL and drops its trailing slash, so paths join cleanly. */
@@ -23,8 +26,17 @@ function normalize(value: string): string {
   return value.trim().replace(/\/+$/, '');
 }
 
-/** A value saved in this browser, used instead of the built-in one. */
+/**
+ * A value saved in this browser, used instead of the built-in one.
+ *
+ * Development builds only: a deployed build always uses the address it was
+ * compiled with, because that is where the sign-in password and the token go.
+ */
 function savedBase(key: string): string | null {
+  if (environment.production) {
+    return null;
+  }
+
   try {
     const value = localStorage.getItem(key);
     return value && value.trim() ? value : null;
