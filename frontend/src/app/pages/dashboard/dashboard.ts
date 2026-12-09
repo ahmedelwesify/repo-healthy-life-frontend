@@ -41,12 +41,6 @@ interface DashboardMeal {
   loggedAt: string;
 }
 
-interface WaterEntry {
-  id: number;
-  amountMl: number;
-  createdAt: string;
-}
-
 interface SleepRecord {
   id: number;
   sleepTime: string;
@@ -490,24 +484,6 @@ export class Dashboard implements OnInit, OnDestroy {
         : 2500;
   }
 
-  private calculateWaterTotal(
-    entries: WaterEntry[] | null
-  ): number {
-    if (!Array.isArray(entries)) {
-      return 0;
-    }
-
-    return entries.reduce((total, entry) => {
-      const amount = Number(entry?.amountMl);
-
-      return total + (
-        Number.isFinite(amount) && amount > 0
-          ? amount
-          : 0
-      );
-    }, 0);
-  }
-
   // =====================================
   // Sleep Data
   // =====================================
@@ -594,12 +570,9 @@ export class Dashboard implements OnInit, OnDestroy {
 
       const dateKey = this.getDateKey(date);
 
-      // Water
-      const waterMl = this.waterFromServer
-        ? this.waterByDate.get(dateKey) ?? 0
-        : this.calculateWaterTotal(
-            this.readStorage<WaterEntry[]>(`healthyLifeWaterEntries_${dateKey}`)
-          );
+      // Water lives on the backend only. The old localStorage key is written by
+      // nothing, so a failed read shows zero here and the card says it is missing.
+      const waterMl = this.waterByDate.get(dateKey) ?? 0;
 
       // Calories
       const dailyFoods = Array.isArray(nutritionRecords)

@@ -45,7 +45,7 @@ interface BarcodeView {
   percentOfDay: number | null;
   source: string;
   note: string;
-  /** True only when the service sent numbers for this portion, so it can be logged. */
+  /** True only when the service sent every macro for this portion, so it can be logged. */
   canLog: boolean;
 }
 type MacroKey = 'calories' | 'protein' | 'carbs' | 'fat';
@@ -672,6 +672,19 @@ export class Nutrition implements OnInit, OnDestroy {
       };
     }
 
+    // A label that does not publish every macro is not loggable: the service reports
+    // the gaps in `missing` and fills the absent macro with 0, so logging it would put
+    // invented zeros in the day's totals. Fiber and sugar are optional in the log.
+    const missingMacro = (nutrition.missing ?? []).some(field =>
+      ['energy', 'protein', 'carbohydrate', 'fat'].includes(field)
+    );
+    const macrosPresent =
+      !missingMacro &&
+      Number.isFinite(nutrition.kcal) &&
+      Number.isFinite(nutrition.protein_g) &&
+      Number.isFinite(nutrition.carbs_g) &&
+      Number.isFinite(nutrition.fat_g);
+
     return {
       name,
       brand: product?.brands ?? '',
@@ -684,8 +697,8 @@ export class Nutrition implements OnInit, OnDestroy {
       sugar: nutrition.sugar_g,
       percentOfDay: result.percent_of_2000_kcal ?? null,
       source,
-      note: this.t('barcodeNotePortion'),
-      canLog: nutrition.grams > 0,
+      note: this.t(macrosPresent ? 'barcodeNotePortion' : 'barcodeNoteIncomplete'),
+      canLog: macrosPresent && nutrition.grams > 0,
     };
   }
 
@@ -694,7 +707,7 @@ export class Nutrition implements OnInit, OnDestroy {
    *
    * Same entry and the same handler the photo and the typed meal use, with the
    * service's numbers for the portion that was looked up. The button only exists
-   * when the response carried nutrition, so nothing here is ever a guess.
+   * when the response carried every macro for the portion, so nothing here is a guess.
    */
   addBarcodeToLog(): void {
     const view = this.barcodeView;

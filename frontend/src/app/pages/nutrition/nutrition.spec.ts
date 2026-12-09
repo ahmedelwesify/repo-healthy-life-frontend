@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Nutrition } from './nutrition';
+import { BarcodeLookup } from '../../services/ai.service';
 
 describe('Nutrition', () => {
   let component: Nutrition;
@@ -46,6 +47,34 @@ describe('Nutrition', () => {
     expect(component.loggedFoods[0].quantity).toBe(200);
     expect(component.loggedFoods[0].nutrients.calories).toBe(120);
     expect(component.loggedFoods[0].nutrients.sugar).toBe(18);
+  });
+
+  it('refuses to log a product whose label is missing a macro', () => {
+    // The service fills an absent macro with 0 and names it in `missing`, so logging
+    // it would put an invented zero in the day. The action must not appear at all.
+    type ViewBuilder = {
+      barcodeViewFrom(result: BarcodeLookup): { canLog: boolean; note: string };
+    };
+    const build = (component as unknown as ViewBuilder).barcodeViewFrom.bind(component);
+
+    const lookup = (missing: string[]): BarcodeLookup => ({
+      status: missing.length ? 'incomplete' : 'ok',
+      needs_confirmation: missing.length > 0,
+      barcode: '6221030000000',
+      product: { name: 'Juhayna milk', brands: 'Juhayna' } as BarcodeLookup['product'],
+      nutrition: {
+        grams: 200, kcal: 120, protein_g: 3, carbs_g: 20, fat_g: 4,
+        fiber_g: 0, sugar_g: 18, sodium_mg: 90, missing,
+      },
+      percent_of_2000_kcal: 6,
+      provenance: { source_name: 'Open Food Facts' },
+    });
+
+    expect(build(lookup([])).canLog).toBe(true);
+    expect(build(lookup(['protein'])).canLog).toBe(false);
+    expect(build(lookup(['fat'])).canLog).toBe(false);
+    // Fiber and sugar are optional in the log, so they do not block it.
+    expect(build(lookup(['fiber', 'sugar'])).canLog).toBe(true);
   });
 
   it('offers the barcode scanner only where the browser can decode one', () => {
