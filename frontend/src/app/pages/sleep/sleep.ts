@@ -4,8 +4,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { API_BASE } from '../../config/app-config';
-import { trackByIdentity } from '../../shared/track-by';
 import { TranslationService } from '../../services/translation.service';
+import { trackByIdentity } from '../../shared/track-by';
 
 interface SleepRecord {
   id: number;
@@ -394,7 +394,7 @@ export class Sleep implements OnInit {
 
   get goalStatus(): string {
     const serverStatus = this.serverSummary.status;
-    if (serverStatus === 'NoData') return serverStatus;
+    if (serverStatus === 'NoData') return this.t('sleepNoData');
     if (serverStatus) return serverStatus;
     if (!this.records.length) return this.t('sleepStartTracking');
 

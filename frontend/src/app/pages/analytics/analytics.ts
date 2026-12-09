@@ -711,14 +711,67 @@ export class Analytics implements OnInit, OnDestroy {
       goal !== null && goal > 0 ? this.chartY(goal, 0, this.calorieMax) : null;
   }
 
+  /**
+   * The calorie goal drawn on the chart.
+   *
+   * Nothing ever wrote targetCalories or dailyCalorieGoal, so the line could
+   * not appear. The goal is computed from the same profile the Nutrition page
+   * uses (Mifflin-St Jeor with the activity factor and the +/-500 goal shift),
+   * so both pages show one number.
+   */
   private daysWithCalorieGoal(): number | null {
-    const profile = this.readStorage<{ targetCalories?: number | null; dailyCalorieGoal?: number | null }>(
-      this.profileKey
-    );
+    const profile = this.readStorage<{
+      dateOfBirth?: string;
+      heightCm?: number;
+      currentWeightKg?: number;
+      gender?: number;
+      activityLevel?: number;
+      goal?: number;
+    }>(this.profileKey);
 
-    const goal = Number(profile?.targetCalories ?? profile?.dailyCalorieGoal);
+    if (!profile) {
+      return null;
+    }
 
-    return Number.isFinite(goal) && goal > 0 ? goal : null;
+    const height = Number(profile.heightCm);
+    const weight = Number(profile.currentWeightKg);
+    const gender = Number(profile.gender);
+    const activityLevel = Number(profile.activityLevel);
+    const goal = Number(profile.goal);
+    const age = this.ageFromBirthDate(profile.dateOfBirth);
+
+    const activityFactors: Record<number, number> = { 1: 1.2, 2: 1.375, 3: 1.55, 4: 1.725, 5: 1.9 };
+    const multiplier = activityFactors[activityLevel];
+
+    if (!(height > 0) || !(weight > 0) || (gender !== 1 && gender !== 2) || multiplier === undefined || age < 0) {
+      return null;
+    }
+
+    const bmr = 10 * weight + 6.25 * height - 5 * age + (gender === 1 ? 5 : -161);
+    const tdee = bmr * multiplier;
+    const target = goal === 1 ? tdee - 500 : goal === 3 ? tdee + 500 : tdee;
+
+    return target > 0 ? Math.round(target) : null;
+  }
+
+  private ageFromBirthDate(value: string | undefined): number {
+    if (!value) {
+      return -1;
+    }
+
+    const birthDate = new Date(`${value.slice(0, 10)}T00:00:00`);
+
+    if (Number.isNaN(birthDate.getTime())) {
+      return -1;
+    }
+
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const birthdayNotReached =
+      today.getMonth() < birthDate.getMonth() ||
+      (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate());
+
+    return birthdayNotReached ? age - 1 : age;
   }
 
   get calorieAxisLabels(): Array<{ x: number; label: string; show: boolean }> {

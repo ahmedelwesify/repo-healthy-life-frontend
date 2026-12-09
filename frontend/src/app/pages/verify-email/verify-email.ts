@@ -37,6 +37,9 @@ export class VerifyEmail implements OnDestroy {
 
   readonly submitting = signal(false);
   readonly verified = signal(false);
+
+  /** Why the automatic sign-in after verification did not happen. */
+  readonly signInMessage = signal('');
   readonly errorMessage = signal(this.email ? '' : this.t('verNoEmail'));
 
   readonly codeForm = this.formBuilder.nonNullable.group({
@@ -94,7 +97,9 @@ export class VerifyEmail implements OnDestroy {
       .pipe(finalize(() => this.credentials.clear()))
       .subscribe({
         next: () => void this.router.navigateByUrl('/complete-profile'),
-        error: () => undefined,
+        // The account is verified either way; only the automatic sign-in
+        // failed. Say why and leave the Sign In link in place.
+        error: (error: unknown) => this.signInMessage.set(this.describe(error)),
       });
   }
 

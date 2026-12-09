@@ -347,6 +347,18 @@ describe('Nutrition meal plan API', () => {
     component.weightInput = 70;
 
     component.updateWeight();
+    const saved = http.expectOne(request => request.url.endsWith('/api/Profile'));
+    expect(saved.request.method).toBe('PUT');
+    expect(saved.request.body).toEqual({
+      gender: 1,
+      heightCm: 180,
+      targetWeightKg: 75,
+      currentWeightKg: 70,
+      activityLevel: 3,
+      goal: 1,
+    });
+    saved.flush({ succeeded: true, message: 'ok', error: null, data: null });
+
     expect(component.dailyTarget).not.toBe(3200);
     expect(component.proteinTarget).toBe(112);
     expect(localStorage.getItem('healthy-life-nutrition-local-weight-targets-v1')).toBe('true');

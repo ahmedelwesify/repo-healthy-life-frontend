@@ -15,6 +15,10 @@
         <p>{{ t('verDoneSub') }}</p>
       </div>
 
+      @if (signInMessage()) {
+        <p class="form-error" role="alert">{{ signInMessage() }}</p>
+      }
+
       <a class="submit-btn" routerLink="/login">{{ t('authSignIn') }}</a>
     } @else {
       <!-- Verification Heading -->

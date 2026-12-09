@@ -99,6 +99,10 @@ export class Dashboard implements OnInit, OnDestroy {
   private waterFromServer = false;
   private sleepFromServer = false;
 
+  /** True when the backend could not be read, so the card says so instead of 0. */
+  waterUnavailable = false;
+  sleepUnavailable = false;
+
   t(key: string): string {
     return this.translation.translate(key);
   }
@@ -184,6 +188,9 @@ export class Dashboard implements OnInit, OnDestroy {
   private async loadServerMetrics(): Promise<void> {
     try {
       const snapshot = await this.metrics.load();
+
+      this.waterUnavailable = !snapshot.loadedWater;
+      this.sleepUnavailable = !snapshot.loadedSleep;
 
       if (!snapshot.loadedWater && !snapshot.loadedSleep) {
         return;
@@ -458,15 +465,12 @@ export class Dashboard implements OnInit, OnDestroy {
   private loadWaterData(): void {
     const todayKey = this.getTodayKey();
 
-    if (this.waterFromServer) {
-      this.todayWaterMl = this.waterByDate.get(todayKey) ?? 0;
-    } else {
-      const savedEntries = this.readStorage<WaterEntry[]>(
-        `healthyLifeWaterEntries_${todayKey}`
-      );
-
-      this.todayWaterMl = this.calculateWaterTotal(savedEntries);
-    }
+    // Water is saved on the backend now and nothing writes the old
+    // localStorage keys any more, so a local read would only ever be zero.
+    // When the read failed the card says so instead of showing that zero.
+    this.todayWaterMl = this.waterFromServer
+      ? this.waterByDate.get(todayKey) ?? 0
+      : 0;
 
     const goals = this.readStorage<UserGoals>(
       'healthyLifeGoals'
@@ -509,32 +513,11 @@ export class Dashboard implements OnInit, OnDestroy {
   // =====================================
 
   private loadSleepData(): void {
-    if (this.sleepFromServer) {
-      this.todaySleepHours = this.sleepByDate.get(this.getTodayKey()) ?? null;
-    } else {
-      const records = this.readStorage<SleepRecord[]>(
-        'healthy-life-sleep-records'
-      );
-
-      if (!Array.isArray(records)) {
-        this.todaySleepHours = null;
-      } else {
-        const todayRecord = records.find(
-          record => record?.date === this.getTodayKey()
-        );
-
-        const duration = todayRecord
-          ? Number(todayRecord.duration)
-          : null;
-
-        this.todaySleepHours =
-          duration !== null &&
-          Number.isFinite(duration) &&
-          duration >= 0
-            ? duration
-            : null;
-      }
-    }
+    // Same as water: sleep lives on the backend, so there is nothing to fall
+    // back to locally. A failed read is reported by the card, not as "no sleep".
+    this.todaySleepHours = this.sleepFromServer
+      ? this.sleepByDate.get(this.getTodayKey()) ?? null
+      : null;
 
     const goals = this.readStorage<UserGoals>(
       'healthyLifeGoals'

@@ -117,14 +117,22 @@
           <span class="metric-label">{{ t('dashWaterIntake') }}</span>
         </div>
 
-        <div class="metric-value-row">
-          <strong class="metric-value">
-            {{ (todayWaterMl / 1000).toFixed(1) }}
-          </strong>
-          <span class="metric-unit">{{ t('unitLiters') }}</span>
-        </div>
+        @if (waterUnavailable) {
+          <div class="metric-value-row">
+            <strong class="metric-value metric-value-error">{{ t('dashLoadFailed') }}</strong>
+          </div>
 
-        <p class="metric-status">{{ waterProgress }}{{ t('dashPctOfGoal') }}</p>
+          <p class="metric-status">{{ t('dashLoadFailedHint') }}</p>
+        } @else {
+          <div class="metric-value-row">
+            <strong class="metric-value">
+              {{ (todayWaterMl / 1000).toFixed(1) }}
+            </strong>
+            <span class="metric-unit">{{ t('unitLiters') }}</span>
+          </div>
+
+          <p class="metric-status">{{ waterProgress }}{{ t('dashPctOfGoal') }}</p>
+        }
 
         <div class="metric-progress-track">
           <div
@@ -174,20 +182,28 @@
           <span class="metric-label">{{ t('dashSleep') }}</span>
         </div>
 
-        <div class="metric-value-row">
-          <strong class="metric-value">
-            {{ todaySleepHours !== null
-              ? todaySleepHours.toFixed(1)
-              : '—' }}
-          </strong>
-          <span class="metric-unit">{{ t('unitHours') }}</span>
-        </div>
+        @if (sleepUnavailable) {
+          <div class="metric-value-row">
+            <strong class="metric-value metric-value-error">{{ t('dashLoadFailed') }}</strong>
+          </div>
 
-        <p class="metric-status">
-          {{ todaySleepHours !== null
-            ? sleepProgress + t('dashPctOfGoal')
-            : t('dashNoSleep') }}
-        </p>
+          <p class="metric-status">{{ t('dashLoadFailedHint') }}</p>
+        } @else {
+          <div class="metric-value-row">
+            <strong class="metric-value">
+              {{ todaySleepHours !== null
+                ? todaySleepHours.toFixed(1)
+                : '—' }}
+            </strong>
+            <span class="metric-unit">{{ t('unitHours') }}</span>
+          </div>
+
+          <p class="metric-status">
+            {{ todaySleepHours !== null
+              ? sleepProgress + t('dashPctOfGoal')
+              : t('dashNoSleep') }}
+          </p>
+        }
 
         <div class="metric-progress-track">
           <div

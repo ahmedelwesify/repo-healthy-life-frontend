@@ -454,6 +454,7 @@
   line-height: 1;
 }
 
+
 .metric-unit {
   color: var(--dash-muted);
   font-size: 11px;
@@ -3201,3 +3202,14 @@
 /* One icon badge per card, in the same corner on every page. */
 .stat-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
 .stat-card, .hero-meta-card { position: relative; }
+
+/* A failed read replaces the number with a short sentence: the card keeps its
+   size, but the sentence uses text size instead of the number's. */
+.metric-card .metric-value.metric-value-error {
+  color: var(--dash-muted);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.45;
+  white-space: normal;
+}

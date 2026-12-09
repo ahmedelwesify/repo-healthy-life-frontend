@@ -7,6 +7,7 @@ import { firstValueFrom } from 'rxjs';
 import { TranslationService } from '../../services/translation.service';
 import { FoodPhotoCard, FoodPhotoLogPayload } from '../../components/food-photo-card/food-photo-card';
 import { ProfileCacheService } from '../../services/profile-cache.service';
+import { AuthError, AuthService } from '../../services/auth.service';
 import { API_BASE } from '../../config/app-config';
 import { trackByIdentity } from '../../shared/track-by';
 
@@ -134,6 +135,7 @@ export class Nutrition implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly http = inject(HttpClient);
   private readonly profileCache = inject(ProfileCacheService);
+  private readonly auth = inject(AuthService);
   private readonly apiBase = API_BASE;
 
   constructor(public translation: TranslationService) {}
@@ -164,6 +166,7 @@ export class Nutrition implements OnInit, OnDestroy {
   profile: UserProfile | null = null;
   weight = 0;
   weightInput = 0;
+  isSavingWeight = false;
   height = 0;
   gender = '';
   activity: ActivityLevel = 'moderate';
@@ -946,23 +949,53 @@ export class Nutrition implements OnInit, OnDestroy {
       return;
     }
 
-    const updatedProfile: UserProfile = { ...this.profile, currentWeightKg: newWeight };
-    localStorage.setItem('healthyLifeProfile', JSON.stringify(updatedProfile));
-    this.profile = updatedProfile;
-    this.localWeightTargetsUpdated = true;
-    localStorage.setItem(this.localWeightTargetsOverrideKey, 'true');
-    this.planSummary.targetCalories = null;
-    this.planSummary.proteinTarget = null;
-    this.planSummary.carbsTarget = null;
-    this.planSummary.fatTarget = null;
-    this.weight = newWeight;
-    this.weightInput = newWeight;
-    this.message = this.t('nutWeightSaved');
+    const profile = this.profile;
+    if (this.isSavingWeight) return;
 
-    if (this.generated) {
-      this.generatePlan();
-      this.message = this.t('nutWeightSavedPlan');
-    }
+    // The weight lives on the profile, so it is saved on the backend first:
+    // the calorie goal, the meal plan and every other page read it from there.
+    // A local-only copy left the server on the old number for good.
+    this.isSavingWeight = true;
+    this.message = '';
+    this.auth
+      .updateProfile({
+        gender: Number(profile.gender),
+        heightCm: profile.heightCm,
+        targetWeightKg: profile.targetWeightKg,
+        currentWeightKg: newWeight,
+        activityLevel: Number(profile.activityLevel),
+        goal: Number(profile.goal),
+      })
+      .subscribe({
+        next: () => {
+          this.isSavingWeight = false;
+          const updatedProfile: UserProfile = { ...profile, currentWeightKg: newWeight };
+          localStorage.setItem('healthyLifeProfile', JSON.stringify(updatedProfile));
+          this.profile = updatedProfile;
+          this.localWeightTargetsUpdated = true;
+          localStorage.setItem(this.localWeightTargetsOverrideKey, 'true');
+          this.planSummary.targetCalories = null;
+          this.planSummary.proteinTarget = null;
+          this.planSummary.carbsTarget = null;
+          this.planSummary.fatTarget = null;
+          this.weight = newWeight;
+          this.weightInput = newWeight;
+          this.message = this.t('nutWeightSaved');
+
+          if (this.generated) {
+            this.generatePlan();
+            this.message = this.t('nutWeightSavedPlan');
+          }
+          this.cdr.markForCheck();
+        },
+        error: (error: unknown) => {
+          this.isSavingWeight = false;
+          this.message = error instanceof AuthError && error.message
+            ? error.message
+            : this.t('nutWeightSaveFailed');
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   private isMale(): boolean {
@@ -970,25 +1003,22 @@ export class Nutrition implements OnInit, OnDestroy {
   }
 
   // Generated meal plan
+  // The food log is the one complete record of today's intake, so these read it
+  // directly. Two different totals for the same day could not agree before.
   get consumedCalories(): number {
-    if (this.planSummary.consumedCalories !== null) return this.planSummary.consumedCalories;
-    return this.plan.filter((meal) => meal.eaten).reduce((total, meal) => total + meal.calories, 0);
+    return this.dailyConsumedCalories;
   }
   get caloriesRemaining(): number {
-    if (this.planSummary.remainingCalories !== null) return this.planSummary.remainingCalories;
-    return Math.max(0, this.dailyTarget - this.consumedCalories);
+    return Math.max(0, this.dailyTarget - this.dailyConsumedCalories);
   }
   get consumedProtein(): number {
-    if (this.planSummary.proteinConsumed !== null) return this.planSummary.proteinConsumed;
-    return this.plan.filter((meal) => meal.eaten).reduce((total, meal) => total + meal.protein, 0);
+    return this.dailyConsumedProtein;
   }
   get consumedCarbs(): number {
-    if (this.planSummary.carbsConsumed !== null) return this.planSummary.carbsConsumed;
-    return this.plan.filter((meal) => meal.eaten).reduce((total, meal) => total + meal.carbs, 0);
+    return this.dailyConsumedCarbs;
   }
   get consumedFat(): number {
-    if (this.planSummary.fatConsumed !== null) return this.planSummary.fatConsumed;
-    return this.plan.filter((meal) => meal.eaten).reduce((total, meal) => total + meal.fat, 0);
+    return this.dailyConsumedFat;
   }
 
   toggleFood(category: MealCategory, food: string, checked: boolean): void {
@@ -1196,12 +1226,12 @@ export class Nutrition implements OnInit, OnDestroy {
     if (checked) {
       const updated = this.plan.find(meal => meal.id === target.id);
       if (updated) this.syncPlannedMealToLog(updated);
-      this.storageMessage = `${target.food} added to today's food log.`;
+      this.storageMessage = `${target.food} ${this.t('nutLogAdded')}`;
     } else {
       this.loggedFoods = this.loggedFoods.filter(food => food.id !== `plan-${target.id}`);
       this.recomputeLoggedFoods();
       this.saveLoggedFoods();
-      this.storageMessage = `${target.food} removed from today's food log.`;
+      this.storageMessage = `${target.food} ${this.t('nutLogRemoved')}`;
     }
   }
 
@@ -1211,7 +1241,7 @@ export class Nutrition implements OnInit, OnDestroy {
       id: logId,
       foodId: logId,
       name: meal.food,
-      brand: 'Meal plan',
+      brand: this.t('nutMealPlanBrand'),
       image: null,
       quantity: meal.quantity,
       meal: meal.meal as MealType,
@@ -1232,7 +1262,14 @@ export class Nutrition implements OnInit, OnDestroy {
 
   updateFood(id: number, foodName: string): void {
     const food = this.availableFoods.find((item) => item.name === foodName);
-    if (!food) return;
+    if (!food) {
+      // A dish the backend planned but the local food list does not know: the
+      // macros cannot be recomputed, so say so instead of changing nothing.
+      this.planError = this.t('nutFoodUnknown');
+      this.cdr.markForCheck();
+      return;
+    }
+    this.planError = '';
     this.plan = this.plan.map((meal) => {
       if (meal.id !== id) return meal;
       const factor = Number(meal.quantity) / 100;
@@ -1253,10 +1290,15 @@ export class Nutrition implements OnInit, OnDestroy {
   updateQuantity(id: number, quantityValue: number): void {
     const quantity = Number(quantityValue);
     if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 3000) return;
+    let foodMissing = false;
     this.plan = this.plan.map((meal) => {
       if (meal.id !== id) return meal;
       const food = this.availableFoods.find((item) => item.name === meal.food);
-      if (!food) return meal;
+      if (!food) {
+        // Keep the new quantity, but the macros stay on the old portion.
+        foodMissing = true;
+        return { ...meal, quantity };
+      }
       const factor = quantity / 100;
       return {
         ...meal,
@@ -1269,6 +1311,7 @@ export class Nutrition implements OnInit, OnDestroy {
     });
     const updated = this.plan.find((meal) => meal.id === id);
     if (updated?.eaten) this.syncPlannedMealToLog(updated);
+    this.planError = foodMissing ? this.t('nutMacrosNotUpdated') : '';
     this.savePlan();
   }
 
@@ -1383,17 +1426,16 @@ export class Nutrition implements OnInit, OnDestroy {
   enableReminders(): void {
     this.saveReminderSettings();
     if (!('Notification' in window)) {
-      this.reminderMessage = 'This browser does not support notifications.';
+      this.reminderMessage = this.t('nutReminderUnsupported');
       return;
     }
     Notification.requestPermission().then((permission) => {
       if (permission === 'granted') {
-        this.reminderMessage =
-          'Notifications enabled. Keep the website open to receive meal reminders.';
+        this.reminderMessage = this.t('nutReminderEnabled');
       } else {
-        this.reminderMessage =
-          'Notifications are blocked. Allow them in your browser settings.';
+        this.reminderMessage = this.t('nutReminderBlocked');
       }
+      this.cdr.markForCheck();
     });
   }
 }

@@ -145,7 +145,7 @@ describe('Sleep calculations', () => {
     ] };
     expect(component.totalRecords).toBe(0);
     expect(component.sleepGoal).toBe(8);
-    expect(component.goalStatus).toBe('NoData');
+    expect(component.goalStatus).toBe('No data yet');
     expect(component.weeklyData).toHaveLength(7);
     expect(component.weeklyData.every(day => day.hours === 0)).toBe(true);
   });
