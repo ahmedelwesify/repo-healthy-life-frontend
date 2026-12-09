@@ -1312,3 +1312,7 @@ padding: 24px 20px;
 .settings-page .settings-hero .hero-art {
   display: none;
 }
+
+/* Card badges sit in the same corner as every other card in the app. */
+.settings-card { position: relative; }
+.settings-card .heading-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }

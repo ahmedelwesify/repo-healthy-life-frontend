@@ -789,3 +789,9 @@
     width: 100%;
   }
 }
+
+/* Card badges sit in the same corner as every other card in the app. */
+.info-card { position: relative; }
+.info-card .section-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
+
+.profile-card { position: relative; }
