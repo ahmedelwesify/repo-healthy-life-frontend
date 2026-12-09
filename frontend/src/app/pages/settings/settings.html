@@ -160,9 +160,14 @@
             </p>
           </div>
 
+          <span class="coming-soon">
+            {{ language === 'ar' ? 'لاحقًا' : 'Coming soon' }}
+          </span>
+
           <label class="toggle-switch">
             <input
               type="checkbox"
+              disabled
               [(ngModel)]="emailNotifications"
               [attr.aria-label]="language === 'ar' ? 'إشعارات البريد الإلكتروني' : 'Email notifications'">
             <span class="toggle-slider"></span>
@@ -186,9 +191,14 @@
             </p>
           </div>
 
+          <span class="coming-soon">
+            {{ language === 'ar' ? 'لاحقًا' : 'Coming soon' }}
+          </span>
+
           <label class="toggle-switch">
             <input
               type="checkbox"
+              disabled
               [(ngModel)]="waterReminders"
               [attr.aria-label]="language === 'ar' ? 'تذكير بشرب المياه' : 'Water reminders'">
             <span class="toggle-slider"></span>
@@ -212,9 +222,14 @@
             </p>
           </div>
 
+          <span class="coming-soon">
+            {{ language === 'ar' ? 'لاحقًا' : 'Coming soon' }}
+          </span>
+
           <label class="toggle-switch">
             <input
               type="checkbox"
+              disabled
               [(ngModel)]="sleepReminders"
               [attr.aria-label]="language === 'ar' ? 'تذكير بالنوم' : 'Sleep reminders'">
             <span class="toggle-slider"></span>
@@ -238,9 +253,14 @@
             </p>
           </div>
 
+          <span class="coming-soon">
+            {{ language === 'ar' ? 'لاحقًا' : 'Coming soon' }}
+          </span>
+
           <label class="toggle-switch">
             <input
               type="checkbox"
+              disabled
               [(ngModel)]="workoutReminders"
               [attr.aria-label]="language === 'ar' ? 'تذكير بالتمارين' : 'Workout reminders'">
             <span class="toggle-slider"></span>
@@ -264,9 +284,14 @@
             </p>
           </div>
 
+          <span class="coming-soon">
+            {{ language === 'ar' ? 'لاحقًا' : 'Coming soon' }}
+          </span>
+
           <label class="toggle-switch">
             <input
               type="checkbox"
+              disabled
               [(ngModel)]="weeklyReports"
               [attr.aria-label]="language === 'ar' ? 'التقرير الأسبوعي' : 'Weekly reports'">
             <span class="toggle-slider"></span>

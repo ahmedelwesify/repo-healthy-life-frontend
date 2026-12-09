@@ -1,5 +1,5 @@
 import { HlIcon } from '../../shared/hl-icon';
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -17,7 +17,7 @@ type Theme = 'light' | 'dark';
   templateUrl: './settings.html',
   styleUrl: './settings.css',
 })
-export class Settings {
+export class Settings implements OnDestroy {
   readonly translation = inject(TranslationService);
 
   theme: Theme = 'light';
@@ -32,6 +32,8 @@ export class Settings {
   profileVisibility: 'private' | 'public' = 'private';
 
   saveMessage = '';
+
+  private saveMessageTimeout?: number;
   showResetConfirmation = false;
 
   constructor() {
@@ -42,6 +44,13 @@ export class Settings {
 
     this.applyTheme();
     this.translation.setLanguage(this.language);
+  }
+
+  ngOnDestroy(): void {
+    if (this.saveMessageTimeout) {
+      window.clearTimeout(this.saveMessageTimeout);
+      this.saveMessageTimeout = undefined;
+    }
   }
 
   loadSettings(): void {
@@ -93,7 +102,7 @@ export class Settings {
           ? 'اتحفظت الإعدادات على الجهاز.'
           : 'Your settings are saved on this device.';
 
-      window.setTimeout(() => {
+      this.saveMessageTimeout = window.setTimeout(() => {
         this.saveMessage = '';
       }, 3000);
     } catch (error) {
