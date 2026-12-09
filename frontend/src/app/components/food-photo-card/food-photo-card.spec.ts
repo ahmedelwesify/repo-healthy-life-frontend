@@ -340,6 +340,61 @@ describe('FoodPhotoCard', () => {
     expect(text).toContain('USDA FoodData Central');
   });
 
+  it('says it is not sure instead of showing calories when the service is unsure', () => {
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush({ ...prediction, status: 'unsure', needs_confirmation: true });
+
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    expect(card.needsPick).toBe(true);
+    expect(text).toContain(translation.translate('foodPhotoUnsureTitle'));
+    expect(text).toContain(translation.translate('foodPhotoPickLabel'));
+    // The three picks are offered, and no calorie number is shown for them.
+    expect(text).toContain('Hawawshi');
+    expect(text).not.toContain(translation.translate('foodPhotoCalories'));
+    expect(text).not.toContain('640');
+    expect(text).not.toContain(translation.translate('foodPhotoAddToLog'));
+  });
+
+  it('treats ambiguous and not_food the same way, with their own wording', () => {
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush({ ...prediction, status: 'ambiguous' });
+
+    fixture.detectChanges();
+    expect(card.needsPick).toBe(true);
+    expect(card.notFood).toBe(false);
+
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush({ ...prediction, status: 'not_food' });
+
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    expect(card.notFood).toBe(true);
+    expect(text).toContain(translation.translate('foodPhotoNotFoodTitle'));
+    // No plate to pick from, so the card offers no dish chips at all.
+    expect(text).not.toContain(translation.translate('foodPhotoPickLabel'));
+    expect(text).not.toContain('640');
+  });
+
+  it('keeps the confident result exactly as it was when the service is sure', () => {
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush({ ...prediction, status: 'ok' });
+
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    expect(card.needsPick).toBe(false);
+    expect(text).toContain('Koshari');
+    expect(text).toContain(translation.translate('foodPhotoCalories'));
+    expect(text).toContain(translation.translate('foodPhotoAddToLog'));
+    expect(text).not.toContain(translation.translate('foodPhotoUnsureTitle'));
+  });
+
   it('adds water the typed sentence named to today\'s log', () => {
     card.voiceText = 'شربت نص لتر مية';
     card.parseTypedSentence();

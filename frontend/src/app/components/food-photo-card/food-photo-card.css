@@ -540,3 +540,32 @@
   margin-inline-start: auto;
   font-weight: 700;
 }
+
+/* The service is not sure what the photo shows: say it plainly and ask */
+.result-unsure {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--border, var(--hl-border));
+  border-inline-start: 4px solid var(--hl-warning);
+  border-radius: 12px;
+  background: var(--soft-bg, var(--hl-surface-subtle));
+}
+
+.unsure-title {
+  font-size: 14px;
+  color: var(--text, var(--hl-text));
+}
+
+.unsure-body {
+  margin: 0;
+  color: var(--muted, var(--hl-text-secondary));
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.result-pick {
+  display: grid;
+  gap: 2px;
+  margin-top: 14px;
+}

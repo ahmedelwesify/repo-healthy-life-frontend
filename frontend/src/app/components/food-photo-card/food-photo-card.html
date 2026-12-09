@@ -173,10 +173,32 @@
   <section class="photo-result" *ngIf="result" aria-live="polite">
     <div class="result-head">
       <h3>{{ t('foodPhotoResultTitle') }}</h3>
-      <span class="estimate-tag">{{ t('foodPhotoEstimateTag') }}</span>
+      <span class="estimate-tag" *ngIf="!needsPick">{{ t('foodPhotoEstimateTag') }}</span>
     </div>
 
-    <div class="result-predicted">
+
+    <!-- The service said it is not sure what the photo shows: say so, and let the person pick -->
+    <div class="result-unsure" *ngIf="needsPick" role="status">
+      <strong class="unsure-title">{{ t(notFood ? 'foodPhotoNotFoodTitle' : 'foodPhotoUnsureTitle') }}</strong>
+      <p class="unsure-body">{{ t(notFood ? 'foodPhotoNotFoodBody' : 'foodPhotoUnsureBody') }}</p>
+    </div>
+
+    <div class="result-pick" *ngIf="needsPick && !notFood && result.top_suggestions.length">
+      <span class="result-label">{{ t('foodPhotoPickLabel') }}</span>
+      <div class="chip-row">
+        <button
+          type="button"
+          class="chip"
+          *ngFor="let suggestion of result.top_suggestions; trackBy: trackByIdentity"
+          [class.active]="selectedDishId === suggestionId(suggestion)"
+          [disabled]="!suggestionId(suggestion) || isAnalyzing"
+          (click)="selectDish(suggestion)">
+          {{ suggestion.dish }} · {{ percent(suggestion.confidence) }}%
+        </button>
+      </div>
+    </div>
+
+    <div class="result-predicted" *ngIf="!needsPick">
       <div>
         <span class="result-label">{{ t('foodPhotoPredicted') }}</span>
         <strong class="result-dish">{{ result.selected_dish || result.predicted_dish }}</strong>
@@ -184,7 +206,7 @@
       <span class="confidence-pill">{{ percent(result.confidence) }}% {{ t('foodPhotoConfidence') }}</span>
     </div>
 
-    <div class="result-suggestions" *ngIf="result.top_suggestions.length">
+    <div class="result-suggestions" *ngIf="result.top_suggestions.length && !needsPick">
       <span class="result-label">{{ t('foodPhotoSuggestions') }}</span>
       <div class="chip-row">
         <button
@@ -199,7 +221,7 @@
       </div>
     </div>
 
-    <div class="result-numbers">
+    <div class="result-numbers" *ngIf="!needsPick">
       <div class="number-cell">
         <span class="result-label">{{ t('foodPhotoPortion') }}</span>
         <strong>{{ multiplierLabel(portionMultiplier) }}</strong>
@@ -226,7 +248,7 @@
       </div>
     </div>
 
-    <section class="result-swaps" *ngIf="result.swaps?.length">
+    <section class="result-swaps" *ngIf="result.swaps?.length && !needsPick">
       <div class="swaps-head">
         <span class="result-label">{{ t('foodPhotoSwaps') }}</span>
         <span class="swaps-hint">{{ t('foodPhotoSwapsHint') }}</span>
@@ -243,16 +265,16 @@
       </ul>
     </section>
 
-    <p class="result-limit">{{ result.estimate_limit }}</p>
-    <p class="result-recipe" *ngIf="result.recipe_note">{{ result.recipe_note }}</p>
-    <p class="result-source">
+    <p class="result-limit" *ngIf="!needsPick">{{ result.estimate_limit }}</p>
+    <p class="result-recipe" *ngIf="result.recipe_note && !needsPick">{{ result.recipe_note }}</p>
+    <p class="result-source" *ngIf="!needsPick">
       {{ t('foodPhotoSource') }}:
       <a *ngIf="result.calorie_source_url" [href]="result.calorie_source_url" target="_blank" rel="noopener noreferrer">{{ result.calorie_source }}</a>
       <span *ngIf="!result.calorie_source_url">{{ result.calorie_source }}</span>
     </p>
-    <p class="result-note">{{ t('foodPhotoMacroNote') }}</p>
+    <p class="result-note" *ngIf="!needsPick">{{ t('foodPhotoMacroNote') }}</p>
 
-    <div class="result-log">
+    <div class="result-log" *ngIf="!needsPick">
       <label class="meal-field">
         <span>{{ t('foodPhotoMeal') }}</span>
         <select [(ngModel)]="meal">
