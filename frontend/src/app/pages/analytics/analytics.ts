@@ -137,7 +137,6 @@ export class Analytics implements OnInit, OnDestroy {
   }
 
   private readonly nutritionKey = 'healthy-life-nutrition-log-v1';
-  private readonly cardioKey = 'healthyLifeCardioActivities';
   private readonly goalsKey = 'healthyLifeGoals';
   private readonly profileKey = 'healthyLifeProfile';
   private readonly weightHistoryKey = 'healthy-life-weight-history-v1';
@@ -147,6 +146,12 @@ export class Analytics implements OnInit, OnDestroy {
 
   /** Water and sleep as the backend holds them, keyed by local YYYY-MM-DD. */
   private waterByDate = new Map<string, number>();
+
+  /** Cardio minutes per local YYYY-MM-DD, as the backend holds them. */
+  private cardioByDate = new Map<string, number>();
+
+  /** True when the cardio endpoint answered, so zero means zero. */
+  private cardioFromServer = false;
   private sleepByDate = new Map<string, number | null>();
   /** True when the water read from the API failed: the page says so instead of showing zero. */
   waterUnavailable = false;
@@ -252,6 +257,8 @@ export class Analytics implements OnInit, OnDestroy {
     const snapshot = await this.metrics.load();
 
     this.waterByDate = snapshot.waterByDate;
+    this.cardioByDate = snapshot.cardioByDate;
+    this.cardioFromServer = snapshot.loadedCardio;
     this.sleepByDate = snapshot.sleepByDate;
     this.waterUnavailable = !snapshot.loadedWater;
     this.sleepUnavailable = !snapshot.loadedSleep;
@@ -343,7 +350,6 @@ export class Analytics implements OnInit, OnDestroy {
 
   loadDays(count: number): AnalyticsDay[] {
     const nutrition = this.readStorage<StoredNutritionFood[]>(this.nutritionKey);
-    const cardio = this.readStorage<CardioActivity[]>(this.cardioKey);
     const goals = this.readStorage<UserGoals>(this.goalsKey);
     const profile = this.readStorage<UserGoals>(this.profileKey);
 
@@ -354,7 +360,6 @@ export class Analytics implements OnInit, OnDestroy {
         : 2500;
 
     const nutritionLog = Array.isArray(nutrition) ? nutrition : [];
-    const cardioRecords = Array.isArray(cardio) ? cardio : [];
 
     const days: AnalyticsDay[] = [];
     const today = new Date();
@@ -391,13 +396,9 @@ export class Analytics implements OnInit, OnDestroy {
       const waterMl = this.waterByDate.get(key) ?? 0;
       const sleepHours = this.sleepByDate.get(key) ?? null;
 
-      const cardioMinutes = cardioRecords
-        .filter(activity => activity?.date === key)
-        .reduce((total, activity) => {
-          const duration = Number(activity.duration);
-
-          return total + (Number.isFinite(duration) && duration > 0 ? duration : 0);
-        }, 0);
+      const cardioMinutes = this.cardioFromServer
+        ? this.cardioByDate.get(key) ?? 0
+        : 0;
 
       const habitsLogged =
         (dailyFoods.length > 0 ? 1 : 0) +

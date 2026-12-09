@@ -89,6 +89,12 @@ export class Dashboard implements OnInit, OnDestroy {
 
   /** Water and sleep as the backend holds them, keyed by local YYYY-MM-DD. */
   private waterByDate = new Map<string, number>();
+
+  /** Cardio minutes per local YYYY-MM-DD, as the backend holds them. */
+  private cardioByDate = new Map<string, number>();
+
+  /** True when the cardio endpoint answered, so zero means zero. */
+  private cardioFromServer = false;
   private sleepByDate = new Map<string, number | null>();
   private waterFromServer = false;
   private sleepFromServer = false;
@@ -186,7 +192,7 @@ export class Dashboard implements OnInit, OnDestroy {
       this.waterUnavailable = !snapshot.loadedWater;
       this.sleepUnavailable = !snapshot.loadedSleep;
 
-      if (!snapshot.loadedWater && !snapshot.loadedSleep) {
+      if (!snapshot.loadedWater && !snapshot.loadedSleep && !snapshot.loadedCardio) {
         return;
       }
 
@@ -194,9 +200,12 @@ export class Dashboard implements OnInit, OnDestroy {
       this.sleepByDate = snapshot.sleepByDate;
       this.waterFromServer = snapshot.loadedWater;
       this.sleepFromServer = snapshot.loadedSleep;
+      this.cardioByDate = snapshot.cardioByDate;
+      this.cardioFromServer = snapshot.loadedCardio;
 
       this.loadWaterData();
       this.loadSleepData();
+      this.loadCardioData();
       this.loadWeeklyData();
     } finally {
       this.metricsLoading = false;
@@ -518,29 +527,12 @@ export class Dashboard implements OnInit, OnDestroy {
   // =====================================
 
   private loadCardioData(): void {
-    const activities = this.readStorage<CardioActivity[]>(
-      'healthyLifeCardioActivities'
-    );
-
-    if (!Array.isArray(activities)) {
-      this.todayCardioMinutes = 0;
-      return;
-    }
-
-    this.todayCardioMinutes = activities
-      .filter(activity =>
-        activity &&
-        activity.date === this.getTodayKey()
-      )
-      .reduce((total, activity) => {
-        const duration = Number(activity.duration);
-
-        return total + (
-          Number.isFinite(duration) && duration > 0
-            ? duration
-            : 0
-        );
-      }, 0);
+    // Cardio is saved on the backend by the Cardio page, so the same minutes the
+    // Cardio page shows are the ones shown here. A failed read shows zero rather
+    // than whatever the old localStorage key happened to hold.
+    this.todayCardioMinutes = this.cardioFromServer
+      ? this.cardioByDate.get(this.getTodayKey()) ?? 0
+      : 0;
   }
 
   // =====================================
@@ -556,10 +548,6 @@ export class Dashboard implements OnInit, OnDestroy {
 
     const sleepRecords = this.readStorage<SleepRecord[]>(
       'healthy-life-sleep-records'
-    );
-
-    const cardioActivities = this.readStorage<CardioActivity[]>(
-      'healthyLifeCardioActivities'
     );
 
     for (let i = 6; i >= 0; i--) {
@@ -618,21 +606,9 @@ export class Dashboard implements OnInit, OnDestroy {
             : null;
       }
 
-      // Cardio
-      const cardioMinutes = Array.isArray(cardioActivities)
-        ? cardioActivities
-            .filter(activity =>
-              activity?.date === dateKey
-            )
-            .reduce((total, activity) => {
-              const duration = Number(activity.duration);
-
-              return total + (
-                Number.isFinite(duration) && duration > 0
-                  ? duration
-                  : 0
-              );
-            }, 0)
+      // Cardio, from the same endpoint the Cardio page reads.
+      const cardioMinutes = this.cardioFromServer
+        ? this.cardioByDate.get(dateKey) ?? 0
         : 0;
 
       days.push({

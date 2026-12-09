@@ -14,6 +14,8 @@ class FakeDailyMetrics {
     sleepByDate: new Map<string, number | null>(),
     loadedWater: true,
     loadedSleep: true,
+    cardioByDate: new Map<string, number>(),
+    loadedCardio: false,
   };
 
   load(): Promise<DailyMetricsSnapshot> {
@@ -26,6 +28,8 @@ class FakeDailyMetrics {
       sleepByDate: new Map<string, number | null>(),
       loadedWater: this.snapshot.loadedWater,
       loadedSleep: this.snapshot.loadedSleep,
+      cardioByDate: this.snapshot.cardioByDate,
+      loadedCardio: this.snapshot.loadedCardio,
     };
   }
 }
@@ -70,13 +74,19 @@ describe('Analytics', () => {
     fixture.detectChanges();
   }
 
-  /** Water and sleep as the API reports them, keyed by local YYYY-MM-DD. */
-  function serverMetrics(water: Record<string, number> = {}, sleep: Record<string, number> = {}): void {
+  /** Water, sleep and cardio as the API reports them, keyed by local YYYY-MM-DD. */
+  function serverMetrics(
+    water: Record<string, number> = {},
+    sleep: Record<string, number> = {},
+    cardio: Record<string, number> = {}
+  ): void {
     metrics.snapshot = {
       waterByDate: new Map(Object.entries(water)),
       sleepByDate: new Map(Object.entries(sleep)),
       loadedWater: true,
       loadedSleep: true,
+      cardioByDate: new Map(Object.entries(cardio)),
+      loadedCardio: true,
     };
   }
 
@@ -119,12 +129,7 @@ describe('Analytics', () => {
       ])
     );
 
-    serverMetrics({ [dateKey(0)]: 2000 }, { [dateKey(0)]: 7.5 });
-
-    localStorage.setItem(
-      'healthyLifeCardioActivities',
-      JSON.stringify([{ id: 1, exerciseName: 'Run', duration: 30, distance: 4, calories: 300, date: dateKey(0) }])
-    );
+    serverMetrics({ [dateKey(0)]: 2000 }, { [dateKey(0)]: 7.5 }, { [dateKey(0)]: 30 });
 
     localStorage.setItem('healthyLifeGoals', JSON.stringify({ waterGoal: 2, sleepGoal: 8 }));
 
@@ -315,6 +320,8 @@ describe('Analytics', () => {
       sleepByDate: new Map<string, number | null>(),
       loadedWater: false,
       loadedSleep: false,
+      cardioByDate: new Map<string, number>(),
+      loadedCardio: false,
     };
 
     await create();
@@ -331,7 +338,7 @@ describe('Analytics', () => {
 
   it('handles malformed storage without throwing', async () => {
     localStorage.setItem('healthy-life-nutrition-log-v1', 'not-json');
-    localStorage.setItem('healthyLifeCardioActivities', 'null');
+    localStorage.setItem('healthyLifeGoals', 'null');
 
     await create();
 
