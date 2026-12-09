@@ -59,6 +59,76 @@ export interface ChatProfile {
   sex?: string;
 }
 
+/** Today's totals as the app already shows them; the plan never re-estimates them. */
+export interface DailyPlanLogged {
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  water_ml: number;
+  meals: number;
+}
+
+/** Body of POST /v1/daily-plan. */
+export interface DailyPlanRequest {
+  weight_kg: number;
+  height_cm: number;
+  age_years: number;
+  sex?: 'male' | 'female';
+  activity_level?: string;
+  goal?: 'lose' | 'maintain' | 'gain';
+  /** The goal the person chose in the app; without it the plan leaves water out. */
+  water_target_ml?: number;
+  logged?: DailyPlanLogged;
+  day?: string;
+}
+
+/** What is left of a target after today's log. Water is null when no goal was sent. */
+export interface DailyPlanRemaining {
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  water_ml: number | null;
+}
+
+/** The catalog's numbers for the portion the plan suggests. */
+export interface DailyPlanNutrition {
+  grams: number;
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fiber_g: number;
+  sugar_g: number;
+  sodium_mg: number;
+}
+
+/** The one dish the plan suggests, already worded in Arabic by the service. */
+export interface DailyPlanSuggestion {
+  dish_id: string;
+  name_en: string;
+  name_ar: string;
+  grams: number;
+  nutrition: DailyPlanNutrition;
+  reason_ar: string;
+  reason_en: string;
+}
+
+/** Body of POST /v1/daily-plan. */
+export interface DailyPlan {
+  day: string;
+  /** False when nothing was logged, so the card says that instead of showing gaps. */
+  has_log: boolean;
+  logged: DailyPlanLogged;
+  targets: Record<string, number>;
+  remaining: DailyPlanRemaining | null;
+  suggestion: DailyPlanSuggestion | null;
+  message_ar: string;
+  message_en: string;
+  disclaimer?: string;
+}
+
 /** Body of POST /v1/chat. Not streamed: one reply comes back when it is ready. */
 export interface ChatReply {
   reply: string;
@@ -301,6 +371,16 @@ export class AiService {
       profile,
       include_log_context: true,
     });
+  }
+
+  /**
+   * What is left of today's targets, and one dish that fits the gap.
+   *
+   * The app sends its own totals rather than letting the service read a second
+   * log, so the numbers on this card match the rest of the dashboard.
+   */
+  dailyPlan(request: DailyPlanRequest): Observable<DailyPlan> {
+    return this.http.post<DailyPlan>(`${this.baseUrl}/v1/daily-plan`, request);
   }
 
   /** Suggestion chips for an empty conversation. */

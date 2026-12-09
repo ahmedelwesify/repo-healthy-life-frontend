@@ -3213,3 +3213,86 @@
   line-height: 1.45;
   white-space: normal;
 }
+
+/* =====================================
+   Today's plan
+   ===================================== */
+
+.plan-card {
+  margin-top: 18px;
+  padding: 20px 22px;
+  border: 1px solid var(--border, var(--hl-border));
+  border-radius: 18px;
+  background: var(--card-bg, #fff);
+}
+
+.plan-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plan-head h2 { margin: 4px 0 0; font-size: 18px; }
+
+.plan-eyebrow { margin: 0; font-size: 11px; letter-spacing: .08em; color: var(--muted, var(--hl-muted)); }
+
+.plan-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(15, 118, 110, .1);
+  color: var(--green, var(--hl-primary));
+}
+
+.plan-message { margin: 12px 0 0; font-size: 14.5px; line-height: 1.7; color: var(--text); }
+
+.plan-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+.plan-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 104px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--soft, #f5f7f6);
+}
+
+.plan-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green, var(--hl-primary));
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.plan-label { font-size: 11.5px; color: var(--muted, var(--hl-muted)); }
+
+.plan-suggestion {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 118, 110, .18);
+  background: rgba(15, 118, 110, .05);
+}
+
+.plan-suggestion-head { margin: 0; font-size: 13.5px; color: var(--text); }
+.plan-suggestion-head strong { font-size: 14.5px; }
+.plan-grams { margin-inline-start: 6px; color: var(--muted, var(--hl-muted)); }
+.plan-suggestion-reason { margin: 6px 0 0; font-size: 13px; line-height: 1.65; color: var(--muted, var(--hl-muted)); }
+
+.plan-loading, .plan-error { margin: 12px 0 0; font-size: 13.5px; }
+.plan-loading { color: var(--muted, var(--hl-muted)); }
+.plan-error { color: #b3392b; }
+
+.plan-disclaimer { margin: 12px 0 0; font-size: 11.5px; color: var(--muted, var(--hl-muted)); text-align: right; }
+
+/* The chat button floats over the bottom corner of the page on phones, so the
+   card keeps its last line clear of it. */
+@media (max-width: 640px) {
+  .plan-card { padding-bottom: 96px; }
+}

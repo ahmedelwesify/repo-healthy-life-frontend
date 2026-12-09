@@ -1,8 +1,11 @@
 import { HlIcon } from '../../shared/hl-icon';
 
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { TranslationService } from '../../services/translation.service';
+import { AiService, DailyPlan, DailyPlanRequest } from '../../services/ai.service';
 import { DailyMetricsService } from '../../services/daily-metrics.service';
 import { CountUpDirective } from '../../shared/count-up.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
@@ -70,6 +73,35 @@ interface UserGoals {
   sleepGoal?: number;
 }
 
+/**
+ * The profile fields the daily plan needs, as the profile cache stores them.
+ * Numbers, not labels: the cache keeps the API's own enums.
+ */
+interface PlanProfile {
+  dateOfBirth?: string;
+  heightCm?: number;
+  currentWeightKg?: number;
+  targetWeightKg?: number;
+  gender?: number;
+  activityLevel?: number;
+  goal?: number;
+}
+
+/** The profile cache's numbers to the words the AI service asks for. */
+const ACTIVITY_LEVELS: Record<number, string> = {
+  1: 'sedentary',
+  2: 'light',
+  3: 'moderate',
+  4: 'active',
+  5: 'very_active',
+};
+
+const PLAN_GOALS: Record<number, 'lose' | 'maintain' | 'gain'> = {
+  1: 'lose',
+  2: 'maintain',
+  3: 'gain',
+};
+
 interface WeeklyDay {
   date: string;
   dayLabel: string;
@@ -82,7 +114,7 @@ interface WeeklyDay {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, CountUpDirective, RevealDirective, HlIcon],
+  imports: [RouterLink, CountUpDirective, RevealDirective, HlIcon, DecimalPipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -91,6 +123,7 @@ export class Dashboard implements OnInit, OnDestroy {
   readonly translation = inject(TranslationService);
   private readonly workoutSessions = inject(WorkoutSessionService);
   private readonly metrics = inject(DailyMetricsService);
+  private readonly ai = inject(AiService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   /** Water and sleep as the backend holds them, keyed by local YYYY-MM-DD. */
@@ -134,6 +167,31 @@ export class Dashboard implements OnInit, OnDestroy {
   sleepGoalHours = 8;
 
   // =====================================
+  // Today's Plan
+  // =====================================
+
+  plan: DailyPlan | null = null;
+  isLoadingPlan = false;
+  planFailed = false;
+
+  /** The plan needs a live AI service behind it, same gate as the other AI cards. */
+  get planReady(): boolean {
+    return this.ai.configured;
+  }
+
+  /**
+   * The service's disclaimer is English only, so the app's own translation is
+   * used in Arabic. In English the service's wording is shown as it sent it.
+   */
+  get planDisclaimerText(): string {
+    if (this.translation.language() === 'ar') {
+      return this.t('planDisclaimer');
+    }
+
+    return this.plan?.disclaimer || this.t('planDisclaimer');
+  }
+
+  // =====================================
   // Today's Cardio
   // =====================================
 
@@ -171,7 +229,7 @@ export class Dashboard implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadDashboardData();
     this.startRingReveal();
-    void this.loadServerMetrics();
+    void this.loadServerMetrics().then(() => this.loadDailyPlan());
   }
 
   ngOnDestroy(): void {
@@ -432,6 +490,93 @@ export class Dashboard implements OnInit, OnDestroy {
     this.todayFat = this.sumNutrient(todayFoods, 'fat');
 
     this.updateMacroPercentages();
+  }
+
+  /**
+   * Asks the AI service what is left of today's targets.
+   *
+   * The profile is read from the same cache the rest of the page uses and the
+   * log totals are the ones already on screen, so the card cannot disagree with
+   * the dashboard. Without a usable profile there is nothing honest to send, so
+   * the card stays away instead of guessing a weight.
+   */
+  private async loadDailyPlan(): Promise<void> {
+    if (!this.ai.configured || this.isLoadingPlan) {
+      return;
+    }
+
+    const request = this.buildPlanRequest(
+      this.readStorage<PlanProfile>('healthyLifeProfile')
+    );
+
+    if (!request) {
+      return;
+    }
+
+    this.isLoadingPlan = true;
+    this.planFailed = false;
+    this.cdr.markForCheck();
+
+    try {
+      this.plan = await firstValueFrom(this.ai.dailyPlan(request));
+    } catch {
+      this.planFailed = true;
+    } finally {
+      this.isLoadingPlan = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private buildPlanRequest(profile: PlanProfile | null): DailyPlanRequest | null {
+    const weight = Number(profile?.currentWeightKg ?? profile?.targetWeightKg);
+    const height = Number(profile?.heightCm);
+    const age = this.ageFrom(profile?.dateOfBirth);
+
+    if (!Number.isFinite(weight) || weight <= 0 ||
+        !Number.isFinite(height) || height <= 0 || age === null) {
+      return null;
+    }
+
+    return {
+      weight_kg: weight,
+      height_cm: height,
+      age_years: age,
+      sex: Number(profile?.gender) === 2 ? 'female' : 'male',
+      activity_level: ACTIVITY_LEVELS[Number(profile?.activityLevel)] ?? 'moderate',
+      goal: PLAN_GOALS[Number(profile?.goal)] ?? 'lose',
+      water_target_ml: this.waterGoalMl,
+      day: this.getTodayKey(),
+      logged: {
+        kcal: Math.round(this.todayCalories),
+        protein_g: Math.round(this.todayProtein),
+        carbs_g: Math.round(this.todayCarbs),
+        fat_g: Math.round(this.todayFat),
+        water_ml: Math.round(this.todayWaterMl),
+        meals: this.todayMeals.length,
+      },
+    };
+  }
+
+  /** Whole years from a YYYY-MM-DD birth date, or null when it is not one. */
+  private ageFrom(birthDate: string | undefined): number | null {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(birthDate ?? ''));
+
+    if (!match) {
+      return null;
+    }
+
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const today = new Date();
+    let age = today.getFullYear() - year;
+
+    if (today.getMonth() + 1 < month ||
+        (today.getMonth() + 1 === month && today.getDate() < day)) {
+      age -= 1;
+    }
+
+    return age > 0 && age < 120 ? age : null;
   }
 
   private sumNutrient(
