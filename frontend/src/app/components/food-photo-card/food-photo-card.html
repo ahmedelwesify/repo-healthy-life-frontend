@@ -83,25 +83,63 @@
     <!-- Typed sentence: the fallback when speech recognition is off -->
   <!-- Record one sentence instead of typing it -->
     <div class="voice-record" *ngIf="aiReady && micSupported">
-      <button
-        type="button"
-        class="voice-record-button"
-        [class.recording]="isRecording"
-        [disabled]="isUploading"
-        (click)="isRecording ? stopRecording() : startRecording()">
-        <hl-icon [name]="isRecording ? 'close' : 'activity'" [size]="15" />
-        {{ isRecording ? t('voiceRecordStop') : t('voiceRecordStart') }}
-      </button>
+      <!-- Idle: one round microphone, like a chat app's record button -->
+      <ng-container *ngIf="!isRecording && !isUploading">
+        <button
+          type="button"
+          class="voice-mic"
+          [attr.aria-label]="t('voiceRecordStart')"
+          [attr.title]="t('voiceRecordStart')"
+          (click)="startRecording()">
+          <hl-icon name="mic" [size]="20" />
+        </button>
+        <span class="voice-record-hint">{{ t('voiceRecordHint') }}</span>
+      </ng-container>
 
-      <span class="voice-record-state" *ngIf="isRecording" role="status">
-        {{ t('voiceRecordElapsed').replace('{seconds}', recordSeconds.toString()) }}
-      </span>
+      <!-- Recording or paused: delete, timer, live level bars, pause, send -->
+      <ng-container *ngIf="isRecording">
+        <button
+          type="button"
+          class="voice-ctl voice-ctl-delete"
+          [attr.aria-label]="t('voiceRecordDelete')"
+          [attr.title]="t('voiceRecordDelete')"
+          (click)="discardRecording()">
+          <hl-icon name="trash" [size]="16" />
+        </button>
+
+        <span class="voice-dot" [class.paused]="isPaused" aria-hidden="true"></span>
+
+        <span class="voice-timer" role="status">{{ recordTimeLabel }}</span>
+
+        <div class="voice-bars" aria-hidden="true">
+          <span
+            *ngFor="let bar of levelBars"
+            class="voice-bar"
+            [style.height.%]="12 + bar * 88"></span>
+        </div>
+
+        <button
+          type="button"
+          class="voice-ctl"
+          [attr.aria-label]="isPaused ? t('voiceRecordResume') : t('voiceRecordPause')"
+          [attr.title]="isPaused ? t('voiceRecordResume') : t('voiceRecordPause')"
+          (click)="togglePause()">
+          <hl-icon [name]="isPaused ? 'play' : 'pause'" [size]="16" />
+        </button>
+
+        <button
+          type="button"
+          class="voice-send"
+          [attr.aria-label]="t('voiceRecordSend')"
+          [attr.title]="t('voiceRecordSend')"
+          (click)="stopRecording()">
+          <hl-icon name="send" [size]="17" />
+        </button>
+      </ng-container>
 
       <span class="voice-record-state" *ngIf="isUploading" role="status">
         {{ t('voiceRecordUploading') }}
       </span>
-
-      <span class="voice-record-hint" *ngIf="!isRecording && !isUploading">{{ t('voiceRecordHint') }}</span>
     </div>
 
     <div class="voice-text" *ngIf="aiReady">

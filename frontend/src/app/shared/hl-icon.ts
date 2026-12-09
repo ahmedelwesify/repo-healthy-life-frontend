@@ -157,6 +157,22 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
           <circle cx="12" cy="12" r="4" />
           <path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1.5 1.5M16.5 16.5 18 18M18 6l-1.5 1.5M7.5 16.5 6 18" />
         }
+        @case ('mic') {
+          <rect x="9" y="3" width="6" height="11" rx="3" />
+          <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
+          <path d="M12 17.5V21" />
+          <path d="M8.5 21h7" />
+        }
+        @case ('pause') {
+          <rect x="9" y="5" width="2.6" height="14" rx="1.2" />
+          <rect x="14.4" y="5" width="2.6" height="14" rx="1.2" />
+        }
+        @case ('play') {
+          <path d="M8.5 5.6v12.8L19 12Z" />
+        }
+        @case ('send') {
+          <path d="M20 4 4 11l7 2.6L13.6 21Z" />
+        }
         @default {
           <circle cx="12" cy="12" r="8" />
         }

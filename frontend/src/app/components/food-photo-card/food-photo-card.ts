@@ -136,12 +136,32 @@ export class FoodPhotoCard implements OnDestroy {
 
   // ---- Recording ----
   isRecording = false;
+  /** Paused with the clip kept, the way a chat app pauses a voice note. */
+  isPaused = false;
   recordSeconds = 0;
   isUploading = false;
+  /**
+   * Bar heights 0 to 1, oldest first. One level is pushed per sample, so the
+   * row moves with the microphone instead of looping a decoration.
+   */
+  levelBars: number[] = new Array(48).fill(0.05);
   private recorder: MediaRecorder | null = null;
   private recordStream: MediaStream | null = null;
   private recordChunks: BlobPart[] = [];
   private recordTimer: number | null = null;
+  private levelTimer: number | null = null;
+  private audioContext: AudioContext | null = null;
+  private analyser: AnalyserNode | null = null;
+  /** Set by the delete button: stop the recorder, throw the clip away. */
+  private discardClip = false;
+
+  /** 0:07, the way a chat app counts a clip. */
+  get recordTimeLabel(): string {
+    const minutes = Math.floor(this.recordSeconds / 60);
+    const seconds = this.recordSeconds % 60;
+
+    return `${minutes}:${String(seconds).padStart(2, '0')}`;
+  }
 
   /** MediaRecorder is the only way to get audio off a phone browser. */
   get micSupported(): boolean {
@@ -170,6 +190,8 @@ export class FoodPhotoCard implements OnDestroy {
   ngOnDestroy(): void {
     this.cancelAnalysis();
     this.releasePreview();
+    this.stopTimer();
+    this.stopLevelMeter();
   }
 
   // ---------- Photo selection ----------
@@ -466,8 +488,21 @@ export class FoodPhotoCard implements OnDestroy {
     this.recorder.start();
 
     this.isRecording = true;
+    this.isPaused = false;
+    this.discardClip = false;
     this.recordSeconds = 0;
-    // One sentence is seconds; half a minute is a generous ceiling for a clip.
+    this.startTimer();
+    this.startLevelMeter(this.recordStream);
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * One sentence is seconds; half a minute is a generous ceiling for a clip.
+   * Pausing stops the clock too, so the ceiling counts recorded time only.
+   */
+  private startTimer(): void {
+    this.stopTimer();
+
     this.recordTimer = window.setInterval(() => {
       this.recordSeconds += 1;
 
@@ -478,16 +513,125 @@ export class FoodPhotoCard implements OnDestroy {
 
       this.cdr.markForCheck();
     }, 1000);
-    this.cdr.markForCheck();
   }
 
-  stopRecording(): void {
+  private stopTimer(): void {
     if (this.recordTimer !== null) {
       clearInterval(this.recordTimer);
       this.recordTimer = null;
     }
+  }
 
+  /** Freezes the clip where it is; the microphone stays open for resume. */
+  togglePause(): void {
+    if (!this.isRecording) {
+      return;
+    }
+
+    if (this.isPaused) {
+      this.recorder?.resume();
+      this.isPaused = false;
+      this.startTimer();
+      this.startLevelMeter(this.recordStream);
+    } else {
+      this.recorder?.pause();
+      this.isPaused = true;
+      this.stopTimer();
+      this.stopLevelMeter();
+    }
+
+    this.cdr.markForCheck();
+  }
+
+  /** Throws the clip away without uploading it, back to the idle microphone. */
+  discardRecording(): void {
+    if (!this.isRecording) {
+      return;
+    }
+
+    this.discardClip = true;
     this.isRecording = false;
+    this.isPaused = false;
+    this.stopTimer();
+    this.stopLevelMeter();
+    this.recorder?.stop();
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Drives the live bars from the microphone's own level.
+   *
+   * Sampled on a timer rather than every frame: the bars only need to look
+   * alive, and one sample per frame would re-render the card 60 times a second.
+   */
+  private startLevelMeter(stream: MediaStream | null): void {
+    this.stopLevelMeter();
+
+    if (!stream || typeof AudioContext === 'undefined') {
+      return;
+    }
+
+    try {
+      this.audioContext = new AudioContext();
+    } catch {
+      return;
+    }
+
+    const source = this.audioContext.createMediaStreamSource(stream);
+    const analyser = this.audioContext.createAnalyser();
+    analyser.fftSize = 512;
+    source.connect(analyser);
+    this.analyser = analyser;
+
+    const samples = new Uint8Array(analyser.fftSize);
+
+    this.levelTimer = window.setInterval(() => {
+      if (!this.analyser) {
+        return;
+      }
+
+      this.analyser.getByteTimeDomainData(samples);
+
+      let sum = 0;
+      for (let index = 0; index < samples.length; index += 1) {
+        const value = (samples[index] - 128) / 128;
+        sum += value * value;
+      }
+
+      // Decibels, not raw RMS: a quiet syllable would sit on the floor of a
+      // linear scale, and the bars would look frozen while he talks.
+      const rms = Math.sqrt(sum / samples.length);
+      const decibels = 20 * Math.log10(Math.max(rms, 0.0001));
+      const level = Math.min(1, Math.max(0.05, (decibels + 60) / 55));
+      // The newest bar follows the voice and the older ones fall away, so the
+      // row reads as a moving level instead of one flat line.
+      const tail = this.levelBars[this.levelBars.length - 1] ?? 0.05;
+      this.levelBars = [...this.levelBars.slice(1), Math.max(level, tail * 0.9)];
+      this.cdr.markForCheck();
+    }, 70);
+  }
+
+  private stopLevelMeter(): void {
+    if (this.levelTimer !== null) {
+      clearInterval(this.levelTimer);
+      this.levelTimer = null;
+    }
+
+    this.analyser = null;
+
+    if (this.audioContext) {
+      void this.audioContext.close().catch(() => undefined);
+      this.audioContext = null;
+    }
+
+    this.levelBars = this.levelBars.map(() => 0.05);
+  }
+
+  stopRecording(): void {
+    this.stopTimer();
+    this.stopLevelMeter();
+    this.isRecording = false;
+    this.isPaused = false;
     this.recorder?.stop();
     this.cdr.markForCheck();
   }
@@ -495,11 +639,20 @@ export class FoodPhotoCard implements OnDestroy {
   private finishRecording(): void {
     const type = this.recorder?.mimeType || 'audio/webm';
     const clip = new Blob(this.recordChunks, { type });
+    const discarded = this.discardClip;
 
+    this.discardClip = false;
     this.recordChunks = [];
     this.recorder = null;
     this.recordStream?.getTracks().forEach((track) => track.stop());
     this.recordStream = null;
+    this.stopLevelMeter();
+
+    if (discarded) {
+      this.recordSeconds = 0;
+      this.cdr.markForCheck();
+      return;
+    }
 
     if (!clip.size) {
       this.voiceError = this.t('voiceRecordFailed');
