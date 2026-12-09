@@ -1,7 +1,7 @@
 import { HlIcon } from '../../shared/hl-icon';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { TranslationService } from '../../services/translation.service';
@@ -13,6 +13,23 @@ import { API_BASE } from '../../config/app-config';
 import { trackByIdentity } from '../../shared/track-by';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
+
+/**
+ * The bit of the BarcodeDetector API the card uses.
+ *
+ * It ships in Chrome and Android Chrome and nowhere else yet, so it is typed
+ * here and feature-detected rather than pulled in as a dependency.
+ */
+interface BarcodeDetectorLike {
+  detect(source: CanvasImageSource): Promise<{ rawValue: string }[]>;
+}
+
+interface BarcodeDetectorCtor {
+  new (options?: { formats?: string[] }): BarcodeDetectorLike;
+  getSupportedFormats?: () => Promise<string[]>;
+}
+
+const BARCODE_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'itf'];
 
 /** The barcode result, flattened for the template. */
 interface BarcodeView {
@@ -284,6 +301,9 @@ export class Nutrition implements OnInit, OnDestroy {
     if (this.reminderInterval !== null) {
       clearInterval(this.reminderInterval);
     }
+
+    // Never leave the camera on after the page is gone.
+    this.stopBarcodeScan();
   }
 
   // Food search
@@ -441,6 +461,137 @@ export class Nutrition implements OnInit, OnDestroy {
   isLookingUpBarcode = false;
   barcodeError = '';
   barcodeView: BarcodeView | null = null;
+
+  // ---- Camera scanner for the digits field ----
+  barcodeScanOpen = false;
+  barcodeScanError = '';
+  private barcodeStream: MediaStream | null = null;
+  private barcodeScanTimer: number | null = null;
+  private barcodeVideo: HTMLVideoElement | null = null;
+
+  @ViewChild('barcodeVideo')
+  set barcodeVideoRef(ref: ElementRef<HTMLVideoElement> | undefined) {
+    this.barcodeVideo = ref?.nativeElement ?? null;
+  }
+
+  /** Only offered where the browser can actually decode a barcode from video. */
+  get barcodeScannerSupported(): boolean {
+    return typeof window !== 'undefined'
+      && 'BarcodeDetector' in window
+      && !!navigator.mediaDevices?.getUserMedia;
+  }
+
+  async startBarcodeScan(): Promise<void> {
+    if (!this.barcodeScannerSupported || this.barcodeScanOpen) {
+      return;
+    }
+
+    this.barcodeScanError = '';
+    this.barcodeScanOpen = true;
+    this.cdr.markForCheck();
+
+    // Let the panel render before the video element is looked up.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    try {
+      this.barcodeStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+        audio: false,
+      });
+    } catch {
+      this.barcodeScanError = this.t('barcodeScanDenied');
+      this.stopBarcodeScan();
+      return;
+    }
+
+    const video = this.barcodeVideo;
+
+    if (!video) {
+      this.stopBarcodeScan();
+      return;
+    }
+
+    video.srcObject = this.barcodeStream;
+    await video.play().catch(() => undefined);
+    void this.scanFrame();
+  }
+
+  stopBarcodeScan(): void {
+    if (this.barcodeScanTimer !== null) {
+      clearTimeout(this.barcodeScanTimer);
+      this.barcodeScanTimer = null;
+    }
+
+    this.barcodeStream?.getTracks().forEach((track) => track.stop());
+    this.barcodeStream = null;
+
+    if (this.barcodeVideo) {
+      this.barcodeVideo.srcObject = null;
+    }
+
+    this.barcodeScanOpen = false;
+    this.cdr.markForCheck();
+  }
+
+  /** One decode attempt, then another a quarter second later while the panel is open. */
+  private async scanFrame(): Promise<void> {
+    const video = this.barcodeVideo;
+
+    if (!this.barcodeScanOpen || !video) {
+      return;
+    }
+
+    const detector = await this.barcodeDetector();
+
+    if (detector) {
+      try {
+        const found = await detector.detect(video);
+        const digits = (found.find((code) => code.rawValue)?.rawValue ?? '').replace(/[^0-9]/g, '');
+
+        if (digits.length >= 6) {
+          this.barcodeValue = digits;
+          this.stopBarcodeScan();
+          this.lookupBarcode();
+          return;
+        }
+      } catch {
+        // A frame can fail while the camera is still warming up; try the next one.
+      }
+    }
+
+    if (this.barcodeScanOpen) {
+      this.barcodeScanTimer = window.setTimeout(() => void this.scanFrame(), 250);
+    }
+  }
+
+  private async barcodeDetector(): Promise<BarcodeDetectorLike | null> {
+    const ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector;
+
+    if (!ctor) {
+      return null;
+    }
+
+    let formats = BARCODE_FORMATS;
+
+    if (ctor.getSupportedFormats) {
+      try {
+        const supported = await ctor.getSupportedFormats();
+        const usable = BARCODE_FORMATS.filter((format) => supported.includes(format));
+
+        if (usable.length) {
+          formats = usable;
+        }
+      } catch {
+        // Keep the full list when the browser will not say what it supports.
+      }
+    }
+
+    try {
+      return new ctor({ formats });
+    } catch {
+      return null;
+    }
+  }
 
   /** The card needs a live AI service behind it, like the photo card. */
   get aiReady(): boolean {

@@ -214,12 +214,33 @@
 
         <button
           type="button"
+          class="barcode-scan-button"
+          *ngIf="barcodeScannerSupported"
+          [disabled]="isLookingUpBarcode || barcodeScanOpen"
+          (click)="startBarcodeScan()">
+          {{ t('barcodeScan') }}
+        </button>
+
+        <button
+          type="button"
           class="barcode-submit"
           [disabled]="!barcodeValue.trim() || isLookingUpBarcode"
           (click)="lookupBarcode()">
           {{ isLookingUpBarcode ? t('barcodeLookingUp') : t('barcodeLookup') }}
         </button>
       </div>
+
+      <p class="barcode-scan-note" *ngIf="!barcodeScannerSupported">{{ t('barcodeScanUnsupported') }}</p>
+
+      <div class="barcode-scan" *ngIf="barcodeScanOpen">
+        <video #barcodeVideo class="barcode-scan-video" autoplay muted playsinline></video>
+        <p class="barcode-scan-hint">{{ t('barcodeScanHint') }}</p>
+        <button type="button" class="barcode-scan-cancel" (click)="stopBarcodeScan()">
+          {{ t('barcodeScanCancel') }}
+        </button>
+      </div>
+
+      <p class="barcode-error" *ngIf="barcodeScanError" role="alert">{{ barcodeScanError }}</p>
 
       <p class="barcode-error" *ngIf="barcodeError" role="alert">{{ barcodeError }}</p>
 

@@ -20,4 +20,10 @@ describe('Nutrition', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('offers the barcode scanner only where the browser can decode one', () => {
+    // jsdom has no BarcodeDetector, which is the same situation as Safari and
+    // desktop Firefox: the card must fall back to typed digits, not a dead button.
+    expect(component.barcodeScannerSupported).toBe(false);
+  });
 });

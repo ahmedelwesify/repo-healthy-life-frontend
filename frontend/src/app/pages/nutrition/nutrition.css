@@ -1151,6 +1151,62 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 .barcode-submit:hover:not(:disabled) { background: var(--dark-green, #242e4a); }
 .barcode-submit:disabled { opacity: .5; cursor: not-allowed; }
 
+.barcode-scan-button {
+  flex: 0 0 auto;
+  padding: 11px 18px;
+  border: 1px solid var(--hl-border);
+  border-radius: 10px;
+  background: var(--hl-surface);
+  color: var(--hl-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.barcode-scan-button:hover:not(:disabled) { border-color: var(--hl-primary); color: var(--hl-primary); }
+.barcode-scan-button:disabled { opacity: .5; cursor: not-allowed; }
+
+.barcode-scan-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--hl-muted);
+}
+
+.barcode-scan {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px dashed var(--hl-border);
+  border-radius: 12px;
+}
+
+.barcode-scan-video {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  background: #000;
+  object-fit: cover;
+}
+
+.barcode-scan-hint { margin: 0; font-size: 12px; color: var(--hl-muted); }
+
+.barcode-scan-cancel {
+  padding: 8px 18px;
+  border: 1px solid var(--hl-border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--hl-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .barcode-error {
   margin: 14px 0 0;
   padding: 12px 16px;
