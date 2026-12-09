@@ -556,11 +556,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 :host-context(html[data-theme='dark']) {
 
-  color: var(--hl-border);
+  color: var(--hl-text);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .nutrition-container {
 
@@ -568,20 +566,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
   --dark-green: var(--hl-blue-71);
 
-  --light-green: var(--hl-text);
+  --light-green: var(--hl-primary-soft);
 
   --border: var(--hl-border);
 
   --muted: var(--hl-text-secondary);
 
-  color: var(--hl-border);
+  color: var(--hl-text);
 
   background: var(--hl-neutral-09);
 
 }
 
-
-
+/* Cards are surfaces like everywhere else in the app: a dark panel with light
+   text, and the blocks inside one step lighter than the panel. They used to
+   take --hl-text as their background, which turned every card white on a dark
+   page. */
 :host-context(html[data-theme='dark']) .summary-card,
 
 :host-context(html[data-theme='dark']) .target-card,
@@ -594,15 +594,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 :host-context(html[data-theme='dark']) .generated-plan-card {
 
-  background: var(--hl-text);
+  background: var(--hl-surface);
 
-  border-color: var(--hl-text);
+  border-color: var(--hl-border);
 
-  color: var(--hl-border);
+  color: var(--hl-text);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .top-navbar h1,
 
@@ -620,13 +618,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 :host-context(html[data-theme='dark']) .empty-state h3 {
 
-  color: var(--hl-border);
+  color: var(--hl-text);
 
 }
-
-
-
-
 
 :host-context(html[data-theme='dark']) .back-button,
 
@@ -650,25 +644,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 :host-context(html[data-theme='dark']) .food-choice {
 
-  background: var(--hl-neutral-11);
+  background: var(--hl-surface-subtle);
 
-  color: var(--hl-border);
+  color: var(--hl-text);
 
-  border-color: var(--hl-text);
+  border-color: var(--hl-border);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .welcome-card {
 
-  background: linear-gradient(115deg, var(--hl-text), var(--hl-text) 80%);
+  background: linear-gradient(115deg, var(--hl-surface-subtle), var(--hl-surface-subtle) 80%);
 
-  border-color: var(--hl-blue-23-b);
+  border-color: var(--hl-border);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .welcome-illustration,
 
@@ -680,11 +670,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 :host-context(html[data-theme='dark']) .food-option-image {
 
-  background: var(--hl-text);
+  background: var(--hl-surface-subtle);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .food-option:hover,
 
@@ -696,15 +684,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 :host-context(html[data-theme='dark']) .food-choice input:checked + span {
 
-  background: var(--hl-text);
+  background: var(--hl-blue-23-b);
 
   border-color: var(--hl-blue-59);
 
-  color: var(--hl-blue-78);
+  color: var(--hl-text);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .quantity-buttons button,
 
@@ -720,15 +706,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 :host-context(html[data-theme='dark']) .meal-plan-table th {
 
-  background: var(--hl-neutral-15);
+  background: var(--hl-surface-subtle);
 
-  border-color: var(--hl-text);
+  border-color: var(--hl-border);
 
-  color: var(--hl-border);
+  color: var(--hl-text);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .nutrition-notice,
 
@@ -738,15 +722,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 :host-context(html[data-theme='dark']) .generate-section {
 
-  background: var(--hl-neutral-16);
+  background: var(--hl-surface-subtle);
 
-  border-color: var(--hl-blue-23-b);
+  border-color: var(--hl-border);
 
-  color: var(--hl-blue-83-b);
+  color: var(--hl-text-secondary);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .nutrition-notice p,
 
@@ -756,41 +738,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 :host-context(html[data-theme='dark']) .generate-section p {
 
-  color: var(--hl-blue-83-b);
+  color: var(--hl-text-secondary);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .meal-plan-table td {
 
-  border-color: var(--hl-text);
+  border-color: var(--hl-border);
 
-  color: var(--hl-border);
+  color: var(--hl-text);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .meal-plan-table tbody tr:hover,
 
 :host-context(html[data-theme='dark']) .meal-plan-table tbody tr:has(input[type="checkbox"]:checked) {
 
-  background: var(--hl-neutral-16);
+  background: var(--hl-blue-23-b);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .calculation-results .result-item {
 
-  background: var(--hl-neutral-15);
+  background: var(--hl-surface-subtle);
 
-  border-color: var(--hl-text);
+  border-color: var(--hl-border);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .meal-status {
 
@@ -800,17 +774,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 }
 
-
-
 :host-context(html[data-theme='dark']) .meal-status.eaten {
 
-  background: var(--hl-text);
+  background: var(--hl-blue-23-b);
 
-  color: var(--hl-blue-78);
+  color: var(--hl-text);
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .profile-message {
 
@@ -819,8 +789,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
   color: #e7d5a3;
 
 }
-
-
 
 :host-context(html[data-theme='dark']) .error-message {
 
@@ -1045,17 +1013,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
   .reminder-actions .secondary-button {width:100%;}
 }
 
-/* Dark mode */
+/* Dark mode: same surface scheme as the rest of the app. Cards are dark
+   panels, the blocks inside them one step lighter, text light. */
 :host-context(html[data-theme='dark']) .nutrition-container {
   --green:#8693ba;--dark-green:#9eabcd;--light-green:var(--hl-blue-17-c);
-  --border: var(--hl-border);--muted: var(--hl-text-secondary);background:var(--hl-neutral-09);color:var(--hl-border);
+  --border: var(--hl-border);--muted: var(--hl-text-secondary);background:var(--hl-neutral-09);color:var(--hl-text);
 }
 :host-context(html[data-theme='dark']) .content-card,
 :host-context(html[data-theme='dark']) .plan-profile-card,
 :host-context(html[data-theme='dark']) .meal-preferences-card,
 :host-context(html[data-theme='dark']) .generated-plan-card,
 :host-context(html[data-theme='dark']) .summary-card,
-:host-context(html[data-theme='dark']) .target-card {border-color:var(--hl-text);background:var(--hl-text);color:var(--hl-border);}
+:host-context(html[data-theme='dark']) .target-card {border-color:var(--hl-border);background:var(--hl-surface);color:var(--hl-text);}
 :host-context(html[data-theme='dark']) .top-navbar h1,
 :host-context(html[data-theme='dark']) .section-heading h2,
 :host-context(html[data-theme='dark']) .summary-card h3,
@@ -1064,17 +1033,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 :host-context(html[data-theme='dark']) .meal-preference h3,
 :host-context(html[data-theme='dark']) .empty-state h3,
 :host-context(html[data-theme='dark']) .result-item strong,
-:host-context(html[data-theme='dark']) .logged-food-details strong {color:var(--hl-border);}
+:host-context(html[data-theme='dark']) .logged-food-details strong {color:var(--hl-text);}
 :host-context(html[data-theme='dark']) .welcome-card,
 :host-context(html[data-theme='dark']) .generate-section,
 :host-context(html[data-theme='dark']) .nutrition-notice,
-:host-context(html[data-theme='dark']) .information-only-note {border-color:var(--hl-blue-23-b);background:linear-gradient(110deg,var(--hl-text),var(--hl-text));}
+:host-context(html[data-theme='dark']) .information-only-note {border-color:var(--hl-border);background:var(--hl-surface-subtle);}
 :host-context(html[data-theme='dark']) .welcome-card h2,
-:host-context(html[data-theme='dark']) .generate-section h2 {color:var(--hl-border);}
+:host-context(html[data-theme='dark']) .generate-section h2 {color:var(--hl-text);}
 :host-context(html[data-theme='dark']) .welcome-card p,
 :host-context(html[data-theme='dark']) .generate-section p,
 :host-context(html[data-theme='dark']) .nutrition-notice p,
-:host-context(html[data-theme='dark']) .information-only-note p {color:#b9bcc3;}
+:host-context(html[data-theme='dark']) .information-only-note p {color:var(--hl-text-secondary);}
 :host-context(html[data-theme='dark']) .profile-item,
 :host-context(html[data-theme='dark']) .meal-preference,
 :host-context(html[data-theme='dark']) .food-option,
@@ -1088,23 +1057,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 :host-context(html[data-theme='dark']) .quantity-input,
 :host-context(html[data-theme='dark']) .time-input,
 :host-context(html[data-theme='dark']) .back-button,
-:host-context(html[data-theme='dark']) .secondary-button {border-color:var(--hl-text);background:var(--hl-neutral-15);color:var(--hl-border);}
+:host-context(html[data-theme='dark']) .secondary-button {border-color:var(--hl-border);background:var(--hl-surface-subtle);color:var(--hl-text);}
 :host-context(html[data-theme='dark']) .food-option:hover,
 :host-context(html[data-theme='dark']) .food-option.selected,
-:host-context(html[data-theme='dark']) .food-choice:has(input:checked) {border-color:var(--hl-blue-59);background:var(--hl-text);color:#c3cbdf;}
-:host-context(html[data-theme='dark']) .search-box input {color:var(--hl-border);}
+:host-context(html[data-theme='dark']) .food-choice:has(input:checked) {border-color:var(--hl-blue-59);background:var(--hl-blue-23-b);color:var(--hl-text);}
+:host-context(html[data-theme='dark']) .search-box input {color:var(--hl-text);}
 :host-context(html[data-theme='dark']) .meal-group-header,
-:host-context(html[data-theme='dark']) .meal-plan-table th {border-color:var(--hl-text);background:var(--hl-neutral-16);color:var(--hl-border);}
+:host-context(html[data-theme='dark']) .meal-plan-table th {border-color:var(--hl-border);background:var(--hl-surface-subtle);color:var(--hl-text);}
 :host-context(html[data-theme='dark']) .meal-plan-table td,
-:host-context(html[data-theme='dark']) .logged-food-item {border-color:var(--hl-text);color:var(--hl-border);}
+:host-context(html[data-theme='dark']) .logged-food-item {border-color:var(--hl-border);color:var(--hl-text);}
 :host-context(html[data-theme='dark']) .meal-plan-table tbody tr:hover,
-:host-context(html[data-theme='dark']) .meal-plan-table tbody tr:has(input[type=checkbox]:checked) {background:var(--hl-neutral-16);}
-:host-context(html[data-theme='dark']) .progress-track {background:var(--hl-text);}
+:host-context(html[data-theme='dark']) .meal-plan-table tbody tr:has(input[type=checkbox]:checked) {background:var(--hl-blue-23-b);}
+:host-context(html[data-theme='dark']) .progress-track {background:var(--hl-surface-subtle);}
 :host-context(html[data-theme='dark']) .clear-log-button {border-color:var(--hl-red-25);background:var(--hl-red-15);color:var(--hl-red-84);}
 :host-context(html[data-theme='dark']) .remove-button {background:#332727;color:#f6b2ac;}
 :host-context(html[data-theme='dark']) .error-message {border-color:var(--hl-red-27);background:var(--hl-red-17);color:var(--hl-red-84);}
 :host-context(html[data-theme='dark']) .success-message {border-color:var(--hl-blue-25-b);background:#21242d;color:var(--hl-blue-78);}
-:host-context(html[data-theme='dark']) .target-card.calorie-target {background:linear-gradient(145deg,var(--hl-text),var(--hl-text));}
+:host-context(html[data-theme='dark']) .target-card.calorie-target {background:var(--hl-surface-subtle);}
 
 /* One icon badge per card, in the same corner on every page. */
 .target-icon, .summary-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
