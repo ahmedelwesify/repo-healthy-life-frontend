@@ -61,7 +61,7 @@
       <!-- Appearance: Moon Toggle Only -->
       <section class="settings-card">
         <div class="card-heading">
-          <div class="heading-icon appearance-icon">🌙</div>
+          <div class="heading-icon appearance-icon"><hl-icon name="moon" [size]="16" /></div>
 
           <div>
             <h2>{{ language === 'ar' ? 'المظهر' : 'Appearance' }}</h2>
@@ -82,7 +82,7 @@
               class="moon-icon"
               [class.moon-lit]="theme === 'light'"
               aria-hidden="true">
-              {{ theme === 'dark' ? '🌑' : '🌙' }}
+              <hl-icon [name]="theme === 'dark' ? 'moon' : 'sun'" [size]="18" />
             </span>
 
             <div>
@@ -117,7 +117,7 @@
             (click)="toggleTheme()">
 
             <span class="moon-toggle-icon" aria-hidden="true">
-              {{ theme === 'dark' ? '🌑' : '🌙' }}
+              <hl-icon [name]="theme === 'dark' ? 'sun' : 'moon'" [size]="18" />
             </span>
           </button>
         </div>
@@ -126,7 +126,7 @@
       <!-- Notifications -->
       <section class="settings-card">
         <div class="card-heading">
-          <div class="heading-icon notification-icon">🔔</div>
+          <div class="heading-icon notification-icon"><hl-icon name="bell" [size]="16" /></div>
 
           <div>
             <h2>
@@ -144,7 +144,7 @@
         </div>
 
         <div class="setting-row">
-          <div class="setting-row-icon">✉️</div>
+          <div class="setting-row-icon"><hl-icon name="mail" [size]="16" /></div>
 
           <div class="setting-description">
             <h3>
@@ -170,7 +170,7 @@
         </div>
 
         <div class="setting-row">
-          <div class="setting-row-icon">💧</div>
+          <div class="setting-row-icon"><hl-icon name="drop" [size]="16" /></div>
 
           <div class="setting-description">
             <h3>
@@ -196,7 +196,7 @@
         </div>
 
         <div class="setting-row">
-          <div class="setting-row-icon">🌙</div>
+          <div class="setting-row-icon"><hl-icon name="moon" [size]="16" /></div>
 
           <div class="setting-description">
             <h3>
@@ -222,7 +222,7 @@
         </div>
 
         <div class="setting-row">
-          <div class="setting-row-icon">🏋️</div>
+          <div class="setting-row-icon"><hl-icon name="dumbbell" [size]="16" /></div>
 
           <div class="setting-description">
             <h3>
@@ -248,7 +248,7 @@
         </div>
 
         <div class="setting-row">
-          <div class="setting-row-icon">📊</div>
+          <div class="setting-row-icon"><hl-icon name="chart" [size]="16" /></div>
 
           <div class="setting-description">
             <h3>
@@ -295,7 +295,7 @@
         </div>
 
         <div class="setting-row">
-          <div class="setting-row-icon">🌐</div>
+          <div class="setting-row-icon"><hl-icon name="globe" [size]="16" /></div>
 
           <div class="setting-description">
             <h3>
@@ -326,7 +326,7 @@
       <!-- Privacy -->
       <section class="settings-card">
         <div class="card-heading">
-          <div class="heading-icon privacy-icon">🔒</div>
+          <div class="heading-icon privacy-icon"><hl-icon name="lock" [size]="16" /></div>
 
           <div>
             <h2>{{ language === 'ar' ? 'الخصوصية' : 'Privacy' }}</h2>
@@ -342,7 +342,7 @@
         </div>
 
         <div class="setting-row">
-          <div class="setting-row-icon">👤</div>
+          <div class="setting-row-icon"><hl-icon name="user" [size]="16" /></div>
 
           <div class="setting-description">
             <h3>
@@ -385,7 +385,7 @@
       <!-- Account Security -->
       <section class="settings-card">
         <div class="card-heading">
-          <div class="heading-icon security-icon">🛡️</div>
+          <div class="heading-icon security-icon"><hl-icon name="lock" [size]="16" /></div>
 
           <div>
             <h2>
@@ -403,7 +403,7 @@
         </div>
 
         <div class="security-row">
-          <div class="security-row-icon">🔑</div>
+          <div class="security-row-icon"><hl-icon name="lock" [size]="16" /></div>
 
           <div class="setting-description">
             <h3>{{ language === 'ar' ? 'كلمة المرور' : 'Password' }}</h3>

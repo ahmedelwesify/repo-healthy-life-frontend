@@ -1,6 +1,6 @@
 :host {
   display: block;
-  margin-top: 22px;
+  margin-top: 24px;
 }
 
 .session-shell {
@@ -12,8 +12,8 @@
   --session-muted: var(--muted, var(--hl-text-secondary));
 
   display: grid;
-  gap: 14px;
-  padding: 18px 20px;
+  gap: 16px;
+  padding: 16px 20px;
   border: 1px solid var(--session-border);
   border-radius: 16px;
   background: #f8f9fb;
@@ -29,7 +29,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
@@ -56,7 +56,7 @@
 }
 
 .session-meta {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   font-size: 13px;
   line-height: 1.5;
   color: var(--session-muted);
@@ -65,12 +65,12 @@
 .session-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .session-button {
-  padding: 11px 22px;
+  padding: 12px 24px;
   border: 1px solid transparent;
   border-radius: 12px;
   font: inherit;
@@ -152,8 +152,8 @@
 
 .session-confirm {
   display: grid;
-  gap: 14px;
-  padding: 15px 16px;
+  gap: 16px;
+  padding: 16px 16px;
   border: 1px solid #f0d3a3;
   border-radius: 13px;
   background: #fff8ec;
@@ -184,7 +184,7 @@
   place-items: center;
   min-width: 24px;
   height: 24px;
-  padding: 0 6px;
+  padding: 0 8px;
   border-radius: 999px;
   background: #f3e0bd;
   font-size: 11px;
@@ -276,7 +276,7 @@
 
 @media (max-width: 720px) {
   .session-shell {
-    padding: 15px 14px;
+    padding: 16px 16px;
   }
 
   .session-main {

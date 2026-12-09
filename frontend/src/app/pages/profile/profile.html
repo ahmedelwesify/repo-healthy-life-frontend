@@ -12,11 +12,11 @@
 <img *ngIf="profile.profileImage" class="profile-avatar" [src]="profile.profileImage" [alt]="t('profilePhotoAlt')">
 <div *ngIf="!profile.profileImage" class="profile-avatar avatar-initials">{{ initials }}</div>
 <div *ngIf="isEditing" class="image-actions">
-<label class="image-button" for="profileImageInput">📷 {{ t('profileChangePhoto') }}</label>
+<label class="image-button" for="profileImageInput"><hl-icon name="camera" [size]="16" /> {{ t('profileChangePhoto') }}</label>
 <input id="profileImageInput" class="hidden-file-input" type="file" accept="image/*" (change)="onImageSelected($event)">
 <button *ngIf="profile.profileImage" class="remove-image-button" type="button" (click)="removeImage()">{{ t('profileRemove') }}</button>
 </div></div>
-<div class="profile-info"><h2>{{ fullName || t('profileYourName') }}</h2><p>{{ registration.email || t('profileNoEmail') }}</p><span class="profile-badge">🌿 {{ t('profileMember') }}</span></div></section>
+<div class="profile-info"><h2>{{ fullName || t('profileYourName') }}</h2><p>{{ registration.email || t('profileNoEmail') }}</p><span class="profile-badge"><hl-icon name="leaf" [size]="14" /> {{ t('profileMember') }}</span></div></section>
 
 <section class="info-card"><div class="section-heading"><div><h2>{{ t('profilePersonalInfo') }}</h2><p>{{ t('profileBasicInfo') }}</p></div><span class="section-icon"><hl-icon name="user" /></span></div>
 <div class="info-grid">
@@ -44,7 +44,7 @@
 <div class="info-item"><label for="sleepGoal">{{ t('profileSleepGoal') }}</label><input *ngIf="isEditing" id="sleepGoal" type="number" min="1" max="24" step="0.5" [(ngModel)]="profile.sleepGoal"><strong *ngIf="!isEditing">{{ profile.sleepGoal }} {{ t('profileHours') }}</strong></div>
 </div></section>
 
-<section *ngIf="isEditing" class="editing-actions"><p>{{ t('profileSaveNotice') }}</p><div class="action-buttons"><button class="cancel-button" type="button" (click)="cancelEditing()">{{ t('profileCancel') }}</button><button class="save-button" type="button" (click)="saveProfile()">💾 {{ t('profileSaveChanges') }}</button></div></section>
+<section *ngIf="isEditing" class="editing-actions"><p>{{ t('profileSaveNotice') }}</p><div class="action-buttons"><button class="cancel-button" type="button" (click)="cancelEditing()">{{ t('profileCancel') }}</button><button class="save-button" type="button" (click)="saveProfile()"><hl-icon name="check" [size]="16" /> {{ t('profileSaveChanges') }}</button></div></section>
 <section *ngIf="!isEditing" class="logout-section"><div class="logout-description"><h3>{{ t('profileLogoutTitle') }}</h3><p>{{ t('profileLogoutDescription') }}</p></div><button class="logout-button" type="button" (click)="logout()"><span aria-hidden="true">⇥</span> {{ t('profileLogout') }}</button></section>
 <footer class="profile-footer">{{ t('profileFooter') }}</footer>
 </div></div>

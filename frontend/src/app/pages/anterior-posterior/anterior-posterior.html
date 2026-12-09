@@ -95,7 +95,7 @@
           @if (day.type === 'rest') {
 
             <div class="rest-day-art">
-              🛌
+              <hl-icon name="moon" [size]="16" />
             </div>
 
           } @else if (day.key === 'thursday') {
@@ -288,7 +288,7 @@
             } @else {
 
               <div class="exercise-image exercise-placeholder">
-                🏋️
+                <hl-icon name="dumbbell" [size]="16" />
               </div>
 
             }

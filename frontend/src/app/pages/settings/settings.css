@@ -28,7 +28,7 @@ color: var(--text);
   width: 100%;
   min-width: 0;
   min-height: 100vh;
-  padding: 30px 36px 26px;
+  padding: 32px 36px 24px;
   color: var(--text);
   background: var(--page-bg);
   transition: background 0.25s ease, color 0.25s ease;
@@ -63,7 +63,7 @@ align-items: center;
 justify-content: space-between;
 gap: 20px;
 min-height: 125px;
-padding: 25px 0;
+padding: 24px 0;
 margin-bottom: 28px;
 border-bottom: 1px solid var(--border);
 }
@@ -74,7 +74,7 @@ min-width: 0;
 
 .settings-page .eyebrow {
 display: inline-block;
-margin-bottom: 9px;
+margin-bottom: 8px;
 color: var(--primary);
 font-size: 11px;
 font-weight: 800;
@@ -134,10 +134,10 @@ position: relative;
 display: flex;
 align-items: center;
 justify-content: space-between;
-gap: 25px;
+gap: 24px;
 min-height: 215px;
-padding: 34px 38px;
-margin-bottom: 25px;
+padding: 32px 40px;
+margin-bottom: 24px;
 overflow: hidden;
 border: 1px solid #e0e3eb;
 border-radius: 22px;
@@ -159,8 +159,8 @@ max-width: 600px;
 display: inline-flex;
 align-items: center;
 gap: 8px;
-padding: 7px 11px;
-margin-bottom: 18px;
+padding: 8px 12px;
+margin-bottom: 16px;
 border: 1px solid #d8dce5;
 border-radius: 30px;
 background: rgb(255 255 255 / 75%);
@@ -256,8 +256,8 @@ Settings Cards
 ========================================== */
 
 .settings-page .settings-card {
-padding: 27px 29px;
-margin-bottom: 21px;
+padding: 28px 28px;
+margin-bottom: 20px;
 border: 1px solid var(--border);
 border-radius: 18px;
 background: var(--card-bg);
@@ -270,8 +270,8 @@ border-color 0.25s ease;
 .settings-page .card-heading {
 display: flex;
 align-items: center;
-gap: 14px;
-margin-bottom: 22px;
+gap: 16px;
+margin-bottom: 24px;
 }
 
 .settings-page .heading-icon {
@@ -314,7 +314,7 @@ filter: brightness(0.85);
 }
 
 .settings-page .card-heading h2 {
-margin: 0 0 7px;
+margin: 0 0 8px;
 color: var(--text);
 font-size: 15px;
 font-weight: 800;
@@ -334,12 +334,12 @@ Theme Selection Cards
 .settings-page .theme-grid {
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
-gap: 18px;
+gap: 16px;
 }
 
 .settings-page .theme-card {
 min-width: 0;
-padding: 10px;
+padding: 8px;
 border: 1px solid var(--border);
 border-radius: 14px;
 background: var(--card-bg);
@@ -359,15 +359,15 @@ border-color: #b2bacc;
 
 .settings-page .theme-card.selected {
 border: 2px solid var(--primary);
-padding: 9px;
+padding: 8px;
 box-shadow: 0 0 0 3px rgb(53 62 100 / 8%);
 }
 
 .settings-page .theme-mockup {
 display: flex;
-gap: 7px;
+gap: 8px;
 height: 105px;
-padding: 10px;
+padding: 8px;
 overflow: hidden;
 border-radius: 9px;
 }
@@ -399,8 +399,8 @@ background: #282a2f;
 display: flex;
 flex: 1;
 flex-direction: column;
-gap: 7px;
-padding: 7px;
+gap: 8px;
+padding: 8px;
 border-radius: 5px;
 }
 
@@ -439,8 +439,8 @@ background: #424c68;
 .settings-page .theme-info {
 display: flex;
 align-items: center;
-gap: 11px;
-padding: 14px 7px 7px;
+gap: 12px;
+padding: 16px 8px 8px;
 }
 
 .settings-page .theme-radio {
@@ -469,7 +469,7 @@ content: '';
 display: flex;
 flex: 1;
 flex-direction: column;
-gap: 5px;
+gap: 4px;
 min-width: 0;
 }
 
@@ -494,9 +494,9 @@ Settings Rows
 .settings-page .setting-row {
 display: flex;
 align-items: center;
-gap: 14px;
+gap: 16px;
 min-height: 82px;
-padding: 17px 0;
+padding: 16px 0;
 border-top: 1px solid var(--border);
 }
 
@@ -518,7 +518,7 @@ min-width: 0;
 }
 
 .settings-page .setting-description h3 {
-margin: 0 0 6px;
+margin: 0 0 8px;
 color: var(--text);
 font-size: 13px;
 font-weight: 750;
@@ -534,7 +534,7 @@ line-height: 1.8;
 .settings-page .setting-select {
 min-width: 145px;
 max-width: 190px;
-padding: 11px 12px;
+padding: 12px 12px;
 border: 1px solid var(--border);
 border-radius: 10px;
 outline: none;
@@ -615,9 +615,9 @@ Information Banner
 .settings-page .info-banner {
 display: flex;
 align-items: flex-start;
-gap: 10px;
-padding: 14px 16px;
-margin-top: 13px;
+gap: 8px;
+padding: 16px 16px;
+margin-top: 12px;
 border: 1px solid #dfeaf7;
 border-radius: 11px;
 background: #f4f8fe;
@@ -647,8 +647,8 @@ Security Row
 .settings-page .security-row {
 display: flex;
 align-items: center;
-gap: 14px;
-padding-top: 18px;
+gap: 16px;
+padding-top: 16px;
 border-top: 1px solid var(--border);
 }
 
@@ -666,7 +666,7 @@ font-size: 20px;
 
 .settings-page .coming-soon {
 flex-shrink: 0;
-padding: 7px 10px;
+padding: 8px 8px;
 border: 1px solid var(--border);
 border-radius: 8px;
 background: var(--soft-bg);
@@ -684,8 +684,8 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 gap: 20px;
-padding: 22px 25px;
-margin-top: 27px;
+padding: 24px 24px;
+margin-top: 28px;
 border: 1px solid var(--border);
 border-radius: 17px;
 background: var(--card-bg);
@@ -695,7 +695,7 @@ box-shadow: var(--shadow);
 .settings-page .save-panel-copy {
 display: flex;
 align-items: center;
-gap: 13px;
+gap: 12px;
 min-width: 0;
 }
 
@@ -713,7 +713,7 @@ font-weight: 800;
 }
 
 .settings-page .save-panel-copy h3 {
-margin: 0 0 6px;
+margin: 0 0 8px;
 color: var(--text);
 font-size: 13px;
 font-weight: 800;
@@ -729,7 +729,7 @@ line-height: 1.7;
 .settings-page .save-actions {
 display: flex;
 align-items: center;
-gap: 10px;
+gap: 8px;
 }
 
 .settings-page .reset-button,
@@ -739,7 +739,7 @@ align-items: center;
 justify-content: center;
 gap: 8px;
 min-height: 43px;
-padding: 0 17px;
+padding: 0 16px;
 border-radius: 10px;
 font-family: inherit;
 font-size: 11px;
@@ -775,8 +775,8 @@ background: var(--primary-dark);
 .settings-page .success-message {
 display: flex;
 align-items: center;
-gap: 10px;
-padding: 14px 17px;
+gap: 8px;
+padding: 16px 16px;
 margin-top: 16px;
 border: 1px solid #d0d6e3;
 border-radius: 11px;
@@ -813,7 +813,7 @@ backdrop-filter: blur(4px);
 .settings-page .confirmation-modal {
 width: 100%;
 max-width: 420px;
-padding: 30px;
+padding: 32px;
 border: 1px solid var(--border);
 border-radius: 20px;
 background: var(--card-bg);
@@ -825,7 +825,7 @@ text-align: center;
 display: grid;
 width: 58px;
 height: 58px;
-margin: 0 auto 19px;
+margin: 0 auto 20px;
 place-items: center;
 border-radius: 18px;
 background: var(--primary-light);
@@ -834,7 +834,7 @@ font-size: 28px;
 }
 
 .settings-page .confirmation-modal h2 {
-margin: 0 0 11px;
+margin: 0 0 12px;
 color: var(--text);
 font-size: 20px;
 }
@@ -849,8 +849,8 @@ line-height: 1.9;
 .settings-page .modal-actions {
 display: flex;
 justify-content: center;
-gap: 10px;
-margin-top: 25px;
+gap: 8px;
+margin-top: 24px;
 }
 
 /* ==========================================
@@ -862,7 +862,7 @@ display: flex;
 align-items: center;
 justify-content: center;
 gap: 8px;
-padding: 28px 0 10px;
+padding: 28px 0 8px;
 color: var(--muted);
 text-align: center;
 }
@@ -905,7 +905,7 @@ Responsive Design
 @media (max-width: 1200px) {
 
 .settings-page .settings-hero {
-padding: 29px;
+padding: 28px;
 }
 }
 
@@ -913,7 +913,7 @@ padding: 29px;
 
 .settings-page .settings-hero {
 min-height: 190px;
-padding: 25px;
+padding: 24px;
 }
 
 .settings-page .hero-art {
@@ -942,7 +942,7 @@ font-size: 31px;
 
 .settings-page .top-navbar {
 min-height: 105px;
-gap: 10px;
+gap: 8px;
 margin-bottom: 20px;
 }
 
@@ -960,7 +960,7 @@ font-size: 11px;
 
 .settings-page .settings-hero {
 min-height: auto;
-padding: 23px 19px;
+padding: 24px 20px;
 border-radius: 17px;
 }
 
@@ -982,7 +982,7 @@ border-radius: 15px;
 }
 
 .settings-page .card-heading {
-gap: 11px;
+gap: 12px;
 }
 
 .settings-page .heading-icon {
@@ -999,18 +999,18 @@ font-size: 11px;
 }
 
 .settings-page .theme-grid {
-gap: 10px;
+gap: 8px;
 }
 
 .settings-page .theme-mockup {
 height: 75px;
-padding: 7px;
+padding: 8px;
 }
 
 .settings-page .theme-info {
 flex-wrap: wrap;
-gap: 7px;
-padding: 11px 3px 4px;
+gap: 8px;
+padding: 12px 4px 4px;
 }
 
 .settings-page .theme-info strong {
@@ -1026,7 +1026,7 @@ display: none;
 }
 
 .settings-page .setting-row {
-gap: 10px;
+gap: 8px;
 }
 
 .settings-page .setting-row-icon {
@@ -1046,14 +1046,14 @@ font-size: 11px;
 .settings-page .setting-select {
 min-width: 110px;
 max-width: 130px;
-padding: 9px;
+padding: 8px;
 font-size: 11px;
 }
 
 .settings-page .save-panel {
 align-items: stretch;
 flex-direction: column;
-padding: 19px 16px;
+padding: 20px 16px;
 }
 
 .settings-page .save-actions {
@@ -1063,7 +1063,7 @@ width: 100%;
 .settings-page .reset-button,
 .settings-page .save-button {
 flex: 1;
-padding: 0 11px;
+padding: 0 12px;
 }
 
 .settings-page .security-row {
@@ -1080,7 +1080,7 @@ margin-left: 0;
 }
 
 .settings-page .confirmation-modal {
-padding: 25px 19px;
+padding: 24px 20px;
 }
 }
 
@@ -1103,7 +1103,7 @@ padding: 25px 19px;
 .settings-page .moon-description {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -1127,7 +1127,7 @@ padding: 25px 19px;
 .settings-page .moon-description > div {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -1192,7 +1192,7 @@ padding: 25px 19px;
 @media (max-width: 600px) {
   .settings-page .moon-theme-control {
     gap: 12px;
-    padding: 15px;
+    padding: 16px;
   }
 
   .settings-page .moon-icon {
@@ -1238,14 +1238,14 @@ padding: 25px 19px;
 
 @media (max-width: 1200px) {
   .settings-page {
-    padding-left: 25px;
-    padding-right: 25px;
+    padding-left: 24px;
+    padding-right: 24px;
   }
 }
 
 @media (max-width: 600px) {
   .settings-page {
-    padding: 20px 13px;
+    padding: 20px 12px;
   }
 
   .settings-page .top-navbar {
@@ -1269,4 +1269,46 @@ padding: 25px 19px;
 .settings-page .save-panel,
 .settings-page .success-message {
   width: 100%;
+}
+
+
+/* Hero reads as a photo card, matching the dashboard hero. */
+.settings-page .settings-hero {
+  position: relative;
+  overflow: hidden;
+  border-color: rgb(255 255 255 / 10%);
+  background-color: #0b1220;
+  background-image:
+    linear-gradient(270deg, rgb(8 14 26 / 90%) 8%, rgb(8 14 26 / 64%) 46%, rgb(8 14 26 / 26%) 80%),
+    url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=80");
+  background-size: cover;
+  background-position: center 42%;
+}
+
+.settings-page .settings-hero h2 {
+  color: #ffffff;
+}
+
+.settings-page .settings-hero p {
+  color: rgb(255 255 255 / 78%);
+}
+
+.settings-page .hero-badge {
+  color: #ffffff;
+  background: rgb(255 255 255 / 12%);
+  border-color: rgb(255 255 255 / 22%);
+}
+
+.settings-page .hero-circle {
+  border-color: rgb(255 255 255 / 18%);
+}
+
+.settings-page .hero-leaf {
+  color: rgb(255 255 255 / 82%);
+  background: rgb(255 255 255 / 10%);
+}
+
+
+.settings-page .settings-hero .hero-art {
+  display: none;
 }

@@ -22,7 +22,7 @@
   width: 100%;
   min-width: 0;
   min-height: 100vh;
-  padding: 30px 36px 26px;
+  padding: 32px 36px 24px;
   background: var(--hl-surface-subtle);
   color: var(--text);
 }
@@ -61,7 +61,7 @@
 }
 
 .page-header h1 {
-  margin: 10px 0 8px;
+  margin: 8px 0 8px;
   color: #232632;
   font-size: 32px;
   font-weight: 800;
@@ -87,9 +87,9 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 44px;
-  padding: 12px 19px;
+  padding: 12px 20px;
   border: 1px solid transparent;
   border-radius: 11px;
   font-family: inherit;
@@ -136,7 +136,7 @@
 
 .status-message {
   margin-bottom: 20px;
-  padding: 14px 17px;
+  padding: 16px 16px;
   border: 1px solid transparent;
   border-radius: 11px;
   font-size: 13px;
@@ -160,8 +160,8 @@
 .profile-card {
   display: flex;
   align-items: center;
-  gap: 22px;
-  padding: 27px;
+  gap: 24px;
+  padding: 28px;
   margin-bottom: 24px;
   background: var(--hl-surface);
   border: 1px solid #e6e8ec;
@@ -173,7 +173,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -218,7 +218,7 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  padding: 9px 12px;
+  padding: 8px 12px;
   border: 1px solid #d2d6e0;
   border-radius: 9px;
   background: #f1f3f7;
@@ -234,7 +234,7 @@
 }
 
 .remove-image-button {
-  padding: 5px 10px;
+  padding: 4px 8px;
   border: none;
   background: transparent;
   color: #a24540;
@@ -260,7 +260,7 @@
 }
 
 .profile-info p {
-  margin: 0 0 13px;
+  margin: 0 0 12px;
   overflow-wrap: anywhere;
   color: var(--hl-text-secondary);
   font-size: 13px;
@@ -269,7 +269,7 @@
 .profile-badge {
   display: inline-flex;
   align-items: center;
-  padding: 7px 11px;
+  padding: 8px 12px;
   border-radius: 8px;
   background: #eff1f6;
   color: var(--hl-primary);
@@ -280,7 +280,7 @@
 /* Information Cards */
 
 .info-card {
-  padding: 26px;
+  padding: 24px;
   margin-bottom: 24px;
   background: var(--hl-surface);
   border: 1px solid #e6e8ec;
@@ -292,12 +292,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 15px;
+  gap: 16px;
   margin-bottom: 24px;
 }
 
 .section-heading h2 {
-  margin: 0 0 7px;
+  margin: 0 0 8px;
   color: #232632;
   font-size: 20px;
   font-weight: 800;
@@ -328,14 +328,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
-  gap: 17px;
+  gap: 16px;
 }
 
 .info-item {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: 9px;
+  gap: 8px;
   padding: 16px;
   border: 1px solid #ebecee;
   border-radius: 12px;
@@ -374,7 +374,7 @@
   width: 100%;
   min-width: 0;
   min-height: 43px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid #dfe1e5;
   border-radius: 9px;
   outline: none;
@@ -407,8 +407,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 18px;
-  padding: 20px 22px;
+  gap: 16px;
+  padding: 20px 24px;
   margin: 8px 0 24px;
   border: 1px solid #e0e2e8;
   border-radius: 14px;
@@ -426,7 +426,7 @@
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -437,15 +437,15 @@
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  padding: 23px 25px;
-  margin-top: 34px;
+  padding: 24px 24px;
+  margin-top: 32px;
   border: 1px solid #f0d8d5;
   border-radius: 15px;
   background: #fefbfb;
 }
 
 .logout-description h3 {
-  margin: 0 0 7px;
+  margin: 0 0 8px;
   color: #842f2f;
   font-size: 15px;
   font-weight: 800;
@@ -479,7 +479,7 @@
 /* Footer */
 
 .profile-footer {
-  padding: 25px 0 12px;
+  padding: 24px 0 12px;
   text-align: center;
   color: var(--hl-text-secondary);
   font-size: 11px;
@@ -496,14 +496,14 @@
 
   .top-navbar {
     min-height: 76px;
-    gap: 10px;
-    margin-bottom: 25px;
+    gap: 8px;
+    margin-bottom: 24px;
   }
 
   .search-box {
     width: auto;
     flex: 1;
-    padding: 10px;
+    padding: 8px;
   }
 
   .search-box input {
@@ -516,7 +516,7 @@
   }
 
   .profile-page {
-    padding-bottom: 15px;
+    padding-bottom: 16px;
   }
 
   .page-header {
@@ -750,13 +750,13 @@
 
 @media (max-width: 850px) {
   .profile-layout {
-    padding: 25px 20px;
+    padding: 24px 20px;
   }
 }
 
 @media (max-width: 650px) {
   .profile-layout {
-    padding: 20px 13px;
+    padding: 20px 12px;
   }
 }
 

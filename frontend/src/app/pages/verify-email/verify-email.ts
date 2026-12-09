@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -16,7 +17,7 @@ import { TranslationService } from '../../services/translation.service';
 @Component({
   selector: 'app-verify-email',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule, HlIcon],
   templateUrl: './verify-email.html',
   styleUrl: './verify-email.css',
 })

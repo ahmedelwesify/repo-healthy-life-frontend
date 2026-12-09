@@ -119,19 +119,19 @@
         <!-- Statistics -->
         <section class="statistics-grid" hlReveal>
           <article class="stat-card">
-            <div class="stat-icon consumed-icon">💧</div>
+            <div class="stat-icon consumed-icon"><hl-icon name="drop" [size]="16" /></div>
             <span class="stat-label">{{ t('waterTodayIntake') }}</span>
             <strong>{{ consumedMl | number }} ml</strong>
             <span class="stat-description">{{ t('waterTotalRecorded') }}</span>
           </article>
           <article class="stat-card">
-            <div class="stat-icon average-icon">📊</div>
+            <div class="stat-icon average-icon"><hl-icon name="chart" [size]="16" /></div>
             <span class="stat-label">{{ t('waterWeeklyAverage') }}</span>
             <strong>{{ weeklyAverageMl | number }} ml</strong>
             <span class="stat-description">{{ t('waterAverageDaily') }}</span>
           </article>
           <article class="stat-card">
-            <div class="stat-icon target-icon">🎯</div>
+            <div class="stat-icon target-icon"><hl-icon name="target" [size]="16" /></div>
             <span class="stat-label">{{ t('waterGoalsReached') }}</span>
             <strong>{{ daysGoalReached }} / 7</strong>
             <span class="stat-description">{{ t('waterDaysMeetingGoal') }}</span>
@@ -153,7 +153,7 @@
 
           <div class="water-entries" *ngIf="todayEntries.length > 0">
             <div class="water-entry" *ngFor="let entry of todayEntries">
-              <div class="entry-icon">💧</div>
+              <div class="entry-icon"><hl-icon name="drop" [size]="16" /></div>
               <div class="entry-info">
                 <strong>{{ entry.amountMl | number }} ml</strong>
                 <span>{{ entry.createdAt | date:'shortTime' }}</span>

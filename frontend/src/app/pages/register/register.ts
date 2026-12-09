@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { Component, inject, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -63,7 +64,7 @@ const notFutureDateValidator: ValidatorFn = (
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule, HlIcon],
   templateUrl: './register.html',
   styleUrl: './register.css',
 })

@@ -12,7 +12,7 @@
     </div>
 
 
-<div class="hero-icon">🏃</div>
+<div class="hero-icon"><hl-icon name="activity" [size]="40" /></div>
 
 
   </section>
@@ -23,7 +23,7 @@
 
 
 <div class="summary-card">
-  <div class="summary-icon">🏋️</div>
+  <div class="summary-icon"><hl-icon name="dumbbell" [size]="16" /></div>
   <div>
     <h3>{{ exercises.length }}</h3>
     <p>{{ translation.translate('cardioAvailableExercises') }}</p>
@@ -31,7 +31,7 @@
 </div>
 
 <div class="summary-card">
-  <div class="summary-icon">🏠</div>
+  <div class="summary-icon"><hl-icon name="grid" [size]="16" /></div>
   <div>
     <h3>{{ translation.translate('cardioIndoor') }}</h3>
     <p>{{ translation.translate('cardioGymActivities') }}</p>
@@ -39,7 +39,7 @@
 </div>
 
 <div class="summary-card">
-  <div class="summary-icon">🌳</div>
+  <div class="summary-icon"><hl-icon name="leaf" [size]="16" /></div>
   <div>
     <h3>{{ translation.translate('cardioOutdoor') }}</h3>
     <p>{{ translation.translate('cardioOutdoorActivities') }}</p>
@@ -73,7 +73,7 @@
 <div class="activity-stats-grid">
 
   <div class="activity-stat-card">
-    <div class="stat-icon">🔥</div>
+    <div class="stat-icon"><hl-icon name="flame" [size]="16" /></div>
     <div>
       <h3>{{ totalCalories === null ? '—' : totalCalories }}</h3>
       <p>{{ translation.translate('cardioTotalCalories') }}</p>
@@ -81,7 +81,7 @@
   </div>
 
   <div class="activity-stat-card">
-    <div class="stat-icon">⏱️</div>
+    <div class="stat-icon"><hl-icon name="clock" [size]="18" /></div>
     <div>
       <h3>{{ weekTotalMinutes }}</h3>
       <p>{{ translation.translate('cardioWeeklyDuration') }}</p>
@@ -90,7 +90,7 @@
   </div>
 
   <div class="activity-stat-card">
-    <div class="stat-icon">📍</div>
+    <div class="stat-icon"><hl-icon name="target" [size]="16" /></div>
     <div>
       <h3>{{ totalDistance | number:'1.1-1' }}</h3>
       <p>{{ translation.translate('cardioTotalDistance') }}</p>
@@ -98,7 +98,7 @@
   </div>
 
   <div class="activity-stat-card">
-    <div class="stat-icon">🏃</div>
+    <div class="stat-icon"><hl-icon name="activity" [size]="16" /></div>
     <div>
       <h3>{{ totalActivities }}</h3>
       <p>{{ translation.translate('cardioTotalActivities') }}</p>
@@ -138,7 +138,7 @@
     <div class="activity-row">
 
       <div class="activity-icon">
-        🏃
+        <hl-icon name="activity" [size]="16" />
       </div>
 
       <div class="activity-info">
@@ -160,7 +160,7 @@
 
       <div class="activity-calories">
         @if (activity.calories !== null) {
-          <strong>🔥 {{ activity.calories }}</strong>
+          <strong><hl-icon name="flame" [size]="14" /> {{ activity.calories }}</strong>
         } @else {
           <strong>—</strong>
         }
@@ -203,7 +203,7 @@
 <!-- Search -->
 <div class="search-container">
 
-  <span class="search-icon">⌕</span>
+  <span class="search-icon"><hl-icon name="search" [size]="16" /></span>
 
   <input
     #searchInput
@@ -335,7 +335,7 @@
             </div>
 
             <div class="detail-item">
-              <span>⏱️</span>
+              <span><hl-icon name="clock" [size]="16" /></span>
               <div>
                 <small>{{ translation.translate('cardioDuration') }}</small>
                 <p>{{ exercise.duration }}</p>

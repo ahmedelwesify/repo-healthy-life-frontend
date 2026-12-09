@@ -14,7 +14,7 @@
         <h2>{{ t('nutritionMakeMealCount') }}</h2>
         <p>{{ t('nutritionWelcomeText') }}</p>
       </div>
-      <div class="welcome-illustration" aria-hidden="true">🥑</div>
+      <div class="welcome-illustration" aria-hidden="true"><hl-icon name="apple" [size]="16" /></div>
     </section>
 
     <!-- Profile and daily targets -->
@@ -94,25 +94,25 @@
     <!-- Daily food log summary -->
     <section class="nutrition-summary" aria-label="Today's nutrition summary">
       <article class="summary-card">
-        <div class="summary-icon">🔥</div>
+        <div class="summary-icon"><hl-icon name="flame" [size]="16" /></div>
         <p>{{ t('nutritionCaloriesToday') }}</p>
         <h3>{{ totalCalories | number:'1.0-0' }}</h3>
         <span>{{ t('nutritionKcalConsumed') }}</span>
       </article>
       <article class="summary-card">
-        <div class="summary-icon">💪</div>
+        <div class="summary-icon"><hl-icon name="dumbbell" [size]="16" /></div>
         <p>{{ t('nutritionProtein') }}</p>
         <h3>{{ totalProtein | number:'1.0-1' }} g</h3>
         <span>{{ t('nutritionLoggedTotal') }}</span>
       </article>
       <article class="summary-card">
-        <div class="summary-icon">🌾</div>
+        <div class="summary-icon"><hl-icon name="leaf" [size]="16" /></div>
         <p>{{ t('nutritionCarbs') }}</p>
         <h3>{{ totalCarbs | number:'1.0-1' }} g</h3>
         <span>{{ t('nutritionLoggedTotal') }}</span>
       </article>
       <article class="summary-card">
-        <div class="summary-icon">🥑</div>
+        <div class="summary-icon"><hl-icon name="apple" [size]="16" /></div>
         <p>{{ t('nutritionFat') }}</p>
         <h3>{{ totalFat | number:'1.0-1' }} g</h3>
         <span>{{ t('nutritionLoggedTotal') }}</span>
@@ -133,7 +133,7 @@
         <label class="search-box">
           <span aria-hidden="true"><hl-icon name="search" /></span>
           <input type="search" name="searchQuery" [(ngModel)]="searchQuery" placeholder="{{ t('nutritionSearchPlaceholder') }}" aria-label="{{ t('nutritionSearchFoods') }}" minlength="2">
-          <button class="clear-search" type="button" *ngIf="searchQuery" (click)="clearSearch()" [attr.aria-label]="t('nutritionClearSearch')">✕</button>
+          <button class="clear-search" type="button" *ngIf="searchQuery" (click)="clearSearch()" [attr.aria-label]="t('nutritionClearSearch')"><hl-icon name="close" [size]="16" /></button>
         </label>
         <button class="primary-button search-button" type="submit" [disabled]="isLoading">
           {{ isLoading ? t('nutritionSearching') : t('nutritionSearchFoods') }}
@@ -242,7 +242,7 @@
 
       <div class="meal-preference-grid">
         <article class="meal-preference">
-          <h3>{{ t('nutritionBreakfast') }} 🍳</h3>
+          <h3><hl-icon name="utensils" [size]="16" /> {{ t('nutritionBreakfast') }}</h3>
           <div class="food-preferences">
             <label class="food-choice" *ngFor="let food of breakfastOptions">
               <input type="checkbox" [checked]="favoriteBreakfast.includes(food)" (change)="toggleFood('breakfast', food, $any($event.target).checked)">
@@ -255,12 +255,12 @@
           </div>
           <label class="notification-option">
             <input type="checkbox" [(ngModel)]="breakfastReminder" name="breakfastReminder" (ngModelChange)="saveReminderSettings()">
-            <span>🔔 {{ t('nutritionRemindBreakfast') }}</span>
+            <span><hl-icon name="bell" [size]="14" /> {{ t('nutritionRemindBreakfast') }}</span>
           </label>
         </article>
 
         <article class="meal-preference">
-          <h3>{{ t('nutritionLunch') }} 🍗</h3>
+          <h3><hl-icon name="utensils" [size]="16" /> {{ t('nutritionLunch') }}</h3>
           <div class="food-preferences">
             <label class="food-choice" *ngFor="let food of lunchOptions">
               <input type="checkbox" [checked]="favoriteLunch.includes(food)" (change)="toggleFood('lunch', food, $any($event.target).checked)">
@@ -273,12 +273,12 @@
           </div>
           <label class="notification-option">
             <input type="checkbox" [(ngModel)]="lunchReminder" name="lunchReminder" (ngModelChange)="saveReminderSettings()">
-            <span>🔔 {{ t('nutritionRemindLunch') }}</span>
+            <span><hl-icon name="bell" [size]="14" /> {{ t('nutritionRemindLunch') }}</span>
           </label>
         </article>
 
         <article class="meal-preference">
-          <h3>{{ t('nutritionSnack') }} 🍎</h3>
+          <h3><hl-icon name="apple" [size]="16" /> {{ t('nutritionSnack') }}</h3>
           <div class="food-preferences">
             <label class="food-choice" *ngFor="let food of snackOptions">
               <input type="checkbox" [checked]="favoriteSnack.includes(food)" (change)="toggleFood('snack', food, $any($event.target).checked)">
@@ -291,12 +291,12 @@
           </div>
           <label class="notification-option">
             <input type="checkbox" [(ngModel)]="snackReminder" name="snackReminder" (ngModelChange)="saveReminderSettings()">
-            <span>🔔 {{ t('nutritionRemindSnack') }}</span>
+            <span><hl-icon name="bell" [size]="14" /> {{ t('nutritionRemindSnack') }}</span>
           </label>
         </article>
 
         <article class="meal-preference">
-          <h3>{{ t('nutritionDinner') }} 🥗</h3>
+          <h3><hl-icon name="leaf" [size]="16" /> {{ t('nutritionDinner') }}</h3>
           <div class="food-preferences">
             <label class="food-choice" *ngFor="let food of dinnerOptions">
               <input type="checkbox" [checked]="favoriteDinner.includes(food)" (change)="toggleFood('dinner', food, $any($event.target).checked)">
@@ -309,7 +309,7 @@
           </div>
           <label class="notification-option">
             <input type="checkbox" [(ngModel)]="dinnerReminder" name="dinnerReminder" (ngModelChange)="saveReminderSettings()">
-            <span>🔔 {{ t('nutritionRemindDinner') }}</span>
+            <span><hl-icon name="bell" [size]="14" /> {{ t('nutritionRemindDinner') }}</span>
           </label>
         </article>
       </div>
@@ -324,7 +324,7 @@
     <section class="content-card generate-section" id="generate-plan">
       <h2>{{ t('nutritionGeneratePlan') }}</h2>
       <p>{{ t('nutritionPlanDescription') }}</p>
-      <button class="primary-button" type="button" [disabled]="!profile || planLoading" (click)="generatePlan()">✨ {{ t('nutritionGenerateMyPlan') }}</button>
+      <button class="primary-button" type="button" [disabled]="!profile || planLoading" (click)="generatePlan()"><hl-icon name="star" [size]="16" /> {{ t('nutritionGenerateMyPlan') }}</button>
       <p class="message" *ngIf="message || planError" [attr.role]="planError || generateValidationMessage ? 'alert' : 'status'">{{ message || planError }}</p>
     </section>
 
@@ -390,7 +390,7 @@
               <span>{{ food.quantity | number:'1.0-0' }} g · {{ food.nutrients.calories | number:'1.0-0' }} kcal</span>
               <span>P {{ food.nutrients.protein | number:'1.0-1' }} g · C {{ food.nutrients.carbs | number:'1.0-1' }} g · F {{ food.nutrients.fat | number:'1.0-1' }} g</span>
             </div>
-            <button type="button" class="remove-button" (click)="deleteFood(food.id)" [attr.aria-label]="t('nutritionRemove') + foodLabel(food.name)">✕</button>
+            <button type="button" class="remove-button" (click)="deleteFood(food.id)" [attr.aria-label]="t('nutritionRemove') + foodLabel(food.name)"><hl-icon name="close" [size]="16" /></button>
           </article>
         </ng-container>
       </div>

@@ -130,7 +130,7 @@
   z-index: 1;
   width: 100%;
   max-width: 590px;
-  padding: 34px 38px;
+  padding: 32px 40px;
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid #e2e4e9;
   border-radius: 22px;
@@ -143,7 +143,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 24px;
 }
 
@@ -175,13 +175,13 @@
 /* Heading */
 .profile-heading {
   text-align: center;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 
 .step-badge {
   display: inline-block;
   margin-bottom: 12px;
-  padding: 7px 12px;
+  padding: 8px 12px;
   color: #293457;
   background: #eff1f5;
   border-radius: 30px;
@@ -191,7 +191,7 @@
 }
 
 .profile-heading h2 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: #1d202e;
   font-size: 28px;
   line-height: 1.3;
@@ -210,7 +210,7 @@
 .profile-form {
   display: flex;
   flex-direction: column;
-  gap: 19px;
+  gap: 20px;
 }
 
 .form-row {
@@ -222,7 +222,7 @@
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .form-group > label {
@@ -244,7 +244,7 @@
 .form-group select {
   width: 100%;
   height: 47px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1px solid #dee0e5;
   border-radius: 9px;
   outline: none;
@@ -259,7 +259,7 @@
 }
 
 .input-wrapper input {
-  padding-right: 45px;
+  padding-right: 44px;
 }
 
 .input-wrapper input:focus,
@@ -309,7 +309,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
   border: 1px solid #dee0e5;
   border-radius: 10px;
   background: #fafbfc;
@@ -347,8 +347,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 2px;
+  gap: 8px;
+  margin-top: 4px;
   border: none;
   border-radius: 10px;
   background: #2e3a59;
@@ -386,14 +386,14 @@
 /* Validation Errors */
 .error-message {
   display: block;
-  margin-top: 2px;
+  margin-top: 4px;
   color: #ca3838;
   font-size: 11px;
   line-height: 1.5;
 }
 
 .link-button {
-  margin-inline-start: 6px;
+  margin-inline-start: 8px;
   padding: 0;
   border: 0;
   background: none;
@@ -419,18 +419,18 @@
 /* Responsive Design */
 @media (max-width: 600px) {
   .profile-container {
-    padding: 18px 12px;
+    padding: 16px 12px;
     align-items: flex-start;
     background-attachment: scroll;
   }
 
   .profile-card {
-    padding: 26px 20px;
+    padding: 24px 20px;
     border-radius: 16px;
   }
 
   .brand {
-    margin-bottom: 21px;
+    margin-bottom: 20px;
   }
 
   .profile-heading h2 {
@@ -442,7 +442,7 @@
   }
 
   .form-row {
-    gap: 11px;
+    gap: 12px;
   }
 
   .input-wrapper input,
@@ -451,7 +451,7 @@
   }
 
   .option-content {
-    gap: 6px;
+    gap: 8px;
     font-size: 11px;
   }
 }

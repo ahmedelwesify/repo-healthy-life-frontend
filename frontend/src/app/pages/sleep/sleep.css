@@ -57,12 +57,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 30px;
+  margin-bottom: 32px;
 }
 
 .page-label {
   display: inline-block;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: var(--primary);
   font-size: 11px;
   font-weight: 800;
@@ -95,8 +95,8 @@
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 22px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .summary-card {
@@ -104,7 +104,7 @@
   align-items: center;
   gap: 16px;
   min-width: 0;
-  padding: 23px 21px;
+  padding: 24px 20px;
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--card-bg);
@@ -128,14 +128,14 @@
 }
 
 .summary-card p {
-  margin: 0 0 7px;
+  margin: 0 0 8px;
   color: var(--muted);
   font-size: 11px;
   font-weight: 700;
 }
 
 .summary-card h2 {
-  margin: 0 0 7px;
+  margin: 0 0 8px;
   color: var(--text);
   font-size: clamp(21px, 2vw, 27px);
   font-weight: 800;
@@ -150,8 +150,8 @@
 
 /* Content cards */
 .content-card {
-  padding: 27px 29px;
-  margin-bottom: 22px;
+  padding: 28px 28px;
+  margin-bottom: 24px;
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--card-bg);
@@ -164,11 +164,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 23px;
+  margin-bottom: 24px;
 }
 
 .section-heading h2 {
-  margin: 0 0 7px;
+  margin: 0 0 8px;
   color: var(--text);
   font-size: 20px;
   font-weight: 800;
@@ -197,7 +197,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 12px;
   color: var(--muted);
   font-size: 11px;
@@ -232,7 +232,7 @@
 
 .goal-note,
 .chart-note {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.8;
@@ -242,13 +242,13 @@
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 19px;
+  gap: 20px;
 }
 
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -262,7 +262,7 @@
 .form-field select {
   width: 100%;
   min-height: 46px;
-  padding: 11px 13px;
+  padding: 12px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
   outline: none;
@@ -287,9 +287,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  padding: 17px 19px;
-  margin-top: 22px;
+  gap: 16px;
+  padding: 16px 20px;
+  margin-top: 24px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--soft-bg);
@@ -310,8 +310,8 @@
 .form-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 11px;
-  margin-top: 21px;
+  gap: 12px;
+  margin-top: 20px;
 }
 
 .primary-button,
@@ -321,9 +321,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 42px;
-  padding: 11px 17px;
+  padding: 12px 16px;
   border: 1px solid transparent;
   border-radius: 10px;
   font: inherit;
@@ -356,8 +356,8 @@
 
 /* Form messages */
 .message {
-  padding: 12px 15px;
-  margin: 0 0 18px;
+  padding: 12px 16px;
+  margin: 0 0 16px;
   border: 1px solid transparent;
   border-radius: 10px;
   font-size: 11px;
@@ -393,9 +393,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  padding: 14px 17px;
-  margin-bottom: 22px;
+  gap: 16px;
+  padding: 16px 16px;
+  margin-bottom: 24px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--soft-bg);
@@ -416,14 +416,14 @@
 .chart-container {
   display: flex;
   flex-direction: column;
-  gap: 17px;
+  gap: 16px;
 }
 
 .chart-row {
   display: grid;
   grid-template-columns: 66px minmax(0, 1fr) 75px;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .chart-day {
@@ -488,7 +488,7 @@
 }
 
 .table-wrapper th {
-  padding: 15px 14px;
+  padding: 16px 16px;
   border-bottom: 1px solid var(--border);
   color: var(--muted);
   font-size: 11px;
@@ -497,7 +497,7 @@
 }
 
 .table-wrapper td {
-  padding: 15px 14px;
+  padding: 16px 16px;
   border-bottom: 1px solid var(--border);
   color: var(--text);
   font-size: 11px;
@@ -524,13 +524,13 @@
 .row-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 }
 
 .edit-row-button,
 .delete-row-button {
   min-height: 32px;
-  padding: 7px 10px;
+  padding: 8px 8px;
   font-size: 11px;
 }
 
@@ -579,7 +579,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 9px;
+  padding: 8px 8px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 800;
@@ -631,7 +631,7 @@
   display: flex;
   align-items: center;
   flex-direction: column;
-  padding: 42px 20px;
+  padding: 40px 20px;
   border: 1px dashed var(--border);
   border-radius: 14px;
   background: var(--soft-bg);
@@ -642,7 +642,7 @@
   display: grid;
   width: 62px;
   height: 62px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   place-items: center;
   border-radius: 18px;
   background: var(--primary-light);
@@ -694,12 +694,12 @@
 @media (max-width: 1200px) {
 
   .summary-grid {
-    gap: 13px;
+    gap: 12px;
   }
 
   .summary-card {
     gap: 12px;
-    padding: 19px 16px;
+    padding: 20px 16px;
   }
 
   .summary-icon {
@@ -717,7 +717,7 @@
   }
 
   .summary-card {
-    padding: 18px 20px;
+    padding: 16px 20px;
   }
 
   .summary-card h2 {
@@ -729,7 +729,7 @@
   .sleep-layout { padding: 0; }
 
   .page-header {
-    margin-bottom: 22px;
+    margin-bottom: 24px;
   }
 
   .page-header h1 {
@@ -741,7 +741,7 @@
   }
 
   .summary-grid {
-    gap: 11px;
+    gap: 12px;
     margin-bottom: 16px;
   }
 
@@ -751,7 +751,7 @@
   }
 
   .content-card {
-    padding: 19px 16px;
+    padding: 20px 16px;
     margin-bottom: 16px;
     border-radius: 15px;
   }
@@ -768,7 +768,7 @@
 
   .form-grid {
     grid-template-columns: 1fr;
-    gap: 15px;
+    gap: 16px;
   }
 
   .form-actions {
@@ -797,7 +797,7 @@
 
   .table-wrapper th,
   .table-wrapper td {
-    padding: 12px 10px;
+    padding: 12px 8px;
   }
 }
 
@@ -805,13 +805,13 @@
 
   .chart-row {
     grid-template-columns: 36px minmax(0, 1fr) 48px;
-    gap: 6px;
+    gap: 8px;
   }
 
   .progress-info {
     align-items: flex-start;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
 }
 
@@ -828,7 +828,7 @@
 }
 
 .page-header {
-  margin-bottom: 38px;
+  margin-bottom: 40px;
 }
 
 .page-label {
@@ -844,13 +844,13 @@
 }
 
 .summary-grid {
-  gap: 22px;
+  gap: 24px;
   margin-bottom: 28px;
 }
 
 .summary-card {
-  gap: 19px;
-  padding: 29px 26px;
+  gap: 20px;
+  padding: 28px 24px;
   border-radius: 20px;
 }
 
@@ -874,8 +874,8 @@
 }
 
 .content-card {
-  padding: 33px 35px;
-  margin-bottom: 27px;
+  padding: 32px 36px;
+  margin-bottom: 28px;
   border-radius: 21px;
 }
 
@@ -912,11 +912,11 @@
 }
 
 .form-grid {
-  gap: 23px;
+  gap: 24px;
 }
 
 .form-field {
-  gap: 11px;
+  gap: 12px;
 }
 
 .form-field label {
@@ -926,14 +926,14 @@
 .form-field input,
 .form-field select {
   min-height: 54px;
-  padding: 13px 16px;
+  padding: 12px 16px;
   font-size: 15px;
   border-radius: 12px;
 }
 
 .duration-preview {
-  padding: 21px 23px;
-  margin-top: 26px;
+  padding: 20px 24px;
+  margin-top: 24px;
 }
 
 .duration-preview span {
@@ -949,19 +949,19 @@
 .edit-row-button,
 .delete-row-button {
   min-height: 48px;
-  padding: 13px 21px;
+  padding: 12px 20px;
   font-size: 13px;
   border-radius: 12px;
 }
 
 .message {
-  padding: 15px 18px;
+  padding: 16px 16px;
   font-size: 13px;
 }
 
 .weekly-average {
-  padding: 18px 21px;
-  margin-bottom: 26px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
 }
 
 .weekly-average span {
@@ -973,12 +973,12 @@
 }
 
 .chart-container {
-  gap: 21px;
+  gap: 20px;
 }
 
 .chart-row {
   grid-template-columns: 76px minmax(0, 1fr) 90px;
-  gap: 17px;
+  gap: 16px;
 }
 
 .chart-day,
@@ -991,24 +991,24 @@
 }
 
 .table-wrapper th {
-  padding: 18px 17px;
+  padding: 16px 16px;
   font-size: 13px;
 }
 
 .table-wrapper td {
-  padding: 18px 17px;
+  padding: 16px 16px;
   font-size: 13px;
 }
 
 .quality-badge {
-  padding: 7px 11px;
+  padding: 8px 12px;
   font-size: 11px;
 }
 
 .edit-row-button,
 .delete-row-button {
   min-height: 38px;
-  padding: 8px 13px;
+  padding: 8px 12px;
   font-size: 11px;
 }
 
@@ -1036,7 +1036,7 @@
 
 @media (max-width: 900px) {
   .content-card {
-    padding: 26px 24px;
+    padding: 24px 24px;
   }
 }
 
@@ -1050,11 +1050,11 @@
   }
 
   .summary-card {
-    padding: 19px;
+    padding: 20px;
   }
 
   .content-card {
-    padding: 22px 18px;
+    padding: 24px 16px;
   }
 
   .section-heading h2 {
@@ -1069,7 +1069,7 @@
 
   .chart-row {
     grid-template-columns: 46px minmax(0, 1fr) 62px;
-    gap: 9px;
+    gap: 8px;
   }
 
   .chart-day,

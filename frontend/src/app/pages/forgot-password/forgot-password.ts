@@ -1,3 +1,4 @@
+import { HlIcon } from '../../shared/hl-icon';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,7 @@ type ResetStep = 'email' | 'code' | 'password' | 'success';
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, HlIcon],
   templateUrl: './forgot-password.html',
   styleUrl: './forgot-password.css',
 })

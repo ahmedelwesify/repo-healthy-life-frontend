@@ -32,7 +32,7 @@
   max-width: 1600px;
   min-width: 0;
   margin-inline: auto;
-  padding: 0 clamp(18px, 2.2vw, 36px) 30px;
+  padding: 0 clamp(16px, 2.2vw, 36px) 32px;
   color: var(--ana-text);
 }
 
@@ -45,15 +45,15 @@
   min-height: 78px;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 26px;
-  padding-bottom: 18px;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--ana-border);
 }
 
 .topbar-eyebrow {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   color: var(--ana-primary);
   font-size: 8px;
   font-weight: 800;
@@ -71,7 +71,7 @@
 }
 
 .topbar-sub {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--ana-muted);
   font-size: 11px;
   line-height: 1.6;
@@ -120,13 +120,13 @@
 
 .analytics-section {
   min-width: 0;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 
 .analytics-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
   align-items: stretch;
 }
 
@@ -140,13 +140,13 @@
 }
 
 .section-eyebrow {
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   color: var(--ana-primary);
   font-size: 8px;
 }
 
 .section-description {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   color: var(--ana-muted);
   font-size: 11px;
   line-height: 1.6;
@@ -159,7 +159,7 @@
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
+  gap: 16px;
 }
 
 .kpi-card {
@@ -171,7 +171,7 @@
   min-height: 158px;
   flex-direction: column;
   gap: 12px;
-  padding: 18px;
+  padding: 16px;
   border: 1px solid var(--ana-border);
   border-radius: 18px;
   background: var(--ana-surface);
@@ -194,7 +194,7 @@
 .kpi-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .kpi-icon {
@@ -219,7 +219,7 @@
 .kpi-value {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
   margin-top: auto;
 }
 
@@ -248,7 +248,7 @@
 .kpi-delta {
   display: inline-flex;
   align-items: center;
-  padding: 3px 8px;
+  padding: 4px 8px;
   border-radius: 999px;
   background: var(--ana-subtle);
   color: var(--ana-secondary);
@@ -282,7 +282,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  padding: clamp(19px, 2vw, 26px);
+  padding: clamp(20px, 2vw, 24px);
   border: 1px solid var(--ana-border);
   border-radius: 20px;
   background: var(--ana-surface);
@@ -293,8 +293,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: 16px;
+  margin-bottom: 16px;
 }
 
 .panel-header h2 {
@@ -309,13 +309,13 @@
 .panel-metrics {
   display: flex;
   flex: 0 0 auto;
-  gap: 18px;
+  gap: 16px;
 }
 
 .panel-metric {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   text-align: end;
 }
 
@@ -346,9 +346,9 @@
   display: flex;
   min-height: 132px;
   align-items: center;
-  gap: 15px;
+  gap: 16px;
   margin: auto 0 0;
-  padding: 17px;
+  padding: 16px;
   border: 1px dashed var(--ana-border);
   border-radius: 15px;
   background: var(--ana-subtle);
@@ -378,7 +378,7 @@
 }
 
 .empty-state-copy p {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   color: var(--ana-muted);
   font-size: 11px;
   line-height: 1.55;
@@ -386,7 +386,7 @@
 
 .empty-state-link {
   flex: 0 0 auto;
-  padding: 8px 13px;
+  padding: 8px 12px;
   border: 1px solid var(--ana-border);
   border-radius: 10px;
   background: var(--ana-surface);
@@ -503,7 +503,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 16px;
   color: var(--ana-muted);
   font-size: 11px;
   font-weight: 600;
@@ -569,7 +569,7 @@
   inset: 0;
   display: grid;
   align-items: end;
-  gap: clamp(3px, 0.7vw, 11px);
+  gap: clamp(4px, 0.7vw, 12px);
 }
 
 .water-column {
@@ -600,7 +600,7 @@
 
 .water-axis {
   display: grid;
-  gap: clamp(3px, 0.7vw, 11px);
+  gap: clamp(4px, 0.7vw, 12px);
   text-align: center;
 }
 
@@ -616,7 +616,7 @@
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
   align-items: center;
-  gap: 22px;
+  gap: 24px;
   margin-top: auto;
 }
 
@@ -654,7 +654,7 @@
 
 .donut-chart-center span {
   display: block;
-  margin-top: 2px;
+  margin-top: 4px;
   color: var(--ana-muted);
   font-size: 11px;
   font-weight: 700;
@@ -663,13 +663,13 @@
 .macro-legend {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
 }
 
 .macro-legend-item {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   color: var(--ana-secondary);
   font-size: 11px;
   font-weight: 650;
@@ -689,12 +689,12 @@
 .habit-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
 }
 
 .habit-grid.dense {
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 5px;
+  gap: 4px;
 }
 
 .habit-cell {
@@ -728,8 +728,8 @@
 .habit-legend {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 13px;
+  gap: 8px;
+  margin-top: 12px;
   color: var(--ana-muted);
   font-size: 11px;
   font-weight: 650;
@@ -755,7 +755,7 @@
 .habit-summary div {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .habit-summary span {
@@ -778,7 +778,7 @@
    ========================================== */
 
 .analytics-footer {
-  padding: 6px 2px 0;
+  padding: 8px 4px 0;
   color: var(--ana-muted);
   font-size: 11px;
   line-height: 1.7;
@@ -874,14 +874,14 @@
 
 @media (max-width: 700px) {
   .analytics-page {
-    padding-inline: 14px;
+    padding-inline: 16px;
     padding-bottom: 24px;
   }
 
   .analytics-topbar {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: 16px;
     margin-bottom: 20px;
   }
 
@@ -896,7 +896,7 @@
 
   .kpi-card {
     min-height: 140px;
-    padding: 15px;
+    padding: 16px;
   }
 
   .kpi-value strong {
@@ -910,7 +910,7 @@
   .panel-metrics {
     width: 100%;
     justify-content: space-between;
-    gap: 14px;
+    gap: 16px;
   }
 
   .panel-metric {
