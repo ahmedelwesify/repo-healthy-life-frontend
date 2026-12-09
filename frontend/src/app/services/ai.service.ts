@@ -29,6 +29,15 @@ export interface FoodSuggestion {
   confidence: number;
 }
 
+/** Estimated macros for the portion, as the AI service returns them. */
+export interface FoodNutrition {
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fiber_g?: number | null;
+  sugar_g?: number | null;
+}
+
 /** Response of POST /food/predict. */
 export interface FoodPrediction {
   model: string;
@@ -41,6 +50,8 @@ export interface FoodPrediction {
   reference_portion_g: number;
   estimated_portion_g: number;
   estimated_calories_kcal: number;
+  /** Missing on older service versions; the card then logs the macros as zero. */
+  nutrition?: FoodNutrition;
   calories_per_100g_reference: number;
   calorie_source: string;
   calorie_source_url: string;

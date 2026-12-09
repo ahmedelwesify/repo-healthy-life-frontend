@@ -225,7 +225,7 @@ describe('FoodPhotoCard', () => {
     expect(card.errorKey).toBe('foodPhotoOffline');
   });
 
-  it('shows the timeout message when the service does not answer within 12 s', () => {
+  it('shows the timeout message when the service does not answer within 90 s', () => {
     vi.useFakeTimers();
     card.acceptFile(photo());
     card.analyze();
@@ -233,13 +233,51 @@ describe('FoodPhotoCard', () => {
     const open = httpMock.match(`${aiBase}/food/predict`);
     expect(open.length).toBe(1);
 
-    vi.advanceTimersByTime(12000);
+    vi.advanceTimersByTime(90000);
 
     expect(card.errorKey).toBe('foodPhotoTimeout');
     expect(card.isAnalyzing).toBe(false);
     // The timed-out upload is aborted, so the backend should hold nothing to flush.
     expect(httpMock.match(`${aiBase}/food/predict`).length).toBe(0);
     httpMock.match(`${aiBase}/food/predict`).forEach((request) => request.flush(prediction));
+  });
+
+  it('survives a cold-start response that arrives after 30 s', () => {
+    vi.useFakeTimers();
+    card.acceptFile(photo());
+    card.analyze();
+    vi.advanceTimersByTime(45000);
+    expect(card.isAnalyzing).toBe(true);
+    expect(card.errorKey).toBe('');
+    httpMock.expectOne(`${aiBase}/food/predict`).flush(prediction);
+    expect(card.result?.dish_id).toBe('koshari');
+    expect(card.isAnalyzing).toBe(false);
+  });
+
+  it('logs the macros the service returns', () => {
+    let payload: FoodPhotoLogPayload | undefined;
+    card.estimateAdded.subscribe((value) => (payload = value));
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush({
+      ...prediction,
+      nutrition: { protein_g: 18.26, carbs_g: 96, fat_g: 14, fiber_g: 7.5, sugar_g: 5 },
+    });
+    card.addToLog();
+    expect(payload?.nutrients).toEqual({
+      calories: 640, protein: 18.3, carbs: 96, fat: 14, fiber: 7.5, sugar: 5,
+    });
+  });
+
+  it('logs zero macros when the service sends no nutrition block', () => {
+    let payload: FoodPhotoLogPayload | undefined;
+    card.estimateAdded.subscribe((value) => (payload = value));
+    card.acceptFile(photo());
+    card.analyze();
+    httpMock.expectOne(`${aiBase}/food/predict`).flush(prediction);
+    card.addToLog();
+    expect(payload?.nutrients.protein).toBe(0);
+    expect(payload?.nutrients.fiber).toBeNull();
   });
 
   it('emits the estimate for the daily log with grams and calories', () => {

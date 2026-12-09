@@ -37,7 +37,9 @@ export interface FoodPhotoLogPayload {
 const MAX_BYTES = 12 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const ALLOWED_EXTENSIONS = /\.(jpe?g|png|webp)$/i;
-const REQUEST_TIMEOUT_MS = 12000;
+// The service loads its CLIP model on the first request after a deploy, which
+// takes 20 to 60 s. 90 s leaves room for that plus the prediction itself.
+const REQUEST_TIMEOUT_MS = 90000;
 const MIN_MULTIPLIER = 0.25;
 const MAX_MULTIPLIER = 4;
 const MULTIPLIER_STEP = 0.25;
@@ -280,8 +282,8 @@ export class FoodPhotoCard implements OnDestroy {
     this.ai
       .predictFood(file, multiplier, override)
       .pipe(
-        // Same 12 s budget as the food search. Unsubscribing aborts the upload,
-        // which is this app's equivalent of the search's AbortController.
+        // Unsubscribing on timeout aborts the upload, which is this app's
+        // equivalent of the search's AbortController.
         timeout(REQUEST_TIMEOUT_MS),
         catchError((error: unknown) => {
           this.errorKey = this.errorKeyFor(error);
@@ -359,6 +361,7 @@ export class FoodPhotoCard implements OnDestroy {
 
     const grams = Math.round(Number(this.result.estimated_portion_g) || 0);
     const calories = Math.round(Number(this.result.estimated_calories_kcal) || 0);
+    const nutrition = this.result.nutrition;
 
     this.estimateAdded.emit({
       dishId: this.result.dish_id || this.selectedDishId || 'photo',
@@ -367,18 +370,25 @@ export class FoodPhotoCard implements OnDestroy {
       meal: this.meal,
       nutrients: {
         calories,
-        // The model estimates calories and portion only; macros stay at zero
-        // rather than inventing numbers.
-        protein: 0,
-        carbs: 0,
-        fat: 0,
-        fiber: null,
-        sugar: null,
+        // Macros come from the service's own nutrition block. Without one
+        // (older service) they stay at zero rather than inventing numbers.
+        protein: this.macro(nutrition?.protein_g) ?? 0,
+        carbs: this.macro(nutrition?.carbs_g) ?? 0,
+        fat: this.macro(nutrition?.fat_g) ?? 0,
+        fiber: this.macro(nutrition?.fiber_g),
+        sugar: this.macro(nutrition?.sugar_g),
       },
     });
 
     this.logged = true;
     this.cdr.markForCheck();
+  }
+
+  /** A finite, non-negative gram value rounded to 0.1 g, or null when absent. */
+  private macro(value: number | null | undefined): number | null {
+    const number = Number(value);
+    if (value === null || value === undefined || !Number.isFinite(number) || number < 0) return null;
+    return Math.round(number * 10) / 10;
   }
 
   /** The log has four meals; start on the one the clock points at. */
