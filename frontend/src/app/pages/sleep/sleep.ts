@@ -58,7 +58,6 @@ const API_TO_QUALITY: Record<number, string> = {
   styleUrl: './sleep.css',
 })
 export class Sleep implements OnInit {
-  private readonly storageKey = 'healthy-life-sleep-records';
   private readonly validQualities = ['Excellent', 'Good', 'Average', 'Poor'];
   private readonly apiBase = environment.apiBase.replace(/\/+$/, '');
   private readonly cdr = inject(ChangeDetectorRef);
@@ -305,7 +304,7 @@ export class Sleep implements OnInit {
   sleepDate = this.getToday();
   sleepQuality = 'Good';
 
-  records: SleepRecord[] = this.loadRecords();
+  records: SleepRecord[] = [];
 
   editingId: number | null = null;
 
@@ -570,44 +569,6 @@ export class Sleep implements OnInit {
     return date.getFullYear() === year &&
       date.getMonth() === month - 1 &&
       date.getDate() === day;
-  }
-
-  private loadRecords(): SleepRecord[] {
-    try {
-      const saved = localStorage.getItem(this.storageKey);
-      if (!saved) return [];
-
-      const parsed: unknown = JSON.parse(saved);
-      if (!Array.isArray(parsed)) return [];
-
-      return parsed.filter((item: unknown): item is SleepRecord => {
-        if (!item || typeof item !== 'object') return false;
-
-        const record = item as Partial<SleepRecord>;
-
-        return (
-          typeof record.id === 'number' &&
-          Number.isFinite(record.id) &&
-          typeof record.date === 'string' &&
-          this.isValidDate(record.date) &&
-          typeof record.sleepTime === 'string' &&
-          this.isValidTime(record.sleepTime) &&
-          typeof record.wakeTime === 'string' &&
-          this.isValidTime(record.wakeTime) &&
-          typeof record.duration === 'number' &&
-          Number.isFinite(record.duration) &&
-          record.duration > 0 &&
-          record.duration <= 16 &&
-          typeof record.quality === 'string' &&
-          this.validQualities.includes(record.quality)
-        );
-      }).sort((a, b) => {
-        const dateCompare = b.date.localeCompare(a.date);
-        return dateCompare !== 0 ? dateCompare : b.id - a.id;
-      });
-    } catch {
-      return [];
-    }
   }
 
 }

@@ -134,5 +134,45 @@ jobs:
           echo "::error::index.html Cache-Control did not become '$expected' after retries (last value: '${applied:-<empty>}')."
           exit 1
 
+      # Blob static hosting has no SPA fallback: a deep link such as /settings
+      # asks the storage account for a blob that does not exist and gets its
+      # 404 page. Publishing the app as the error document means the router
+      # loads and the URL still points at the page the user asked for.
+      - name: Publish the app as the 404 document
+        env:
+          AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+        run: |
+          set -euo pipefail
+          az storage blob copy start \
+            --account-name "$STORAGE_ACCOUNT" \
+            --auth-mode key \
+            --account-key "$AZURE_STORAGE_KEY" \
+            --destination-container '$web' \
+            --destination-blob 404.html \
+            --source-account-name "$STORAGE_ACCOUNT" \
+            --source-container '$web' \
+            --source-blob index.html \
+            --output none
+
+          az storage blob update \
+            --account-name "$STORAGE_ACCOUNT" \
+            --auth-mode key \
+            --account-key "$AZURE_STORAGE_KEY" \
+            --container-name '$web' \
+            --name 404.html \
+            --content-cache-control 'no-cache, must-revalidate' \
+            --output none || true
+
+          if ! az storage blob service-properties update \
+            --account-name "$STORAGE_ACCOUNT" \
+            --auth-mode key \
+            --account-key "$AZURE_STORAGE_KEY" \
+            --static-website \
+            --index-document index.html \
+            --404-document 404.html \
+            --output none; then
+            echo "::warning::Could not set the static website error document. Set 404.html as the error document in the storage account's Static website page."
+          fi
+
       - name: Report
         run: echo "Deployed to $SITE_URL"

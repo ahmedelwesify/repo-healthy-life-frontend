@@ -4,20 +4,6 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
-/** Body sent to POST /water/predict. */
-export interface WaterPredictionRequest {
-  age_years: number;
-  weight_kg: number;
-}
-
-/** Response of POST /water/predict. */
-export interface WaterPrediction {
-  model: string;
-  predicted_plain_water_intake_liters_day: number;
-  target_meaning: string;
-  not_a_medical_requirement: boolean;
-}
-
 /** One row of the model's alternative dishes in the food response. */
 export interface FoodSuggestion {
   dish: string;
@@ -80,15 +66,6 @@ export class AiService {
    * instead of sending a request that cannot succeed.
    */
   readonly configured = /^https?:\/\//i.test(environment.aiBase.trim());
-
-  /** Predicts the daily plain-water intake in litres from age and weight. */
-  predictWater(ageYears: number, weightKg: number): Observable<WaterPrediction> {
-    const body: WaterPredictionRequest = {
-      age_years: ageYears,
-      weight_kg: weightKg,
-    };
-    return this.http.post<WaterPrediction>(`${this.baseUrl}/water/predict`, body);
-  }
 
   /**
    * Identifies the dish in a photo and estimates its calories.

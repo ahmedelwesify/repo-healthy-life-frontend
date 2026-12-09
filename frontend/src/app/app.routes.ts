@@ -161,7 +161,7 @@ children: [
 // Unknown Routes
 {
 path: '**',
-redirectTo: 'login',
+redirectTo: 'dashboard',
 },
 
 ];

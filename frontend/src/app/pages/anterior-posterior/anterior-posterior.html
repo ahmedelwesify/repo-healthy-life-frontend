@@ -102,7 +102,7 @@
 
             <img
               class="day-image"
-              src="https://images.unsplash.com/photo-1566241142559-40e1dab266c6?auto=format&fit=crop&w=700&q=80"
+              src="/photos/photo-1566241142559-40e1dab266c6.jpg"
               [alt]="translation.translate('coreAbs')"
               loading="lazy"
             />
@@ -112,8 +112,8 @@
             <img
               class="day-image"
               [src]="day.key === 'saturday' || day.key === 'tuesday'
-                ? 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=700&q=80'
-                : 'https://images.unsplash.com/photo-1534367610401-9f5ed68180aa?auto=format&fit=crop&w=700&q=80'"
+                ? '/photos/photo-1583454110551-21f2fa2afe61.jpg'
+                : '/photos/photo-1534367610401-9f5ed68180aa.jpg'"
               [alt]="translation.translate(day.key === 'saturday' || day.key === 'tuesday' ? 'frontMuscleGroups' : 'backMuscleGroups')"
               loading="lazy"
             />

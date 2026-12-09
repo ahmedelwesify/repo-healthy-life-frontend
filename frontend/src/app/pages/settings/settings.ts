@@ -90,8 +90,8 @@ export class Settings {
 
       this.saveMessage =
         this.language === 'ar'
-          ? 'تم حفظ الإعدادات بنجاح.'
-          : 'Your settings have been saved successfully.';
+          ? 'اتحفظت الإعدادات على الجهاز.'
+          : 'Your settings are saved on this device.';
 
       window.setTimeout(() => {
         this.saveMessage = '';

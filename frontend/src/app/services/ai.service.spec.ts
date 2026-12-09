@@ -5,7 +5,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 
-import { AiService, FoodPrediction, WaterPrediction } from './ai.service';
+import { AiService, FoodPrediction } from './ai.service';
 import { environment } from '../../environments/environment';
 
 describe('AiService', () => {
@@ -14,12 +14,7 @@ describe('AiService', () => {
 
   const aiBase = environment.aiBase.replace(/\/+$/, '');
 
-  const waterResult: WaterPrediction = {
-    model: 'water-v1',
-    predicted_plain_water_intake_liters_day: 2.6,
-    target_meaning: 'Enough for an average adult on a normal day.',
-    not_a_medical_requirement: true,
-  };
+
 
   const foodResult: FoodPrediction = {
     model: 'food-v1',
@@ -57,34 +52,6 @@ describe('AiService', () => {
 
   afterEach(() => {
     httpMock.verify();
-  });
-
-  it('posts age_years and weight_kg to the water endpoint and returns the prediction', () => {
-    let received: WaterPrediction | undefined;
-
-    service.predictWater(22, 74).subscribe((value) => (received = value));
-
-    const req = httpMock.expectOne(`${aiBase}/water/predict`);
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ age_years: 22, weight_kg: 74 });
-
-    req.flush(waterResult);
-
-    expect(received).toEqual(waterResult);
-    expect(typeof received?.not_a_medical_requirement).toBe('boolean');
-  });
-
-  it('passes a water endpoint failure to the caller', () => {
-    let status: number | undefined;
-
-    service.predictWater(22, 74).subscribe({
-      error: (error: { status: number }) => (status = error.status),
-    });
-
-    const req = httpMock.expectOne(`${aiBase}/water/predict`);
-    req.flush({ detail: 'Model unavailable' }, { status: 503, statusText: 'Service Unavailable' });
-
-    expect(status).toBe(503);
   });
 
   it('posts the photo as multipart form data with the real part names and no manual Content-Type', () => {
