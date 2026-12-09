@@ -93,9 +93,9 @@
         </section>
 
         <!-- Quick Add -->
-        <section class="content-card quick-add-card" hlReveal>
+        <section class="content-card quick-add-card" hlReveal><span class="hl-card-icon" aria-hidden="true"><hl-icon name="plus" [size]="16" /></span>
           <div class="section-heading">
-            <div><span class="section-icon"><hl-icon name="plus" /></span><h2>{{ t('waterQuickAdd') }}</h2></div>
+            <div><h2>{{ t('waterQuickAdd') }}</h2></div>
             <p>{{ t('waterQuickAddDescription') }}</p>
           </div>
 
@@ -139,14 +139,13 @@
         </section>
 
         <!-- {{ t('waterTodayLog') }} -->
-        <section class="content-card water-log-card" hlReveal>
+        <section class="content-card water-log-card" hlReveal><span class="hl-card-icon" aria-hidden="true"><hl-icon name="edit" [size]="16" /></span>
           <div class="section-heading log-heading">
-            <div><span class="section-icon"><hl-icon name="edit" /></span><h2>{{ t('waterTodayLog') }}</h2></div>
+            <div><h2>{{ t('waterTodayLog') }}</h2></div>
             <span class="entries-count">{{ todayEntries.length }} {{ t('waterEntries') }}</span>
           </div>
 
           <div class="empty-state" *ngIf="todayEntries.length === 0"><span class="hl-empty-icon" aria-hidden="true"><hl-icon name="drop" [size]="26" /></span>
-            <span class="empty-icon"><hl-icon name="drop" /></span>
             <h3>{{ t('waterNoRecorded') }}</h3>
             <p>{{ t('waterFirstGlass') }}</p>
           </div>
@@ -164,9 +163,9 @@
         </section>
 
         <!-- Weekly Statistics -->
-        <section class="content-card weekly-card" hlReveal>
+        <section class="content-card weekly-card" hlReveal><span class="hl-card-icon" aria-hidden="true"><hl-icon name="chart" [size]="16" /></span>
           <div class="section-heading">
-            <div><span class="section-icon"><hl-icon name="chart" /></span><h2>{{ t('waterWeeklyStats') }}</h2></div>
+            <div><h2>{{ t('waterWeeklyStats') }}</h2></div>
             <p>{{ t('waterLastSevenDays') }}</p>
           </div>
 
@@ -188,9 +187,9 @@
         </section>
 
         <!-- Reminders -->
-        <section class="content-card reminders-card" hlReveal>
+        <section class="content-card reminders-card" hlReveal><span class="hl-card-icon" aria-hidden="true"><hl-icon name="bell" [size]="16" /></span>
           <div class="section-heading">
-            <div><span class="section-icon"><hl-icon name="bell" /></span><h2>{{ t('waterReminders') }}</h2></div>
+            <div><h2>{{ t('waterReminders') }}</h2></div>
             <p>{{ t('waterReminderDescription') }}</p>
           </div>
 

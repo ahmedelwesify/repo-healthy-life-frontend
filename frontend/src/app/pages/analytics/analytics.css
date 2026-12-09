@@ -310,6 +310,8 @@
   display: flex;
   flex: 0 0 auto;
   gap: 16px;
+  /* keep clear of the card badge in the corner */
+  margin-inline-end: 24px;
 }
 
 .panel-metric {

@@ -232,6 +232,9 @@
 
 .goal-badge {
 
+  /* keep clear of the card badge in the corner */
+  margin-inline-end: 26px;
+
   padding: 8px 12px;
 
   border-radius: 10px;

@@ -8,23 +8,21 @@
       </div>
     </header>
 
-    <section class="welcome-card"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="star" [size]="16" /></span>
+    <section class="welcome-card"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="apple" [size]="16" /></span>
       <div>
         <span class="welcome-badge">{{ t('nutrition') }}</span>
         <h2>{{ t('nutritionMakeMealCount') }}</h2>
         <p>{{ t('nutritionWelcomeText') }}</p>
       </div>
-      <div class="welcome-illustration" aria-hidden="true"><hl-icon name="apple" [size]="16" /></div>
     </section>
 
     <!-- Profile and daily targets -->
-    <section class="content-card plan-profile-card" id="profile-targets">
+    <section class="content-card plan-profile-card" id="profile-targets"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="user" [size]="16" /></span>
       <div class="section-heading">
         <div>
           <h2>{{ t('nutritionProfileTargets') }}</h2>
           <p>{{ t('nutritionTargetsDescription') }}</p>
         </div>
-        <span class="calculator-icon"><hl-icon name="user" /></span>
       </div>
 
       <div class="message-box error-message" *ngIf="profileMessage" role="alert">
@@ -126,7 +124,6 @@
           <h2>{{ t('nutritionFindFood') }}</h2>
           <p>{{ t('nutritionSearchDescription') }}</p>
         </div>
-        <span class="calculator-icon"><hl-icon name="search" /></span>
       </div>
 
       <form class="search-form" (ngSubmit)="searchFoods()">
@@ -154,7 +151,7 @@
       </div>
 
       <div class="empty-state" *ngIf="hasSearched && !isLoading && foods.length === 0 && !errorMessage"><span class="hl-empty-icon" aria-hidden="true"><hl-icon name="search" [size]="26" /></span>
-        <span><hl-icon name="utensils" /></span><h3>{{ t('nutritionNoFoods') }}</h3><p>{{ t('nutritionTryAnotherFood') }}</p>
+        <h3>{{ t('nutritionNoFoods') }}</h3><p>{{ t('nutritionTryAnotherFood') }}</p>
       </div>
 
       <div class="results-heading" *ngIf="foods.length > 0">
@@ -186,11 +183,10 @@
           <h2>{{ t('nutritionCalculator') }}</h2>
           <p>{{ t('nutritionCalculatorDescription') }}</p>
         </div>
-        <span class="calculator-icon"><hl-icon name="scale" /></span>
       </div>
 
       <div class="empty-state calculator-empty" *ngIf="!selectedFood"><span class="hl-empty-icon" aria-hidden="true"><hl-icon name="scale" [size]="26" /></span>
-        <span><hl-icon name="utensils" /></span><h3>{{ t('nutritionNoFoodSelected') }}</h3><p>{{ t('nutritionSelectFoodHint') }}</p>
+        <h3>{{ t('nutritionNoFoodSelected') }}</h3><p>{{ t('nutritionSelectFoodHint') }}</p>
       </div>
 
       <ng-container *ngIf="selectedFood">
@@ -237,7 +233,6 @@
           <h2>{{ t('nutritionMeal') }}</h2>
           <p>{{ t('nutritionAddFoodHint') }}</p>
         </div>
-        <span class="calculator-icon"><hl-icon name="utensils" /></span>
       </div>
 
       <div class="meal-preference-grid">
@@ -376,7 +371,7 @@
       </div>
 
       <div class="empty-state" *ngIf="todayFoods.length === 0"><span class="hl-empty-icon" aria-hidden="true"><hl-icon name="utensils" [size]="26" /></span>
-        <span><hl-icon name="edit" /></span><h3>{{ t('nutritionNoFoodsLogged') }}</h3><p>{{ t('nutritionAddFoodHint') }}</p>
+        <h3>{{ t('nutritionNoFoodsLogged') }}</h3><p>{{ t('nutritionAddFoodHint') }}</p>
       </div>
 
       <div class="meal-group" *ngFor="let meal of meals">
