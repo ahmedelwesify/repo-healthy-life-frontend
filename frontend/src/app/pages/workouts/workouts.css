@@ -343,3 +343,6 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The card badge anchors to the card, not the page. */
+.program-card { position: relative; }

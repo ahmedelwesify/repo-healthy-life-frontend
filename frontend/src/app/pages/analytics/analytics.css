@@ -960,3 +960,7 @@
     transition: none;
   }
 }
+
+/* One icon badge per card, in the same corner on every page. */
+.kpi-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
+.kpi-card, .analytics-panel { position: relative; }

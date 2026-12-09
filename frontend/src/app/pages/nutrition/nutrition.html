@@ -8,7 +8,7 @@
       </div>
     </header>
 
-    <section class="welcome-card">
+    <section class="welcome-card"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="star" [size]="16" /></span>
       <div>
         <span class="welcome-badge">{{ t('nutrition') }}</span>
         <h2>{{ t('nutritionMakeMealCount') }}</h2>
@@ -120,7 +120,7 @@
     </section>
 
     <!-- Food search -->
-    <section class="content-card search-card" id="food-search">
+    <section class="content-card search-card" id="food-search"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="search" [size]="16" /></span>
       <div class="section-heading">
         <div>
           <h2>{{ t('nutritionFindFood') }}</h2>
@@ -153,7 +153,7 @@
         <p>{{ t('nutritionSearchHint') }}</p>
       </div>
 
-      <div class="empty-state" *ngIf="hasSearched && !isLoading && foods.length === 0 && !errorMessage">
+      <div class="empty-state" *ngIf="hasSearched && !isLoading && foods.length === 0 && !errorMessage"><span class="hl-empty-icon" aria-hidden="true"><hl-icon name="search" [size]="26" /></span>
         <span><hl-icon name="utensils" /></span><h3>{{ t('nutritionNoFoods') }}</h3><p>{{ t('nutritionTryAnotherFood') }}</p>
       </div>
 
@@ -180,7 +180,7 @@
     <app-food-photo-card (estimateAdded)="addPhotoEstimate($event)"></app-food-photo-card>
 
     <!-- {{ t('nutritionCalculator') }} -->
-    <section class="content-card calculator-card" id="calculator">
+    <section class="content-card calculator-card" id="calculator"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="scale" [size]="16" /></span>
       <div class="section-heading">
         <div>
           <h2>{{ t('nutritionCalculator') }}</h2>
@@ -189,7 +189,7 @@
         <span class="calculator-icon"><hl-icon name="scale" /></span>
       </div>
 
-      <div class="empty-state calculator-empty" *ngIf="!selectedFood">
+      <div class="empty-state calculator-empty" *ngIf="!selectedFood"><span class="hl-empty-icon" aria-hidden="true"><hl-icon name="scale" [size]="26" /></span>
         <span><hl-icon name="utensils" /></span><h3>{{ t('nutritionNoFoodSelected') }}</h3><p>{{ t('nutritionSelectFoodHint') }}</p>
       </div>
 
@@ -231,7 +231,7 @@
     </section>
 
     <!-- Meal preferences and reminders -->
-    <section class="content-card meal-preferences-card" id="meal-preferences">
+    <section class="content-card meal-preferences-card" id="meal-preferences"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="utensils" [size]="16" /></span>
       <div class="section-heading">
         <div>
           <h2>{{ t('nutritionMeal') }}</h2>
@@ -328,7 +328,7 @@
       <p class="message" *ngIf="message || planError" [attr.role]="planError || generateValidationMessage ? 'alert' : 'status'">{{ message || planError }}</p>
     </section>
 
-    <section class="content-card generated-plan-card" *ngIf="generated" id="meal-plan">
+    <section class="content-card generated-plan-card" *ngIf="generated" id="meal-plan"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="calendar" [size]="16" /></span>
       <div class="section-heading plan-table-heading">
         <div>
           <span class="welcome-badge">{{ t('nutritionDaily') }}</span>
@@ -369,13 +369,13 @@
     </section>
 
     <!-- Logged foods -->
-    <section class="content-card daily-log-card" id="todays-meals">
+    <section class="content-card daily-log-card" id="todays-meals"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="edit" [size]="16" /></span>
       <div class="section-heading log-section-heading">
         <div><h2>{{ t('nutritionFoodLog') }}</h2><p>{{ t('nutritionLocalSaveInfo') }}</p></div>
         <button type="button" class="clear-log-button" (click)="clearDailyLog()" [disabled]="todayFoods.length === 0">{{ t('nutritionClearLog') }}</button>
       </div>
 
-      <div class="empty-state" *ngIf="todayFoods.length === 0">
+      <div class="empty-state" *ngIf="todayFoods.length === 0"><span class="hl-empty-icon" aria-hidden="true"><hl-icon name="utensils" [size]="26" /></span>
         <span><hl-icon name="edit" /></span><h3>{{ t('nutritionNoFoodsLogged') }}</h3><p>{{ t('nutritionAddFoodHint') }}</p>
       </div>
 

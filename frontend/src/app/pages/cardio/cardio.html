@@ -170,7 +170,7 @@
 
   } @empty {
 
-    <div class="empty-state">
+    <div class="empty-state"><span class="hl-empty-icon" aria-hidden="true"><hl-icon name="activity" [size]="26" /></span>
       <span><hl-icon name="activity" /></span>
       <h3>{{ translation.translate('cardioNoActivities') }}</h3>
       <p>{{ translation.translate('cardioStartFirstActivity') }}</p>
@@ -373,7 +373,7 @@
 
   } @empty {
 
-    <div class="empty-state">
+    <div class="empty-state"><span class="hl-empty-icon" aria-hidden="true"><hl-icon name="activity" [size]="26" /></span>
       <span><hl-icon name="search" /></span>
       <h3>{{ translation.translate('cardioNoExercisesFound') }}</h3>
       <p>{{ translation.translate('cardioChangeSearchFilters') }}</p>

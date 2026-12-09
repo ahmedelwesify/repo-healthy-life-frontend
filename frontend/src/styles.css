@@ -510,3 +510,34 @@ html[data-theme='light'] {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* One small icon badge per card, always in the same corner. */
+.hl-card-icon {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--hl-primary-tint);
+  color: var(--hl-primary-strong);
+  pointer-events: none;
+}
+
+/* Empty states carry a quiet icon so the block reads as a state, not a gap. */
+.hl-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  background: var(--hl-primary-tint);
+  color: var(--hl-primary-strong);
+}

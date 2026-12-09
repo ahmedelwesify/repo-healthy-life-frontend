@@ -35,7 +35,7 @@
 
       <ng-container *ngIf="!isLoading">
         <!-- Daily Overview -->
-        <section class="overview-card" hlReveal>
+        <section class="overview-card" hlReveal><span class="hl-card-icon" aria-hidden="true"><hl-icon name="drop" [size]="16" /></span>
           <div class="overview-heading">
             <div>
               <h2>{{ t('waterDailyHydration') }}</h2>
@@ -145,7 +145,7 @@
             <span class="entries-count">{{ todayEntries.length }} {{ t('waterEntries') }}</span>
           </div>
 
-          <div class="empty-state" *ngIf="todayEntries.length === 0">
+          <div class="empty-state" *ngIf="todayEntries.length === 0"><span class="hl-empty-icon" aria-hidden="true"><hl-icon name="drop" [size]="26" /></span>
             <span class="empty-icon"><hl-icon name="drop" /></span>
             <h3>{{ t('waterNoRecorded') }}</h3>
             <p>{{ t('waterFirstGlass') }}</p>

@@ -1097,3 +1097,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 :host-context(html[data-theme='dark']) .error-message {border-color:#553434;background:#332222;color:#f7bbb3;}
 :host-context(html[data-theme='dark']) .success-message {border-color:#373d4a;background:#21242d;color:#b6c0d9;}
 :host-context(html[data-theme='dark']) .target-card.calorie-target {background:linear-gradient(145deg,var(--hl-text),var(--hl-text));}
+
+/* One icon badge per card, in the same corner on every page. */
+.target-icon, .summary-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
+.target-card, .summary-card, .welcome-card, .content-card { position: relative; }

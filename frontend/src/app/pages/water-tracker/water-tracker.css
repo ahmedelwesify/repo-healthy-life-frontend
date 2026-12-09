@@ -2190,3 +2190,7 @@
     animation: hl-draw var(--hl-dur-slow) var(--hl-ease) 40ms forwards;
   }
 }
+
+/* One icon badge per card, in the same corner on every page. */
+.stat-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
+.stat-card, .content-card, .overview-card { position: relative; }

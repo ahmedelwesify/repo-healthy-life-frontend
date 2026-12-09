@@ -8,7 +8,7 @@
 </header>
 <div *ngIf="message" class="status-message" [class.success-message]="messageType === 'success'" [class.error-message]="messageType === 'error'" role="status">{{ message }}</div>
 
-<section class="profile-card"><div class="avatar-container">
+<section class="profile-card"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="user" [size]="16" /></span><div class="avatar-container">
 <img *ngIf="profile.profileImage" class="profile-avatar" [src]="profile.profileImage" [alt]="t('profilePhotoAlt')">
 <div *ngIf="!profile.profileImage" class="profile-avatar avatar-initials">{{ initials }}</div>
 <div *ngIf="isEditing" class="image-actions">

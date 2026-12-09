@@ -3197,3 +3197,7 @@
 .welcome-hero .welcome-hero-content .welcome-hero-description {
   color: rgb(255 255 255 / 90%) !important;
 }
+
+/* One icon badge per card, in the same corner on every page. */
+.stat-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
+.stat-card, .hero-meta-card { position: relative; }

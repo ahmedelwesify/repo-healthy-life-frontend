@@ -59,7 +59,7 @@
       <p class="goal-note">{{ t('sleepConsistencyNote') }}</p>
     </section>
 
-    <section class="content-card form-card">
+    <section class="content-card form-card"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="edit" [size]="16" /></span>
       <div class="section-heading">
         <div>
           <h2>{{ editingId !== null ? t('sleepEditRecord') : t('sleepLogTitle') }}</h2>
@@ -116,7 +116,7 @@
       </form>
     </section>
 
-    <section class="content-card weekly-card">
+    <section class="content-card weekly-card"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="chart" [size]="16" /></span>
       <div class="section-heading">
         <div>
           <h2>{{ t('sleepWeeklyTitle') }}</h2>
@@ -145,7 +145,7 @@
       <p class="chart-note">{{ t('sleepChartNote') }}</p>
     </section>
 
-    <section class="content-card history-card">
+    <section class="content-card history-card"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="clock" [size]="16" /></span>
       <div class="section-heading">
         <div>
           <h2>{{ t('sleepHistoryTitle') }}</h2>
@@ -154,7 +154,7 @@
         <span class="section-icon"><hl-icon name="info" /></span>
       </div>
 
-      <div *ngIf="records.length === 0" class="empty-state">
+      <div *ngIf="records.length === 0" class="empty-state"><span class="hl-empty-icon" aria-hidden="true"><hl-icon name="moon" [size]="26" /></span>
         <span class="empty-icon"><hl-icon name="moon" /></span>
         <h3>{{ t('sleepNoRecords') }}</h3>
         <p>{{ t('sleepFirstRecord') }}</p>
