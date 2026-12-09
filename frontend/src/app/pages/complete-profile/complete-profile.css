@@ -264,7 +264,7 @@
 
 .input-wrapper input:focus,
 .form-group select:focus {
-  border-color: #364263;
+  border-color: var(--hl-primary);
   box-shadow: 0 0 0 3px rgba(54, 66, 99, 0.09);
   background: var(--hl-surface);
 }
@@ -276,7 +276,7 @@
 .unit {
   position: absolute;
   right: 14px;
-  color: #364263;
+  color: var(--hl-primary);
   font-size: 11px;
   font-weight: 700;
   pointer-events: none;
@@ -325,10 +325,10 @@
 }
 
 .option-card input:checked + .option-content {
-  border-color: #364263;
+  border-color: var(--hl-primary);
   background: #eff1f5;
   color: #26314f;
-  box-shadow: inset 0 0 0 1px #364263;
+  box-shadow: inset 0 0 0 1px var(--hl-primary);
 }
 
 .option-card input:checked + .option-content .option-icon {
@@ -336,7 +336,7 @@
 }
 
 .option-card:focus-within .option-content {
-  outline: 2px solid #364263;
+  outline: 2px solid var(--hl-primary);
   outline-offset: 3px;
 }
 

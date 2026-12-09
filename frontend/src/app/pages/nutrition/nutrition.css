@@ -903,7 +903,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 /* ===== Nutrition visual refresh: aligned with Healthy Life Dashboard ===== */
 .nutrition-container {
-  --green:#364063; --dark-green:#242b4a; --light-green:#eceef3;
+  --green:var(--hl-primary); --dark-green:var(--hl-primary); --light-green:#eceef3;
   --border: var(--hl-border); --muted: var(--hl-text-secondary);
   background:#f6f6f7;
 }
@@ -940,10 +940,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 .target-card-top {gap:10px;margin-bottom:16px;}
 .target-icon {width:42px;height:42px;flex:0 0 42px;font-size:22px!important;}
 .target-caption {color:var(--muted);font-size: 11px;font-weight:800;letter-spacing:.65px;}
-.target-card>strong {color:#242b4a;font-size:clamp(22px,2vw,28px);}
+.target-card>strong {color:var(--hl-primary);font-size:clamp(22px,2vw,28px);}
 .target-card strong small {color:var(--muted);font-size: 11px;}
 .progress-track {height:7px;border-radius:99px;background:#e9ebed;}
-.progress-track span {border-radius:inherit;background:linear-gradient(90deg,#364063,#8c98b5);}
+.progress-track span {border-radius:inherit;background:linear-gradient(90deg,var(--hl-primary),#8c98b5);}
 .target-card p {color:var(--muted);font-size: 11px;}
 .nutrition-summary {gap:14px;margin-bottom:23px;}
 .summary-card {padding:19px;border:1px solid var(--border);border-radius:16px;background: var(--hl-surface);box-shadow:0 7px 24px #1f24310e;transition:transform .18s,box-shadow .18s;}
@@ -951,11 +951,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 .summary-icon {width:41px;height:41px;font-size: 20px;}
 .summary-card p {color:var(--muted);font-size: 11px;}
 .summary-card h3 {color:var(--hl-text);font-size:clamp(22px,2vw,27px);font-weight:800;}
-.primary-button {min-height:44px;border-radius:11px;background:#364063;font-size: 13px;font-weight:750;transition:background .16s,transform .16s;}
-.primary-button:hover:not(:disabled) {background:#242b4a;transform:translateY(-1px);}
+.primary-button {min-height:44px;border-radius:11px;background:var(--hl-primary);font-size: 13px;font-weight:750;transition:background .16s,transform .16s;}
+.primary-button:hover:not(:disabled) {background:var(--hl-primary);transform:translateY(-1px);}
 .secondary-button,.back-button {min-height:40px;border-radius:11px;font-size: 11px;}
 .form-group input,.form-group select,.food-input,.quantity-input,.time-input {min-height:43px;border:1px solid #dee0e4;border-radius:10px;font-size: 13px;}
-.form-group input:focus,.form-group select:focus,.food-input:focus,.quantity-input:focus,.time-input:focus {border-color:#364063;box-shadow:0 0 0 3px #3640631c;}
+.form-group input:focus,.form-group select:focus,.food-input:focus,.quantity-input:focus,.time-input:focus {border-color:var(--hl-primary);box-shadow:0 0 0 3px #3640631c;}
 .search-form {grid-template-columns:minmax(0,1fr) 160px;gap:11px;}
 .search-box {border-color:#dee0e4;border-radius:11px;background:#f9f9fa;}
 .search-box input {min-height:46px;font-size: 13px;}
@@ -965,7 +965,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 .food-option-image {width:47px;height:47px;border-radius:11px;}
 .food-option-details strong {font-size: 11px;}
 .food-option-details span {color:var(--muted);font-size: 11px;}
-.select-indicator {color:#364063;}
+.select-indicator {color:var(--hl-primary);}
 .calculator-controls {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px;}
 .selected-food-banner {padding:13px;border:1px solid var(--border);border-radius:13px;background:#f9f9fa;}
 .selected-food-banner img {width:52px;height:52px;border-radius:11px;}
@@ -979,8 +979,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 .meal-preference h3 {color:var(--hl-text);font-size: 13px;}
 .food-preferences {gap:7px;}
 .food-choice {padding:7px 10px;border-color:var(--border);border-radius:22px;background: var(--hl-surface);font-size: 11px;}
-.food-choice input,.meal-plan-table input[type=checkbox] {accent-color:#364063;}
-.food-choice:has(input:checked) {border-color:#a5adc0;background:#eceef3;color:#242b4a;}
+.food-choice input,.meal-plan-table input[type=checkbox] {accent-color:var(--hl-primary);}
+.food-choice:has(input:checked) {border-color:#a5adc0;background:#eceef3;color:var(--hl-primary);}
 .notification-option {padding:11px;border-radius:10px;background:#f2f3f5;color:#4e5158;font-size: 11px;}
 .generate-section {padding:22px 25px;border:1px solid #e0e3ea;border-radius:17px;background:linear-gradient(110deg,#f1f3f6,var(--hl-surface-subtle));}
 .generate-section h2 {color:#262c3b;font-size: 20px;}
@@ -995,7 +995,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 .clear-log-button {padding:9px 12px;border:1px solid #eedcdc;border-radius:9px;background:#fef8f8;color:#8e4949;font-size: 11px;font-weight:750;}
 .meal-group-header {padding:10px 13px;border-radius:10px;background:#f3f5f7;}
 .meal-group-header h3 {color:var(--hl-text);font-size: 13px;}
-.meal-group-header span {color:#242b4a;font-size: 11px;}
+.meal-group-header span {color:var(--hl-primary);font-size: 11px;}
 .logged-food-item {gap:12px;padding:13px 10px;border-color:var(--hl-border);}
 .logged-food-details strong {color:var(--hl-text);font-size: 11px;}
 .logged-food-details span {color:var(--muted);font-size: 11px;}

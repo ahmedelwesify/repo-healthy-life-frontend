@@ -8,7 +8,7 @@
 
 .analytics-page {
   --ana-primary: var(--hl-primary, var(--hl-primary));
-  --ana-primary-strong: var(--hl-primary-strong, #1e2340);
+  --ana-primary-strong: var(--hl-primary-strong, var(--hl-primary-strong));
   --ana-page: var(--hl-page, var(--hl-page));
   --ana-surface: var(--hl-surface, #ffffff);
   --ana-subtle: var(--hl-surface-subtle, var(--hl-surface-subtle));
@@ -521,7 +521,7 @@
 .calories-legend { background: var(--ana-line); }
 .water-legend { background: var(--ana-water); }
 .weight-legend { background: var(--ana-weight-line); }
-.protein-legend { background: #2c3362; }
+.protein-legend { background: var(--hl-primary); }
 .carbs-legend { background: #d9a25a; }
 .fat-legend { background: #6f99b8; }
 

@@ -8,7 +8,7 @@
 
 .dashboard-page {
   --dash-primary: var(--hl-primary, var(--hl-primary));
-  --dash-primary-strong: var(--hl-primary-strong, #1e2340);
+  --dash-primary-strong: var(--hl-primary-strong, var(--hl-primary-strong));
   --dash-primary-soft: var(--hl-primary-soft, #e9ebef);
   --dash-page: var(--hl-page, var(--hl-page));
   --dash-surface: var(--hl-surface, #ffffff);
@@ -2051,7 +2051,7 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(#2c3362 0 33%, #d9a25a 33% 66%, #6f99b8 66% 100%);
+  background: conic-gradient(var(--hl-primary) 0 33%, #d9a25a 33% 66%, #6f99b8 66% 100%);
 }
 
 .macro-donut::after,
@@ -2119,7 +2119,7 @@
   font-size: 11px;
 }
 
-.macro-protein-dot { background: #2c3362; }
+.macro-protein-dot { background: var(--hl-primary); }
 .macro-carbs-dot { background: #d9a25a; }
 .macro-fat-dot { background: #6f99b8; }
 
@@ -2699,7 +2699,7 @@
 }
 
 .dashboard-page .protein-legend {
-  background: #2c3362;
+  background: var(--hl-primary);
 }
 
 .dashboard-page .carbs-legend {
@@ -2777,7 +2777,7 @@
 }
 
 .dashboard-page .protein-card {
-  border-top: 3px solid #2c3362;
+  border-top: 3px solid var(--hl-primary);
 }
 
 .dashboard-page .carbs-card {
