@@ -24,7 +24,7 @@
     <div class="chat-body">
       <p class="chat-empty" *ngIf="!messages.length">{{ t('chatEmpty') }}</p>
 
-      <div class="chat-bubble" *ngFor="let message of messages" [class.mine]="message.role === 'user'">
+      <div class="chat-bubble" *ngFor="let message of messages; trackBy: trackByIdentity" [class.mine]="message.role === 'user'">
         {{ message.text }}
       </div>
 
@@ -40,7 +40,7 @@
     </div>
 
     <div class="chat-chips" *ngIf="topics.length && !messages.length">
-      <button type="button" class="chat-chip" *ngFor="let topic of topics" (click)="send(topic)">
+      <button type="button" class="chat-chip" *ngFor="let topic of topics; trackBy: trackByIdentity" (click)="send(topic)">
         {{ topic }}
       </button>
     </div>

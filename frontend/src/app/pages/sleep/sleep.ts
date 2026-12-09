@@ -1,5 +1,6 @@
 import { HlIcon } from '../../shared/hl-icon';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -59,6 +60,7 @@ const API_TO_QUALITY: Record<number, string> = {
   styleUrl: './sleep.css',
 })
 export class Sleep implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   /** Keeps list rows stable when the data changes. */
   readonly trackByIdentity = trackByIdentity;
 
@@ -89,7 +91,7 @@ export class Sleep implements OnInit {
       }
     };
 
-    this.http.get<unknown>(`${this.apiBase}/api/Sleep`).subscribe({
+    this.http.get<unknown>(`${this.apiBase}/api/Sleep`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
         try {
           this.records = this.parseRecords(response);
@@ -103,7 +105,7 @@ export class Sleep implements OnInit {
         finish();
       },
     });
-    this.http.get<unknown>(`${this.apiBase}/api/Sleep/summary`).subscribe({
+    this.http.get<unknown>(`${this.apiBase}/api/Sleep/summary`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
         try {
           this.serverSummary = this.parseSummary(response);
@@ -117,7 +119,7 @@ export class Sleep implements OnInit {
         finish();
       },
     });
-    this.http.get<unknown>(`${this.apiBase}/api/Sleep/weekly`).subscribe({
+    this.http.get<unknown>(`${this.apiBase}/api/Sleep/weekly`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
         try {
           this.serverWeekly = this.parseWeekly(response);
@@ -247,7 +249,7 @@ export class Sleep implements OnInit {
     const request = id === null
       ? this.http.post<unknown>(`${this.apiBase}/api/Sleep`, body)
       : this.http.put<unknown>(`${this.apiBase}/api/Sleep/${id}`, body);
-    request.subscribe({
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
         if (this.isApiFailure(response)) {
           this.formError = this.t('sleepApiError');
@@ -266,7 +268,7 @@ export class Sleep implements OnInit {
   }
 
   private removeFromApi(id: number): void {
-    this.http.delete<unknown>(`${this.apiBase}/api/Sleep/${id}`).subscribe({
+    this.http.delete<unknown>(`${this.apiBase}/api/Sleep/${id}`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
         if (this.isApiFailure(response)) {
           this.formError = this.t('sleepApiError');
