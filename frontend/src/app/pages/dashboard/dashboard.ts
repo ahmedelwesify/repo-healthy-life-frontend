@@ -1,8 +1,9 @@
 
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
 import { DailyMetricsService } from '../../services/daily-metrics.service';
+import { CountUpDirective } from '../../shared/count-up.directive';
 import {
   WorkoutSessionService,
   workoutSplitLabelKey,
@@ -79,11 +80,11 @@ interface WeeklyDay {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, CountUpDirective],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
-export class Dashboard implements OnInit {
+export class Dashboard implements OnInit, OnDestroy {
 
   readonly translation = inject(TranslationService);
   private readonly workoutSessions = inject(WorkoutSessionService);
@@ -154,9 +155,24 @@ export class Dashboard implements OnInit {
   // Initialization
   // =====================================
 
+  /** True while the water and sleep cards wait for the backend read. */
+  metricsLoading = true;
+
+  /** 0 to 1 ramp that draws the macro ring from zero. */
+  private ringReveal = 1;
+  private ringFrame = 0;
+
   ngOnInit(): void {
     this.loadDashboardData();
+    this.startRingReveal();
     void this.loadServerMetrics();
+  }
+
+  ngOnDestroy(): void {
+    if (this.ringFrame) {
+      cancelAnimationFrame(this.ringFrame);
+      this.ringFrame = 0;
+    }
   }
 
   /**
@@ -164,21 +180,62 @@ export class Dashboard implements OnInit {
    * API instead of the localStorage keys nothing writes any more.
    */
   private async loadServerMetrics(): Promise<void> {
-    const snapshot = await this.metrics.load();
+    try {
+      const snapshot = await this.metrics.load();
 
-    if (!snapshot.loadedWater && !snapshot.loadedSleep) {
+      if (!snapshot.loadedWater && !snapshot.loadedSleep) {
+        return;
+      }
+
+      this.waterByDate = snapshot.waterByDate;
+      this.sleepByDate = snapshot.sleepByDate;
+      this.waterFromServer = snapshot.loadedWater;
+      this.sleepFromServer = snapshot.loadedSleep;
+
+      this.loadWaterData();
+      this.loadSleepData();
+      this.loadWeeklyData();
+    } finally {
+      this.metricsLoading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  /**
+   * Sweeps the macro ring from zero. The ring is a conic gradient built in
+   * TypeScript, so the ramp drives the gradient itself rather than a CSS
+   * property the browser would have to interpolate.
+   */
+  private startRingReveal(): void {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      this.ringReveal = 1;
       return;
     }
 
-    this.waterByDate = snapshot.waterByDate;
-    this.sleepByDate = snapshot.sleepByDate;
-    this.waterFromServer = snapshot.loadedWater;
-    this.sleepFromServer = snapshot.loadedSleep;
+    const duration = 850;
+    const startedAt = performance.now();
+    this.ringReveal = 0;
 
-    this.loadWaterData();
-    this.loadSleepData();
-    this.loadWeeklyData();
-    this.cdr.markForCheck();
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      this.ringReveal = 1 - Math.pow(1 - progress, 3);
+      this.cdr.markForCheck();
+
+      if (progress < 1) {
+        this.ringFrame = requestAnimationFrame(step);
+        return;
+      }
+
+      this.ringReveal = 1;
+      this.ringFrame = 0;
+      this.cdr.markForCheck();
+    };
+
+    this.ringFrame = requestAnimationFrame(step);
   }
 
   private loadDashboardData(): void {
@@ -798,9 +855,9 @@ export class Dashboard implements OnInit {
   }
 
   get macroChartGradient(): string {
-    const proteinEnd = this.proteinPercentage;
+    const proteinEnd = this.proteinPercentage * this.ringReveal;
     const carbsEnd =
-      proteinEnd + this.carbsPercentage;
+      proteinEnd + this.carbsPercentage * this.ringReveal;
 
     return `conic-gradient(
       #2c3362 0% ${proteinEnd}%,

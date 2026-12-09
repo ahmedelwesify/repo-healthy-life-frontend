@@ -306,3 +306,119 @@ html[data-theme='light'] {
     background-color var(--hl-motion-normal),
     color var(--hl-motion-normal);
 }
+/* ==========================================================================
+   Motion
+   Everything below is decorative: it is switched off when the visitor asks
+   for reduced motion.
+   ========================================================================== */
+
+/* Page-to-page transitions (the router runs these through the View
+   Transitions API, so no animation library is involved). */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: hl-page-out 160ms ease-in both;
+  }
+
+  ::view-transition-new(root) {
+    animation: hl-page-in 240ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+  }
+}
+
+@keyframes hl-page-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes hl-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Progress fills grow from zero the first time they are drawn. */
+@media (prefers-reduced-motion: no-preference) {
+  .metric-progress-fill,
+  .goal-progress-fill,
+  .progress-track > span,
+  .hl-grow-x {
+    transform-origin: left center;
+    animation: hl-grow-x 850ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+  }
+
+  html[dir='rtl'] .metric-progress-fill,
+  html[dir='rtl'] .goal-progress-fill,
+  html[dir='rtl'] .progress-track > span,
+  html[dir='rtl'] .hl-grow-x {
+    transform-origin: right center;
+  }
+}
+
+@keyframes hl-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Skeleton shimmer: while an API read is in flight the real numbers are
+   replaced by shimmering bars of the same size, so nothing jumps. */
+.hl-loading .metric-value,
+.hl-loading .metric-status,
+.hl-loading .hl-skeleton {
+  color: transparent !important;
+  border-radius: 8px;
+  background-color: var(--hl-border);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: hl-shimmer 1.3s ease-in-out infinite;
+}
+
+html[data-theme='dark'] .hl-loading .metric-value,
+html[data-theme='dark'] .hl-loading .metric-status,
+html[data-theme='dark'] .hl-loading .hl-skeleton {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 100%
+  );
+}
+
+@keyframes hl-shimmer {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

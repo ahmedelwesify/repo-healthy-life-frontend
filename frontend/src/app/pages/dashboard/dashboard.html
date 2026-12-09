@@ -96,14 +96,14 @@
     <div class="metrics-grid">
 
       <!-- Calories -->
-      <article class="metric-card metric-calories">
+      <article class="metric-card metric-calories" [class.hl-loading]="metricsLoading">
         <div class="metric-card-top">
           <span class="metric-icon">🔥</span>
           <span class="metric-label">{{ t('dashCalories') }}</span>
         </div>
 
         <div class="metric-value-row">
-          <strong class="metric-value">{{ todayCalories }}</strong>
+          <strong class="metric-value" [hlCountUp]="todayCalories"></strong>
           <span class="metric-unit">{{ t('unitKcal') }}</span>
         </div>
 
@@ -120,16 +120,18 @@
       </article>
 
       <!-- Water -->
-      <article class="metric-card metric-water">
+      <article class="metric-card metric-water" [class.hl-loading]="metricsLoading">
         <div class="metric-card-top">
           <span class="metric-icon">💧</span>
           <span class="metric-label">{{ t('dashWaterIntake') }}</span>
         </div>
 
         <div class="metric-value-row">
-          <strong class="metric-value">
-            {{ (todayWaterMl / 1000).toFixed(1) }}
-          </strong>
+          <strong
+            class="metric-value"
+            [hlCountUp]="todayWaterMl / 1000"
+            [hlCountUpDecimals]="1"
+          ></strong>
           <span class="metric-unit">{{ t('unitLiters') }}</span>
         </div>
 
@@ -153,14 +155,14 @@
       </article>
 
       <!-- Cardio -->
-      <article class="metric-card metric-activity">
+      <article class="metric-card metric-activity" [class.hl-loading]="metricsLoading">
         <div class="metric-card-top">
           <span class="metric-icon">🏃</span>
           <span class="metric-label">{{ t('dashCardioActivity') }}</span>
         </div>
 
         <div class="metric-value-row">
-          <strong class="metric-value">{{ todayCardioMinutes }}</strong>
+          <strong class="metric-value" [hlCountUp]="todayCardioMinutes"></strong>
           <span class="metric-unit">{{ t('unitMin') }}</span>
         </div>
 
@@ -177,18 +179,22 @@
       </article>
 
       <!-- Sleep -->
-      <article class="metric-card metric-sleep">
+      <article class="metric-card metric-sleep" [class.hl-loading]="metricsLoading">
         <div class="metric-card-top">
           <span class="metric-icon">🌙</span>
           <span class="metric-label">{{ t('dashSleep') }}</span>
         </div>
 
         <div class="metric-value-row">
-          <strong class="metric-value">
-            {{ todaySleepHours !== null
-              ? todaySleepHours.toFixed(1)
-              : '—' }}
-          </strong>
+          @if (todaySleepHours !== null) {
+            <strong
+              class="metric-value"
+              [hlCountUp]="todaySleepHours"
+              [hlCountUpDecimals]="1"
+            ></strong>
+          } @else {
+            <strong class="metric-value">—</strong>
+          }
           <span class="metric-unit">{{ t('unitHours') }}</span>
         </div>
 
@@ -237,7 +243,7 @@
       </div>
 
       <div class="chart-summary">
-        <strong>{{ weeklyCaloriesTotal }}</strong>
+        <strong [hlCountUp]="weeklyCaloriesTotal"></strong>
         <span>{{ t('dashKcalWeek') }}</span>
       </div>
 
