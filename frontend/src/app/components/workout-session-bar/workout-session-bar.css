@@ -200,23 +200,23 @@
 }
 
 :host-context(html[data-theme='dark']) .session-shell {
-  background: var(--hl-text);
-  border-color: var(--hl-text);
-  color: var(--hl-border);
+  background: var(--hl-surface);
+  border-color: var(--hl-border);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .session-shell-active {
   border-color: #3b4152;
-  background: linear-gradient(180deg, #23262f, var(--hl-text));
+  background: linear-gradient(180deg, var(--hl-surface-subtle), var(--hl-surface));
 }
 
 :host-context(html[data-theme='dark']) .session-title {
-  color: var(--hl-border);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .session-meta,
 :host-context(html[data-theme='dark']) .session-eyebrow {
-  color: var(--hl-neutral-66);
+  color: var(--hl-text-secondary);
 }
 
 :host-context(html[data-theme='dark']) .session-track {

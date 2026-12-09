@@ -563,11 +563,31 @@
 :host-context(html[data-theme='dark']) .day-card,
 :host-context(html[data-theme='dark']) .selected-workout,
 :host-context(html[data-theme='dark']) .exercise-card {
-  background-color: var(--hl-text);
+  background-color: var(--hl-surface);
   border-color: var(--border);
   color: var(--text);
 }
 
+
+:host-context(html[data-theme='dark']) .rest-day {
+  background: linear-gradient(145deg, var(--hl-surface-subtle), var(--hl-surface));
+}
+
+:host-context(html[data-theme='dark']) .rest-day-art {
+  background: var(--hl-surface-subtle);
+}
+
+/* Summary icon tiles: the pale light-mode accents stay pale in dark mode and
+   swallow the glyph, so give them a dark tile with the same hue in the icon. */
+:host-context(html[data-theme='dark']) .summary-card:nth-child(2) .summary-icon {
+  background: var(--hl-blue-22);
+  color: var(--hl-blue-71);
+}
+
+:host-context(html[data-theme='dark']) .summary-card:nth-child(3) .summary-icon {
+  background: var(--hl-surface-subtle);
+  color: var(--hl-orange-75);
+}
 
 :host-context(html[data-theme='dark']) .workout-progress {
   background: var(--hl-blue-10);

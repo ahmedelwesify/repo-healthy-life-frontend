@@ -46,7 +46,7 @@ Dark Theme
 --muted: var(--hl-text-secondary);
 --border: var(--hl-border);
 --page-bg: var(--hl-neutral-09);
---card-bg: var(--hl-text);
+--card-bg: var(--hl-surface);
 --sidebar-bg: var(--hl-neutral-11);
 --input-bg: var(--hl-neutral-11);
 --soft-bg: var(--hl-surface-subtle);
@@ -146,7 +146,7 @@ background: linear-gradient(115deg, #edeff4 0%, var(--hl-cyan-98-b) 65%, var(--h
 
 :host-context(html[data-theme='dark']) .settings-page .settings-hero {
 border-color: var(--hl-blue-23-b);
-background: linear-gradient(115deg, var(--hl-text), var(--hl-text) 75%);
+background: linear-gradient(115deg, var(--hl-surface-subtle), var(--hl-surface) 75%);
 }
 
 .settings-page .hero-copy {

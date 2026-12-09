@@ -40,7 +40,7 @@
   --muted: var(--hl-text-secondary);
   --border: var(--hl-border);
   --page-bg: var(--hl-neutral-09);
-  --card-bg: var(--hl-text);
+  --card-bg: var(--hl-surface);
   --soft-bg: var(--hl-surface-subtle);
   --shadow: 0 5px 22px rgb(0 0 0 / 16%);
 }
@@ -556,7 +556,7 @@
 
 :host-context(html[data-theme='dark']) .sleep-layout .edit-row-button {
   border-color: var(--hl-blue-25-b);
-  background: var(--hl-text);
+  background: var(--hl-surface-subtle);
   color: var(--hl-blue-78-c);
 }
 
@@ -607,7 +607,7 @@
 }
 
 :host-context(html[data-theme='dark']) .sleep-layout .quality-excellent {
-  background: var(--hl-text);
+  background: var(--hl-surface-subtle);
   color: var(--hl-blue-78-c);
 }
 
