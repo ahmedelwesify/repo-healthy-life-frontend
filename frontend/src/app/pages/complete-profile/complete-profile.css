@@ -266,7 +266,7 @@
 .form-group select:focus {
   border-color: #364263;
   box-shadow: 0 0 0 3px rgba(54, 66, 99, 0.09);
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
 }
 
 .input-wrapper input::placeholder {
@@ -352,7 +352,7 @@
   border: none;
   border-radius: 10px;
   background: #2e3a59;
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
   font-size: 14px;
   font-weight: 700;
   box-shadow: 0 5px 13px rgba(46, 58, 89, 0.16);

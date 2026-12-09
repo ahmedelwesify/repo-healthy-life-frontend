@@ -207,7 +207,7 @@
   align-items: center;
   gap: 12px;
   margin: 0;
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
   font-size: clamp(28px, 3vw, 39px);
   font-weight: 750;
   letter-spacing: -0.045em;
@@ -613,7 +613,7 @@
   border: 1px solid var(--dash-primary);
   border-radius: 12px;
   background: var(--dash-primary);
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
   font-size: 11px;
   font-weight: 750;
   transition: background-color var(--hl-motion-fast, 150ms ease), border-color var(--hl-motion-fast, 150ms ease), transform var(--hl-motion-fast, 150ms ease), box-shadow var(--hl-motion-fast, 150ms ease);

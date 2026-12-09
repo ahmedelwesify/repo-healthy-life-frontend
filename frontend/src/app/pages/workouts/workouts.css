@@ -87,7 +87,7 @@
   padding: 27px 22px 23px;
   border: 1px solid var(--border);
   border-radius: 20px;
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
   box-shadow: 0 5px 20px rgb(36 42 58 / 4%);
   text-align: center;
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
@@ -166,7 +166,7 @@
   border: 0;
   border-radius: 11px;
   background: var(--primary);
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;

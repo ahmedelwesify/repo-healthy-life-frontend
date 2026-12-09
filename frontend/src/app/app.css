@@ -116,7 +116,7 @@
 
 .tab.active {
   background: var(--hl-primary);
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
 
   box-shadow: 0 4px 12px rgba(45, 56, 99, 0.2);
 }
@@ -167,7 +167,7 @@
 
   outline: none;
 
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
   color: var(--hl-primary-strong);
 
   font-size: 14px;
@@ -233,7 +233,7 @@
   border-radius: 11px;
 
   background: linear-gradient(135deg, #3a4566, var(--hl-primary-strong));
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
 
   font-size: 15px;
   font-weight: 700;

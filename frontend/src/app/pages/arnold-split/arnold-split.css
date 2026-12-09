@@ -68,7 +68,7 @@
   z-index: 1;
   max-width: 620px;
   padding: 38px 42px;
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
 }
 
 .hero-label {
@@ -102,7 +102,7 @@
   padding: 11px 16px;
   border: 1px solid rgb(255 255 255 / 35%);
   border-radius: 10px;
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
   background: rgb(255 255 255 / 10%);
   font-size: 12px;
   font-weight: 700;
@@ -130,7 +130,7 @@
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
   box-shadow: 0 5px 18px rgb(36 42 58 / 4%);
 }
 
@@ -225,7 +225,7 @@
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
   box-shadow: 0 5px 18px rgb(36 42 58 / 4%);
   transition:
     transform 0.2s ease,
@@ -291,7 +291,7 @@
   border: 0;
   border-radius: 9px;
   background: var(--primary);
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -349,7 +349,7 @@
   padding: 25px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
   box-shadow: 0 5px 20px rgb(36 42 58 / 4%);
 }
 
@@ -412,7 +412,7 @@
   padding: 14px;
   border: 1px solid var(--hl-border);
   border-radius: 15px;
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
   transition:
     background 0.2s ease,
     border-color 0.2s ease;

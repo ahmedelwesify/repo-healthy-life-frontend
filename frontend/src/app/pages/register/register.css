@@ -295,7 +295,7 @@
 
   outline: none;
 
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
   color: var(--text-main);
 
   font-family: inherit;
@@ -321,7 +321,7 @@
 
   box-shadow: 0 0 0 3px rgba(45, 56, 99, 0.12);
 
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
 }
 
 .form-group input:focus-visible {
@@ -485,7 +485,7 @@
     var(--hl-primary-strong) 100%
   );
 
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
 
   font-family: inherit;
   font-size: 14px;

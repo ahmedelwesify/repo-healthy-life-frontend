@@ -335,7 +335,7 @@
 
 .primary-button {
   background: var(--primary);
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
 }
 
 .primary-button:hover {

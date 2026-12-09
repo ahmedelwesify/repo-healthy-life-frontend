@@ -87,7 +87,7 @@
 .session-start,
 .session-finish {
   background: var(--session-primary);
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
 }
 
 .session-start:hover,
@@ -107,7 +107,7 @@
 
 .session-danger {
   background: #a33a3a;
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
 }
 
 .session-danger:hover {

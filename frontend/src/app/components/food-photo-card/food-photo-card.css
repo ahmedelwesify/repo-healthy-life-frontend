@@ -8,7 +8,7 @@
   margin-bottom: 25px;
   border: 1px solid var(--border, var(--hl-border));
   border-radius: 16px;
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
   min-width: 0;
 }
 
@@ -66,7 +66,7 @@
 
 /* ---------- Preview panel ---------- */
 
-.photo-preview { display: flex; flex-direction: column; gap: 13px; padding: 16px; border: 1px solid var(--border, var(--hl-border)); border-radius: 14px; background: var(--hl-surface);; min-width: 0; }
+.photo-preview { display: flex; flex-direction: column; gap: 13px; padding: 16px; border: 1px solid var(--border, var(--hl-border)); border-radius: 14px; background: var(--hl-surface); min-width: 0; }
 
 .photo-preview-label { color: var(--muted, var(--hl-text-secondary)); font-size: 12px; font-weight: 600; }
 
@@ -89,7 +89,7 @@
   padding: 10px 12px;
   border: 1px solid var(--border, var(--hl-border));
   border-radius: 9px;
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
   color: var(--green, var(--hl-primary));
   font-family: inherit;
   font-size: 12.5px;
@@ -113,7 +113,7 @@
   border: 0;
   border-radius: 10px;
   background: var(--green, var(--hl-primary));
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -125,7 +125,7 @@
 
 .photo-primary:disabled { opacity: .5; cursor: not-allowed; }
 
-.photo-spinner { width: 16px; height: 16px; border: 2px solid #ffffff66; border-top-color: var(--hl-on-dark);; border-radius: 50%; animation: photo-spin .8s linear infinite; }
+.photo-spinner { width: 16px; height: 16px; border: 2px solid #ffffff66; border-top-color: var(--hl-on-dark); border-radius: 50%; animation: photo-spin .8s linear infinite; }
 
 @keyframes photo-spin { to { transform: rotate(360deg); } }
 
@@ -153,7 +153,7 @@
 
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
-.chip { padding: 8px 12px; border: 1px solid var(--border, var(--hl-border)); border-radius: 20px; background: var(--hl-surface);; color: #3c4657; font-family: inherit; font-size: 12.5px; cursor: pointer; }
+.chip { padding: 8px 12px; border: 1px solid var(--border, var(--hl-border)); border-radius: 20px; background: var(--hl-surface); color: #3c4657; font-family: inherit; font-size: 12.5px; cursor: pointer; }
 
 .chip:hover:not(:disabled) { border-color: var(--green, var(--hl-primary)); }
 
@@ -169,7 +169,7 @@
 
 .multiplier-control { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
 
-.multiplier-control button { width: 26px; height: 26px; flex-shrink: 0; border: 1px solid var(--border, var(--hl-border)); border-radius: 7px; background: var(--hl-surface);; color: var(--green, var(--hl-primary)); font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; }
+.multiplier-control button { width: 26px; height: 26px; flex-shrink: 0; border: 1px solid var(--border, var(--hl-border)); border-radius: 7px; background: var(--hl-surface); color: var(--green, var(--hl-primary)); font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; }
 
 .multiplier-control button:disabled { opacity: .45; cursor: not-allowed; }
 

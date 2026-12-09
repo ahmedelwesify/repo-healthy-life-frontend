@@ -340,7 +340,7 @@
 
   outline: none;
 
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
   color: var(--hl-primary-strong);
 
   font-family: inherit;
@@ -364,7 +364,7 @@
 .form-group input:focus {
   border-color: var(--hl-primary);
 
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
 
   box-shadow:
     0 0 0 3px rgba(45, 56, 99, 0.12);
@@ -481,7 +481,7 @@
   border-radius: 11px;
 
   background: var(--hl-primary-strong);
-  color: var(--hl-on-dark);;
+  color: var(--hl-on-dark);
 
   font-family: inherit;
   font-size: 15px;
@@ -564,7 +564,7 @@
   border: 1px solid #cfd2d8;
   border-radius: 11px;
 
-  background: var(--hl-surface);;
+  background: var(--hl-surface);
   color: #343640;
 
   font-family: inherit;
