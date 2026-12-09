@@ -141,21 +141,16 @@ describe('VerifyEmail', () => {
       http.verify();
     });
 
-    it('recovers tab-scoped credentials after a page reload and opens Complete Profile', () => {
+    it('keeps the registration password out of sessionStorage', () => {
       const { component, http } = create('a@b.co');
-      sessionStorage.setItem(
-        'healthyLifeRegistrationCredentials',
-        JSON.stringify({ email: 'a@b.co', password: 'Secret123' }),
-      );
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      TestBed.inject(RegistrationCredentials).hold('a@b.co', 'Secret123');
+      vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
       verify(http, component);
-      const login = http.expectOne(loginUrl);
-      expect(login.request.body).toEqual({ email: 'a@b.co', password: 'Secret123' });
-      login.flush(session);
+      http.expectOne(loginUrl).flush(session);
 
-      expect(navigate).toHaveBeenCalledWith('/complete-profile');
       expect(sessionStorage.getItem('healthyLifeRegistrationCredentials')).toBeNull();
+      expect(JSON.stringify(sessionStorage)).not.toContain('Secret123');
       http.verify();
     });
 
@@ -182,9 +177,9 @@ describe('VerifyEmail', () => {
         { status: 400, statusText: 'Bad Request' },
       );
 
-      expect(sessionStorage.getItem('healthyLifeRegistrationCredentials')).not.toBeNull();
+      // A wrong code keeps the credentials so the retry can still sign in.
+      expect(credentials.take('a@b.co')).toEqual({ email: 'a@b.co', password: 'Secret123' });
       fixture.destroy();
-      expect(sessionStorage.getItem('healthyLifeRegistrationCredentials')).toBeNull();
       expect(sessionStorage.getItem('healthyLifePendingVerification')).toBeNull();
       expect(credentials.take('a@b.co')).toBeNull();
       http.verify();

@@ -1,11 +1,27 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, throwError } from 'rxjs';
+import { Router } from '@angular/router';
+import { TimeoutError, catchError, retry, throwError, timeout, timer } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
 
 const apiBase = environment.apiBase.replace(/\/+$/, '');
+
+/** How long a backend call may stay open before it counts as failed. */
+const REQUEST_TIMEOUT_MS = 20_000;
+
+/** Pause before the single retry a failed read gets. */
+const RETRY_DELAY_MS = 600;
+
+/** A timeout, an offline failure or a server error is worth one retry. */
+function isRetriable(error: unknown): boolean {
+  if (error instanceof TimeoutError) {
+    return true;
+  }
+
+  return error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500);
+}
 
 /**
  * Sends the signed-in user's JWT to the backend as a Bearer header.
@@ -15,23 +31,42 @@ const apiBase = environment.apiBase.replace(/\/+$/, '');
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
+  const router = inject(Router, { optional: true });
   const token = auth.getToken();
 
-  if (!token || !request.url.startsWith(apiBase)) {
+  // Only the backend is touched here: the AI service and anything else keep
+  // their own timeouts and their requests exactly as they were.
+  if (!request.url.startsWith(apiBase)) {
     return next(request);
   }
 
   // The backend issues the raw JWT (AuthService.GenerateJwtTokenAsync), but
   // strip a "Bearer " prefix if one ever appears so the header is never doubled.
-  const authorization = `Bearer ${token.replace(/^Bearer\s+/i, '')}`;
+  const authorized = token
+    ? request.clone({
+        setHeaders: { Authorization: `Bearer ${token.replace(/^Bearer\s+/i, '')}` },
+      })
+    : request;
 
-  return next(request.clone({ setHeaders: { Authorization: authorization } })).pipe(
+  return next(authorized).pipe(
+    timeout(REQUEST_TIMEOUT_MS),
+    // A read is safe to repeat once. A write is never replayed: a retry could
+    // post the same water entry or sleep record twice.
+    retry({
+      count: request.method === 'GET' ? 1 : 0,
+      delay: (error: unknown) =>
+        isRetriable(error) ? timer(RETRY_DELAY_MS) : throwError(() => error),
+    }),
     catchError((error: unknown) => {
       // The backend issues no refresh token, so an expired JWT cannot be
-      // renewed. Drop the dead session instead of leaving the app looking
-      // signed in while every request is rejected.
+      // renewed. Drop the dead session and send the user to sign in instead of
+      // leaving them on a page where every request comes back 401.
       if (error instanceof HttpErrorResponse && error.status === 401) {
         auth.logout();
+
+        if (router && !router.url.startsWith('/login')) {
+          void router.navigate(['/login']);
+        }
       }
 
       return throwError(() => error);

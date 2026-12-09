@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { provideRouter } from '@angular/router';
 
 import { Register } from './register';
+import { RegistrationCredentials } from '../../services/registration-credentials';
 import { environment } from '../../../environments/environment';
 
 describe('Register validation', () => {
@@ -149,7 +150,10 @@ describe('Register validation', () => {
     expect(raw).not.toContain('Strong#123');
     expect(saved.password).toBeUndefined();
     expect(sessionStorage.getItem('healthyLifePendingVerification')).toBe('ahmed@example.com');
-    expect(JSON.parse(sessionStorage.getItem('healthyLifeRegistrationCredentials') ?? '{}')).toEqual({
+    // The password is held in memory for the verify page and never written to
+    // browser storage.
+    expect(sessionStorage.getItem('healthyLifeRegistrationCredentials')).toBeNull();
+    expect(TestBed.inject(RegistrationCredentials).take('ahmed@example.com')).toEqual({
       email: 'ahmed@example.com',
       password: 'Strong#123',
     });

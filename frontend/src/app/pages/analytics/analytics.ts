@@ -797,7 +797,8 @@ export class Analytics implements OnInit, OnDestroy {
           history[history.length - 1] = { date: todayKey, weightKg: current };
           changed = true;
         }
-      } else if (current !== last.weightKg || last.date !== todayKey) {
+      } else {
+        // The last entry is from an earlier day, so today's weight is a new point.
         history.push({ date: todayKey, weightKg: current });
         changed = true;
       }

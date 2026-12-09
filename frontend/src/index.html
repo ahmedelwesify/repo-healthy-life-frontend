@@ -8,6 +8,18 @@
   <meta name="description" content="Healthy Life: track workouts, nutrition, water and sleep in one place.">
   <meta name="theme-color" content="#262b4f">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- healthy-life-language-restore: set lang and dir before the first paint,
+       so an Arabic visitor never sees the page flash as English left-to-right. -->
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('healthyLifeSettings') || '{}');
+        var language = saved && saved.language === 'ar' ? 'ar' : 'en';
+        document.documentElement.setAttribute('lang', language);
+        document.documentElement.setAttribute('dir', language === 'ar' ? 'rtl' : 'ltr');
+      } catch (e) {}
+    })();
+  </script>
   <!-- healthy-life-theme-restore: apply the saved theme before the app starts -->
   <script>
     (function () {

@@ -52,6 +52,12 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      # The tests run before the build: a failing suite stops the deploy here
+      # instead of shipping a broken bundle to the live site.
+      - name: Test
+        working-directory: frontend
+        run: npm test -- --watch=false
+
       - name: Build
         working-directory: frontend
         run: npm run build

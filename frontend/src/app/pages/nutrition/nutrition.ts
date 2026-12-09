@@ -602,8 +602,7 @@ export class Nutrition implements OnInit, OnDestroy {
   private parsePlan(value: unknown): PlannedMeal[] {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid plan payload');
     const data = value as Record<string, unknown>;
-      this.planSummary = this.emptyPlanSummary();
-      this.planSummary = {
+    this.planSummary = {
         targetCalories: this.readOptionalNumber(data['targetCalories']),
         plannedCalories: this.readOptionalNumber(data['plannedCalories']),
         totalCalories: this.readOptionalNumber(data['totalCalories']),
@@ -1338,11 +1337,16 @@ export class Nutrition implements OnInit, OnDestroy {
     ];
 
     const now = new Date();
-    const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
     const today = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
 
     for (const reminder of enabled) {
-      if (!reminder.active || reminder.time !== currentTime) continue;
+      if (!reminder.active) continue;
+      const [hour, minute] = reminder.time.split(':').map(Number);
+      if (!Number.isFinite(hour) || !Number.isFinite(minute)) continue;
+      // Fire once the meal time has arrived, so a reminder set for 14:00 still
+      // reaches the user if the page was closed or asleep at 14:00 sharp.
+      if (nowMinutes < hour * 60 + minute) continue;
       const key = `${reminder.category}-${today}`;
       if (this.lastReminderDate[key] === today) continue;
       this.lastReminderDate[key] = today;

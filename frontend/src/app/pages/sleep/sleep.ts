@@ -141,31 +141,43 @@ export class Sleep implements OnInit {
     return key ? record[key] : undefined;
   }
 
+  /**
+   * Reads the saved nights. A row the page cannot read is skipped instead of
+   * failing the whole list, so one bad record never blanks the history.
+   */
   private parseRecords(value: unknown): SleepRecord[] {
     const data = this.unwrap(value);
     if (!Array.isArray(data)) throw new Error('Unrecognized sleep records response');
-    return data.map((item): SleepRecord => {
-      if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Invalid sleep record');
-      const row = item as Record<string, unknown>;
-      const id = Number(this.field(row, 'id'));
-      const rawDate = this.field(row, 'sleepDate');
-      const date = typeof rawDate === 'string' ? rawDate.slice(0, 10) : '';
-      const sleepTime = this.normalizeTime(this.field(row, 'bedtime'));
-      const wakeTime = this.normalizeTime(this.field(row, 'wakeTime'));
-      const rawQuality = Number(this.field(row, 'quality'));
-      const quality = typeof this.field(row, 'quality') === 'string'
-        ? this.field(row, 'quality') as string
-        : API_TO_QUALITY[rawQuality];
-      const durationValue = this.field(row, 'durationMinutes');
-      const duration = durationValue === undefined || durationValue === null
-        ? this.calculateDuration(sleepTime, wakeTime)
-        : Number(durationValue) / 60;
-      if (!Number.isFinite(id) || !this.isValidDate(date) || !sleepTime || !wakeTime ||
-          !Number.isFinite(duration) || duration <= 0 || duration > 24 || !this.validQualities.includes(quality)) {
-        throw new Error('Invalid sleep record shape');
-      }
-      return { id, date, sleepTime, wakeTime, duration, quality };
-    }).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+    const records: SleepRecord[] = [];
+    for (const item of data) {
+      const record = this.parseRecord(item);
+      if (record) records.push(record);
+    }
+
+    return records.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  }
+
+  private parseRecord(item: unknown): SleepRecord | null {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+    const row = item as Record<string, unknown>;
+    const id = Number(this.field(row, 'id'));
+    const rawDate = this.field(row, 'sleepDate');
+    const date = typeof rawDate === 'string' ? rawDate.slice(0, 10) : '';
+    const sleepTime = this.normalizeTime(this.field(row, 'bedtime'));
+    const wakeTime = this.normalizeTime(this.field(row, 'wakeTime'));
+    const rawQuality = this.field(row, 'quality');
+    const quality = typeof rawQuality === 'string' ? rawQuality : API_TO_QUALITY[Number(rawQuality)];
+    const durationValue = this.field(row, 'durationMinutes');
+    const duration = durationValue === undefined || durationValue === null
+      ? this.calculateDuration(sleepTime, wakeTime)
+      : Number(durationValue) / 60;
+    if (!Number.isFinite(id) || !this.isValidDate(date) || !sleepTime || !wakeTime ||
+        !Number.isFinite(duration) || duration <= 0 || duration > 24 ||
+        !quality || !this.validQualities.includes(quality)) {
+      return null;
+    }
+    return { id, date, sleepTime, wakeTime, duration, quality };
   }
 
   private normalizeTime(value: unknown): string {

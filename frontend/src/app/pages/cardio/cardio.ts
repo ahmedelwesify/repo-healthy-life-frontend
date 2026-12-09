@@ -164,17 +164,25 @@ private parseWeekly(value: unknown): { days: CardioWeekDay[]; totalMinutes: numb
   if (!Array.isArray(rawDays)) throw new Error('Invalid cardio days');
   const totalMinutes = Number(this.field(row, 'totalMinutes'));
   if (!Number.isFinite(totalMinutes) || totalMinutes < 0) throw new Error('Invalid cardio weekly total');
-  const days = rawDays.map((value): CardioWeekDay => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid cardio day');
+  // A day the page cannot read is skipped, so one bad row never blanks the week.
+  const days: CardioWeekDay[] = [];
+  for (const value of rawDays) {
+    const day = this.parseDay(value);
+    if (day) days.push(day);
+  }
+  days.sort((a, b) => a.date.localeCompare(b.date));
+  return { days, totalMinutes };
+}
+
+  private parseDay(value: unknown): CardioWeekDay | null {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const day = value as Record<string, unknown>;
     const date = this.field(day, 'date');
     const raw = this.field(day, 'durationMinutes');
     const durationMinutes = raw === null || raw === undefined ? null : Number(raw);
     if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(date) ||
-        (durationMinutes !== null && (!Number.isInteger(durationMinutes) || durationMinutes < 0))) throw new Error('Invalid cardio day shape');
+        (durationMinutes !== null && (!Number.isInteger(durationMinutes) || durationMinutes < 0))) return null;
     return { date: date.slice(0, 10), durationMinutes };
-  }).sort((a, b) => a.date.localeCompare(b.date));
-  return { days, totalMinutes };
 }
 
 private isApiFailure(value: unknown): boolean {

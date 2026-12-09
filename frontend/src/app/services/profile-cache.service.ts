@@ -94,10 +94,14 @@ export class ProfileCacheService {
       return this.hasProfile();
     }
 
+    // healthyLifeGoals carries sleepGoal, which GET /api/Profile does not
+    // return, so it is read first and kept: rewriting that key from the profile
+    // payload alone dropped the saved sleep goal on every refresh.
+    const goals = this.readCache(ProfileCacheService.GOALS_KEY) ?? {};
     const waterGoalMl = this.optionalNumber(data['dailyWaterGoalMl']);
     const waterGoal = waterGoalMl !== null && waterGoalMl > 0
       ? waterGoalMl / 1000
-      : cached['waterGoal'];
+      : goals['waterGoal'] ?? cached['waterGoal'];
 
     const profile = {
       ...cached,
@@ -113,7 +117,8 @@ export class ProfileCacheService {
 
     this.write(ProfileCacheService.PROFILE_KEY, profile);
     this.write(ProfileCacheService.GOALS_KEY, {
-      sleepGoal: cached['sleepGoal'],
+      ...goals,
+      sleepGoal: goals['sleepGoal'] ?? cached['sleepGoal'],
       waterGoal,
     });
 
@@ -161,9 +166,9 @@ export class ProfileCacheService {
 
   // ---------- Cache ----------
 
-  private readCache(): Record<string, unknown> | null {
+  private readCache(key: string = ProfileCacheService.PROFILE_KEY): Record<string, unknown> | null {
     try {
-      const saved = localStorage.getItem(ProfileCacheService.PROFILE_KEY);
+      const saved = localStorage.getItem(key);
       if (!saved) return null;
 
       const parsed: unknown = JSON.parse(saved);

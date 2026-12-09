@@ -26,10 +26,6 @@ export class ForgotPassword {
   private readonly auth = inject(AuthService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
-  // The page now talks to the real backend. The template still reads this
-  // flag to pick between the demo and the real success text.
-  readonly demoMode = false;
-
   /** Reset token returned by verify-otp, needed by reset-password. */
   private resetToken = '';
 

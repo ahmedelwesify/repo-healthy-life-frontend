@@ -3,7 +3,6 @@ import {
   Directive,
   ElementRef,
   Input,
-  NgZone,
   OnDestroy,
   inject,
 } from '@angular/core';
@@ -23,7 +22,6 @@ export class RevealDirective implements AfterViewInit, OnDestroy {
   @Input() hlRevealDelay = 0;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly zone = inject(NgZone);
   private observer?: IntersectionObserver;
 
   ngAfterViewInit(): void {
@@ -44,7 +42,7 @@ export class RevealDirective implements AfterViewInit, OnDestroy {
           if (!entry.isIntersecting) {
             continue;
           }
-          this.zone.runOutsideAngular(() => element.classList.add('is-visible'));
+          element.classList.add('is-visible');
           this.observer?.disconnect();
           this.observer = undefined;
         }

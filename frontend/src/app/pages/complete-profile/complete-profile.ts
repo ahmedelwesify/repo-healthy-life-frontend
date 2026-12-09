@@ -152,7 +152,7 @@ export class CompleteProfile {
         } else if (error instanceof AuthError && error.message) {
           this.submitError = error.message;
         } else {
-          this.submitError = this.t('fpMsgFailed');
+          this.submitError = this.t('profileErrorSave');
         }
       },
     });

@@ -67,9 +67,6 @@ export class WaterTracker implements OnInit, OnDestroy {
     return new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date);
   }
 
-  // بيانات البروفايل
-  weightKg = 0;
-
   // Daily water goal is read from Profile (liters converted to ml).
   dailyGoalMl = 2500;
 
@@ -159,7 +156,6 @@ export class WaterTracker implements OnInit, OnDestroy {
         return;
       }
 
-      this.weightKg = Number(profile.currentWeightKg) || 0;
       this.dailyGoalMl = Math.round(goalLiters * 1000);
     } catch {
       this.dailyGoalMl = 2500;
@@ -274,29 +270,61 @@ export class WaterTracker implements OnInit, OnDestroy {
     return undefined;
   }
 
+  private parseEntry(row: unknown): WaterEntry | null {
+    if (!row || typeof row !== 'object') return null;
+    const record = row as Record<string, unknown>;
+    const id = Number(this.field(record, 'id', 'waterId', 'waterEntryId', 'entryId'));
+    const amountMl = Number(this.field(record, 'amountMl', 'amount', 'milliliters', 'waterAmountMl'));
+    const rawTime = this.field(record, 'time', 'createdAt', 'loggedAt', 'timestamp', 'date');
+    if (!Number.isInteger(id) || !Number.isFinite(amountMl) || amountMl <= 0 || typeof rawTime !== 'string') {
+      return null;
+    }
+
+    // The Water API returns local HH:mm values without a date. DatePipe needs
+    // a complete date-time, so anchor those values to the current local day.
+    const today = this.getTodayKey();
+    const createdAt = /^\d{2}:\d{2}$/.test(rawTime) ? `${today}T${rawTime}:00` : rawTime;
+    return { id, amountMl, createdAt };
+  }
+
+  private parseDay(row: unknown): WaterDay | null {
+    if (!row || typeof row !== 'object') return null;
+    const record = row as Record<string, unknown>;
+    const rawDate = this.field(record, 'date', 'day', 'dateKey', 'waterDate');
+    const rawTotal = this.field(record, 'totalMl', 'dailyTotalMl', 'amountMl', 'total', 'amount');
+    if (typeof rawDate !== 'string') return null;
+    const date = rawDate.slice(0, 10);
+    let totalMl = Number(rawTotal);
+    if (!Number.isFinite(totalMl)) {
+      const entries = this.field(record, 'entries', 'items', 'waterEntries');
+      if (Array.isArray(entries)) {
+        totalMl = entries.reduce((sum, entry) => {
+          if (!entry || typeof entry !== 'object') return sum;
+          return sum + (Number(this.field(entry as Record<string, unknown>, 'amountMl', 'amount')) || 0);
+        }, 0);
+      }
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(totalMl)) return null;
+    const rawPercent = this.field(record, 'percentOfGoal');
+    const percentOfGoal = rawPercent === undefined || rawPercent === null || rawPercent === ''
+      ? undefined
+      : Number(rawPercent);
+    if (percentOfGoal !== undefined && (!Number.isFinite(percentOfGoal) || percentOfGoal < 0)) return null;
+    return { date, totalMl, percentOfGoal };
+  }
+
   private parseTodayData(value: unknown): TodayWaterData {
     const payload = this.unwrapApiPayload(value);
     const rows = this.findArray(payload, ['entries', 'items', 'records', 'waterEntries', 'waterIntakes']);
     if (!rows) throw new Error('Unrecognized water-today response');
 
-    const entries = rows.map((row): WaterEntry => {
-      if (!row || typeof row !== 'object') throw new Error('Invalid water entry');
-      const record = row as Record<string, unknown>;
-      const id = Number(this.field(record, 'id', 'waterId', 'waterEntryId', 'entryId'));
-      const amountMl = Number(this.field(record, 'amountMl', 'amount', 'milliliters', 'waterAmountMl'));
-      const rawTime = this.field(record, 'time', 'createdAt', 'loggedAt', 'timestamp', 'date');
-      if (!Number.isInteger(id) || !Number.isFinite(amountMl) || amountMl <= 0 || typeof rawTime !== 'string') {
-        throw new Error('Invalid water entry shape');
-      }
-
-      // The Water API returns local HH:mm values without a date. DatePipe needs
-      // a complete date-time, so anchor those values to the current local day.
-      const today = this.getTodayKey();
-      const createdAt = /^\d{2}:\d{2}$/.test(rawTime)
-        ? `${today}T${rawTime}:00`
-        : rawTime;
-      return { id, amountMl, createdAt };
-    });
+    // A row the page cannot read is skipped, so one bad record never hides the
+    // rest of today's water.
+    const entries: WaterEntry[] = [];
+    for (const row of rows) {
+      const entry = this.parseEntry(row);
+      if (entry) entries.push(entry);
+    }
 
     const summary = payload && typeof payload === 'object' && !Array.isArray(payload)
       ? payload as Record<string, unknown>
@@ -321,35 +349,12 @@ export class WaterTracker implements OnInit, OnDestroy {
     const payload = this.unwrapApiPayload(value);
     const rows = this.findArray(payload, ['days', 'items', 'records', 'history', 'weeklyHistory']);
     if (!rows) throw new Error('Unrecognized water-weekly response');
-    const days: WaterDay[] = rows.map((row): WaterDay => {
-      if (!row || typeof row !== 'object') throw new Error('Invalid weekly water day');
-      const record = row as Record<string, unknown>;
-      const rawDate = this.field(record, 'date', 'day', 'dateKey', 'waterDate');
-      const rawTotal = this.field(record, 'totalMl', 'dailyTotalMl', 'amountMl', 'total', 'amount');
-      if (typeof rawDate !== 'string') throw new Error('Invalid weekly water date');
-      const date = rawDate.slice(0, 10);
-      let totalMl = Number(rawTotal);
-      if (!Number.isFinite(totalMl)) {
-        const entries = this.field(record, 'entries', 'items', 'waterEntries');
-        if (Array.isArray(entries)) {
-          totalMl = entries.reduce((sum, entry) => {
-            if (!entry || typeof entry !== 'object') return sum;
-            return sum + (Number(this.field(entry as Record<string, unknown>, 'amountMl', 'amount')) || 0);
-          }, 0);
-        }
-      }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(totalMl)) {
-        throw new Error('Invalid weekly water total');
-      }
-      const rawPercent = this.field(record, 'percentOfGoal');
-      const percentOfGoal = rawPercent === undefined || rawPercent === null || rawPercent === ''
-        ? undefined
-        : Number(rawPercent);
-      if (percentOfGoal !== undefined && (!Number.isFinite(percentOfGoal) || percentOfGoal < 0)) {
-        throw new Error('Invalid weekly water percentage');
-      }
-      return { date, totalMl, percentOfGoal };
-    });
+    // A day the page cannot read is skipped, so one bad row never blanks the week.
+    const days: WaterDay[] = [];
+    for (const row of rows) {
+      const day = this.parseDay(row);
+      if (day) days.push(day);
+    }
     const summary = payload && typeof payload === 'object' && !Array.isArray(payload)
       ? payload as Record<string, unknown>
       : null;
