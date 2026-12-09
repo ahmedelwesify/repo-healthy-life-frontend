@@ -212,37 +212,40 @@
 
 /* ---------- Dark mode ---------- */
 
+/* The card is a surface like every other card on the page: dark panel, light
+   text, and the blocks inside it one step lighter than the panel. It used to
+   take --hl-text as its background, which turned the whole card white on a
+   dark page. */
 :host-context(html[data-theme='dark']) .photo-card,
 :host-context(html[data-theme='dark']) .photo-preview {
-  background: var(--hl-text);
-  border-color: var(--hl-text);
-  color: var(--hl-border);
+  background: var(--hl-surface);
+  border-color: var(--hl-border);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .photo-head h2,
 :host-context(html[data-theme='dark']) .result-head h3,
 :host-context(html[data-theme='dark']) .result-dish,
 :host-context(html[data-theme='dark']) .number-cell strong {
-  color: var(--hl-border);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .photo-head-icon,
 :host-context(html[data-theme='dark']) .photo-drop-icon,
 :host-context(html[data-theme='dark']) .estimate-tag {
-  color: var(--hl-blue-78);
-  background: var(--hl-text);
-  color: var(--hl-blue-78);
+  color: var(--hl-text-secondary);
+  background: var(--hl-surface-subtle);
 }
 
 :host-context(html[data-theme='dark']) .photo-drop {
-  background: var(--hl-neutral-11);
-  border-color: #3a3d44;
+  background: var(--hl-surface-subtle);
+  border-color: var(--hl-border-strong);
 }
 
 :host-context(html[data-theme='dark']) .photo-drop:hover,
 :host-context(html[data-theme='dark']) .photo-drop.dragging {
   border-color: var(--hl-blue-59);
-  background: #23252b;
+  background: var(--hl-blue-23-b);
 }
 
 :host-context(html[data-theme='dark']) .photo-ghost,
@@ -250,30 +253,36 @@
 :host-context(html[data-theme='dark']) .multiplier-control button,
 :host-context(html[data-theme='dark']) .meal-field select,
 :host-context(html[data-theme='dark']) .confidence-pill {
-  background: var(--hl-neutral-11);
-  border-color: var(--hl-text);
-  color: var(--hl-blue-83-b);
+  background: var(--hl-surface-subtle);
+  border-color: var(--hl-border);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .chip.active {
-  background: var(--hl-text);
+  background: var(--hl-blue-23-b);
   border-color: var(--hl-blue-59);
-  color: var(--hl-blue-78);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .number-cell {
-  background: var(--hl-neutral-15);
-  border-color: var(--hl-text);
+  background: var(--hl-surface-subtle);
+  border-color: var(--hl-border);
 }
 
 :host-context(html[data-theme='dark']) .result-limit {
-  background: var(--hl-neutral-16);
-  border-color: var(--hl-blue-23-b);
-  color: var(--hl-blue-83-b);
+  background: var(--hl-surface-subtle);
+  border-color: var(--hl-border);
+  color: var(--hl-text-secondary);
 }
 
 :host-context(html[data-theme='dark']) .photo-result {
-  border-color: var(--hl-text);
+  border-color: var(--hl-border);
+}
+
+:host-context(html[data-theme='dark']) .voice-text-row input {
+  background: var(--hl-surface-subtle);
+  border-color: var(--hl-border);
+  color: var(--hl-text);
 }
 
 :host-context(html[data-theme='dark']) .photo-error {
@@ -539,4 +548,33 @@
 .swap-saving {
   margin-inline-start: auto;
   font-weight: 700;
+}
+
+/* The service is not sure what the photo shows: say it plainly and ask */
+.result-unsure {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--border, var(--hl-border));
+  border-inline-start: 4px solid var(--hl-warning);
+  border-radius: 12px;
+  background: var(--soft-bg, var(--hl-surface-subtle));
+}
+
+.unsure-title {
+  font-size: 14px;
+  color: var(--text, var(--hl-text));
+}
+
+.unsure-body {
+  margin: 0;
+  color: var(--muted, var(--hl-text-secondary));
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.result-pick {
+  display: grid;
+  gap: 2px;
+  margin-top: 14px;
 }

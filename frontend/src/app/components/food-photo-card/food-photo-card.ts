@@ -305,6 +305,23 @@ export class FoodPhotoCard implements OnDestroy {
     this.runAnalysis(this.selectedFile, this.portionMultiplier, this.selectedDishId ?? undefined);
   }
 
+  /**
+   * True when the service itself says the photo is not clear enough to name a
+   * dish. The AI contract asks for the top picks instead of a result, so the
+   * card says it is not sure and shows no calories until a dish is chosen.
+   */
+  get needsPick(): boolean {
+    const status = (this.result?.status ?? '').toLowerCase();
+    if (status === 'unsure' || status === 'ambiguous' || status === 'not_food') return true;
+    // needs_confirmation is the older way the service says the same thing.
+    return this.result?.needs_confirmation === true && status !== 'ok';
+  }
+
+  /** True when the service found no food in the photo at all. */
+  get notFood(): boolean {
+    return (this.result?.status ?? '').toLowerCase() === 'not_food';
+  }
+
   /** A suggestion chip: resend the same photo with dish_id_override. */
   selectDish(suggestion: FoodSuggestion | string): void {
     const dishId = this.idFor(suggestion);
