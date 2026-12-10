@@ -543,7 +543,8 @@ export class Sleep implements OnInit {
     const recordId = this.editingId;
 
     // Saving over a night that already has a record: say so before replacing it.
-    if (recordId !== null && !window.confirm(this.t('sleepConfirmReplace'))) {
+    const nightAlreadySaved = this.records.some(record => record.date === this.sleepDate);
+    if (nightAlreadySaved && !window.confirm(this.t('sleepConfirmReplace'))) {
       return;
     }
 

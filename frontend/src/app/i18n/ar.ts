@@ -137,7 +137,7 @@ export const ar: Record<string, string> = {
       dashDailyStats: 'إحصائيات اليوم',
       dashDailyStatsSub: 'مؤشراتك الصحية لليوم.',
       dashCalories: 'السعرات الحرارية',
-      unitKcal: 'سعر',
+      unitKcal: 'سعرة',
       dashFoodIntake: 'غذاء اليوم',
       dashViewNutrition: 'عرض التغذية',
       dashWaterIntake: 'كمية المياه',
