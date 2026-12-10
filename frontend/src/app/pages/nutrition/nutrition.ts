@@ -180,13 +180,45 @@ export class Nutrition implements OnInit, OnDestroy {
   t(key: string): string { return this.translation.translate(key); }
 
   /**
-   * The plan notice is written by the backend in Arabic only, so it is shown as
-   * sent in Arabic and replaced by the translated line in English instead of
-   * dropping Arabic text into an English page.
+   * The plan notice is the backend's own sentence and the backend has no English
+   * version of it, so it is shown as sent in both languages instead of being
+   * replaced by a generic line that hides why the plan misses the target.
    */
   get displayPlanNotice(): string {
-    if (this.planNotice && this.translation.language() === 'ar') return this.planNotice;
+    if (this.planNotice) return this.planNotice;
     return this.t('nutritionNotice');
+  }
+
+  private formatKcal(value: number): string {
+    return value.toLocaleString('en-US', { maximumFractionDigits: 1 });
+  }
+
+  /** Sum of the rows on screen, so editing a quantity moves the summary line too. */
+  get planTotalCalories(): number {
+    const total = this.plan.reduce((sum, item) => sum + (Number.isFinite(item.calories) ? item.calories : 0), 0);
+    return Math.round(total * 10) / 10;
+  }
+
+  /**
+   * The plan total next to the target, in both directions: the plan lands above
+   * the target as easily as below it, and the line has to say which one it is.
+   */
+  get planSummaryLine(): string {
+    if (!this.generated || this.plan.length === 0) return '';
+    const total = this.planTotalCalories;
+    const target = this.dailyTarget;
+    if (target <= 0) return this.t('nutritionPlanSummaryNoTarget').replace('{total}', this.formatKcal(total));
+    const gap = Math.round(Math.abs(target - total) * 10) / 10;
+    if (gap < 1) {
+      return this.t('nutritionPlanSummaryEven')
+        .replace('{total}', this.formatKcal(total))
+        .replace('{target}', this.formatKcal(target));
+    }
+    const key = total > target ? 'nutritionPlanSummaryOver' : 'nutritionPlanSummaryShort';
+    return this.t(key)
+      .replace('{total}', this.formatKcal(total))
+      .replace('{target}', this.formatKcal(target))
+      .replace('{gap}', this.formatKcal(gap));
   }
 
   // Food search and daily log

@@ -487,6 +487,7 @@
           </tbody>
         </table>
       </div>
+      <p class="helper-text" *ngIf="planSummaryLine" dir="auto">{{ planSummaryLine }}</p>
     </section>
 
     <!-- Logged foods -->
@@ -519,7 +520,7 @@
 
     <aside class="nutrition-notice">
       <span aria-hidden="true">ℹ️</span>
-      <p [attr.dir]="planNotice && translation.language() === 'ar' ? 'auto' : null">{{ displayPlanNotice }}</p>
+      <p [attr.dir]="planNotice ? 'auto' : null">{{ displayPlanNotice }}</p>
     </aside>
     <footer class="page-footer">{{ t('nutritionFooter') }}</footer>
   </main>

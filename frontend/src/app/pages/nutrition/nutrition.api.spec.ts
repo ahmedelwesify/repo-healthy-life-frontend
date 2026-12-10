@@ -212,6 +212,63 @@ describe('Nutrition meal plan API', () => {
     );
   });
 
+  it('puts the plan total, the target and the gap in one line in both directions and both languages', () => {
+    fixture.detectChanges();
+    const request = http.expectOne((req) => req.url.endsWith('/api/nutrition/meal-plan'));
+    request.flush({
+      succeeded: true,
+      message: 'ok',
+      error: null,
+      data: {
+        targetCalories: 3299,
+        plannedCalories: 502,
+        notice: 'الخطة بتغطي 502 من 3299 سعر.',
+        createdAt: '2026-12-06T16:53:18',
+        meals: [
+          {
+            mealType: 'Breakfast',
+            scheduledTime: '08:00',
+            remindMe: false,
+            items: [
+              { id: 41, foodItemId: 13, foodName: 'Apple', quantityInGrams: 300, calories: 156, protein: 0.9, carbs: 42, fat: 0.6, isEaten: false },
+              { id: 42, foodItemId: 1, foodName: 'Rice', quantityInGrams: 100, calories: 130, protein: 2.7, carbs: 28, fat: 0.3, isEaten: false },
+              { id: 43, foodItemId: 12, foodName: 'Bananas', quantityInGrams: 100, calories: 89, protein: 1.1, carbs: 22.8, fat: 0.3, isEaten: false },
+              { id: 44, foodItemId: 5, foodName: 'Beans', quantityInGrams: 100, calories: 127, protein: 8, carbs: 22, fat: 0.5, isEaten: false },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(component.planTotalCalories).toBe(502);
+    expect(component.planSummaryLine).toBe(
+      translation.translate('nutritionPlanSummaryShort')
+        .replace('{total}', '502')
+        .replace('{target}', '3,299')
+        .replace('{gap}', '2,797'),
+    );
+    expect(component.planSummaryLine).toContain('below the target');
+    // The backend sentence is the one shown in English too, not the generic line.
+    expect(component.displayPlanNotice).toBe('الخطة بتغطي 502 من 3299 سعر.');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('2,797');
+
+    // A plan heavier than the target has to read as above it, not as a shortfall.
+    component.plan = component.plan.map((item) => ({ ...item, calories: 1500 }));
+    expect(component.planTotalCalories).toBe(6000);
+    expect(component.planSummaryLine).toContain('2,701');
+    expect(component.planSummaryLine).toContain('above the target');
+
+    translation.setLanguage('ar');
+    expect(component.planSummaryLine).toBe(
+      translation.translate('nutritionPlanSummaryOver')
+        .replace('{total}', '6,000')
+        .replace('{target}', '3,299')
+        .replace('{gap}', '2,701'),
+    );
+    expect(component.displayPlanNotice).toBe('الخطة بتغطي 502 من 3299 سعر.');
+  });
+
   it('posts selected backend IDs without date or userId and reports 400/415 clearly', async () => {
     component.favoriteBreakfast = ['Eggs', 'Bread'];
     component.favoriteLunch = ['Chicken', 'Rice'];
