@@ -100,7 +100,7 @@
   <div class="activity-stat-card">
     <div class="stat-icon"><hl-icon name="activity" [size]="16" /></div>
     <div>
-      <h3>{{ totalActivities }}</h3>
+      <h3>{{ totalActivities ?? '—' }}</h3>
       <p>{{ translation.translate('cardioTotalActivities') }}</p>
     </div>
   </div>

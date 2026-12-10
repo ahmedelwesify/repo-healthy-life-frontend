@@ -1363,7 +1363,7 @@ export const ar: Record<string, string> = {
       anaMore: 'أكثر',
       anaCardioTotal: 'إجمالي الكارديو',
       anaActiveDays: 'أيام نشاط',
-      anaSourceNote: 'مبنية على ما سجّلته على هذا الجهاز في التغذية والمياه والنوم والكارديو. لا شيء فيها مقدَّر.',
+      anaSourceNote: 'مبنية على اللي سجّلته على الجهاز واللي محفوظ في حسابك. لا شيء فيها مقدَّر.',
 
       // Workout session tracking
       sessionNotStarted: 'الجلسة لم تبدأ',
@@ -1394,6 +1394,7 @@ export const ar: Record<string, string> = {
       sessionStartHere: 'ابدأ هنا بدلاً منها',
       dashTrainingTitle: 'تمرين اليوم',
       dashTrainedToday: 'تمرّنت اليوم',
+      dashTrainedNothing: 'خلصت السيشن من غير ما تعلّم أي تمرين',
       dashTrainingInProgress: 'جلسة تمرين جارية',
       dashTrainingNone: 'لا يوجد تمرين مسجّل اليوم',
       dashTrainingNoneHint: 'ابدأ جلسة تمرين وستظهر هنا.',

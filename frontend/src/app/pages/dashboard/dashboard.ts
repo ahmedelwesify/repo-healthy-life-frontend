@@ -327,7 +327,11 @@ export class Dashboard implements OnInit, OnDestroy {
         parts.push(`${this.t('dashTrainingFinishedAt')} ${finishedAt}`);
       }
 
-      this.workoutHeadline = this.t('dashTrainedToday');
+      // A session finished with nothing ticked is not training: it says so
+      // instead of claiming a workout that never happened.
+      this.workoutHeadline = record.completedExercises.length
+        ? this.t('dashTrainedToday')
+        : this.t('dashTrainedNothing');
       this.workoutMetaLine = parts.join(' · ');
 
       return;

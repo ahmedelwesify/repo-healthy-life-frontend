@@ -440,8 +440,14 @@ return this.recentActivities.reduce(
 );
 }
 
-get totalActivities(): number {
-return this.recentActivities.length;
+/**
+ * The server keeps minutes, not sessions, so a count can only come from this
+ * device's log. With server minutes and an empty log the honest answer is
+ * "not known", not 0 next to 330 minutes.
+ */
+get totalActivities(): number | null {
+  if (this.recentActivities.length) return this.recentActivities.length;
+  return (this.serverWeeklyTotal ?? 0) > 0 ? null : 0;
 }
 
 // Cardio Exercises Library

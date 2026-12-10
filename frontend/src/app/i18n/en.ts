@@ -1362,7 +1362,7 @@ export const en: Record<string, string> = {
       anaMore: 'More',
       anaCardioTotal: 'Cardio total',
       anaActiveDays: 'Active days',
-      anaSourceNote: 'Built from the entries you logged on this device in Nutrition, Water, Sleep and Cardio. Nothing here is estimated.',
+      anaSourceNote: 'Built from what you logged on this device and what your account has saved. Nothing here is estimated.',
 
       // Workout session tracking
       sessionNotStarted: 'Session not started',
@@ -1393,6 +1393,7 @@ export const en: Record<string, string> = {
       sessionStartHere: 'Start here instead',
       dashTrainingTitle: 'Today\'s training',
       dashTrainedToday: 'You trained today',
+      dashTrainedNothing: 'Session finished, nothing ticked',
       dashTrainingInProgress: 'Workout in progress',
       dashTrainingNone: 'No workout logged today',
       dashTrainingNoneHint: 'Start a workout session and it will show up here.',
