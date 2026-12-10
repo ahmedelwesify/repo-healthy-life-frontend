@@ -157,9 +157,18 @@ export class Profile implements OnInit {
       ExtraActive: 5,
     };
     const goalMap: Record<string, number> = { WeightLoss: 1, Maintenance: 2, WeightGain: 3 };
-    const gender = genderMap[String(data['gender'])];
-    const activityLevel = activityMap[String(data['activityLevel'])];
-    const goal = goalMap[String(data['goal'])];
+    // The API may send the enum as its name or as its number; accept both, in any letter case.
+    const enumValue = (raw: unknown, map: Record<string, number>): number | undefined => {
+      const asNumber = Number(raw);
+      if (typeof raw !== 'boolean' && raw !== null && raw !== '' && Number.isInteger(asNumber) && Object.values(map).includes(asNumber)) {
+        return asNumber;
+      }
+      const key = Object.keys(map).find((name) => name.toLowerCase() === String(raw ?? '').trim().toLowerCase());
+      return key ? map[key] : undefined;
+    };
+    const gender = enumValue(data['gender'], genderMap);
+    const activityLevel = enumValue(data['activityLevel'], activityMap);
+    const goal = enumValue(data['goal'], goalMap);
     if (!gender || !activityLevel || !goal) throw new Error('Invalid profile enum value');
     const currentWeight = data['currentWeightKg'];
     const waterGoalMl = Number(data['dailyWaterGoalMl']);
@@ -331,6 +340,16 @@ export class Profile implements OnInit {
         this.registration = {
           ...JSON.parse(registrationData),
         };
+      }
+
+      // Never show another account's saved name, email or birthday: a stored
+      // form only counts when it carries the signed-in account's own email.
+      const signedInEmail = this.auth.currentUser()?.email?.trim().toLowerCase();
+      const storedEmail = this.registration.email?.trim().toLowerCase();
+      if (signedInEmail && storedEmail !== signedInEmail) {
+        this.registration = {};
+        this.profile = this.getDefaultProfile();
+        this.registration.email = this.auth.currentUser()?.email;
       }
 
       const savedProfile = localStorage.getItem(this.profileKey);

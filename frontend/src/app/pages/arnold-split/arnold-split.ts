@@ -1,3 +1,4 @@
+import { WorkoutSessionService } from '../../services/workout-session.service';
 import { HlIcon } from '../../shared/hl-icon';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -23,6 +24,7 @@ interface Exercise {
 })
 export class ArnoldSplit implements OnInit, OnDestroy {
   readonly translation = inject(TranslationService);
+  private readonly workoutSessions = inject(WorkoutSessionService);
 
   // Exercise photos are stored inside the project (public/assets/exercises/<folder>.jpg),
   // so the page no longer depends on an external website to show them.
@@ -521,5 +523,6 @@ export class ArnoldSplit implements OnInit, OnDestroy {
     if (!this.selectedDay || !this.workouts[this.selectedDay]) return;
     this.selectedExercises.forEach((exercise) => (exercise.completed = false));
     this.saveDayProgress(this.selectedDay);
+    this.workoutSessions.clearToday('arnold-split', this.selectedDay);
   }
 }

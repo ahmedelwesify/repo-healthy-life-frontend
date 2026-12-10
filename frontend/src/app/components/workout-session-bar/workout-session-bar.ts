@@ -156,9 +156,7 @@ export class WorkoutSessionBar {
       return '';
     }
 
-    return date.toLocaleTimeString(
-      this.translation.language() === 'ar' ? 'ar-EG' : 'en-GB',
-      { hour: '2-digit', minute: '2-digit' },
-    );
+    // 24-hour clock with Western digits in both languages, the same as the Sleep page.
+    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
   }
 }

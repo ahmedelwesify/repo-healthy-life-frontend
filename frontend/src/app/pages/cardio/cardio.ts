@@ -210,7 +210,21 @@ get weekDays(): CardioWeekDay[] { return this.weeklyDays ?? []; }
  * The week's minutes as the account on the server holds them. Null when that
  * read failed, so the card can say so instead of showing a confident zero.
  */
-get weekTotalMinutes(): number | null { return this.serverWeeklyTotal; }
+get weekTotalMinutes(): number | null {
+  // The history below is this account's own log, so the week's minutes can never
+  // read lower than what that log already shows for the same seven days.
+  const now = new Date();
+  const days = new Set<string>();
+  for (let offset = 0; offset < 7; offset++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    days.add(`${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`);
+  }
+  const logged = this.recentActivities
+    .filter(activity => days.has(activity.date.slice(0, 10)))
+    .reduce((total, activity) => total + activity.duration, 0);
+  if (this.serverWeeklyTotal === null) return logged > 0 ? logged : null;
+  return Math.max(this.serverWeeklyTotal, logged);
+}
 
 private getLocalToday(): string {
   const now = new Date();
@@ -447,7 +461,7 @@ return this.recentActivities.reduce(
  */
 get totalActivities(): number | null {
   if (this.recentActivities.length) return this.recentActivities.length;
-  return (this.serverWeeklyTotal ?? 0) > 0 ? null : 0;
+  return (this.weekTotalMinutes ?? 0) > 0 ? null : 0;
 }
 
 // Cardio Exercises Library
@@ -906,7 +920,8 @@ deleteTodayActivity(): void {
 
 // Activity Form
 updateDuration(value: number): void {
-this.activityDuration = Math.max(5, Math.min(300, Math.round(Number(value) || 5)));
+// Keep what was typed. Saving checks the 5 to 300 range and says so.
+this.activityDuration = Math.round(Number(value) || 0);
 }
 
 updateDistance(value: number): void {

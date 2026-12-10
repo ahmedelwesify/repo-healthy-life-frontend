@@ -60,7 +60,7 @@ export const en: Record<string, string> = {
       fpTitle: 'Forgot Your Password?',
       fpSub: 'Enter your email address and we\'ll help you reset your password.',
       fpVerifyTitle: 'Verify Your Email',
-      fpSentTo: 'Enter the verification code sent to',
+      fpSentTo: 'If an account exists for this email, a verification code was sent. Enter it below.',
       fpCode: 'Verification Code',
       fpVerifyBtn: 'Verify Code',
       fpChangeEmail: 'Change email address',
@@ -246,6 +246,8 @@ export const en: Record<string, string> = {
       // Dashboard
       welcome: 'YOUR PERSONAL HEALTH SPACE',
       goodMorning: 'Good Morning',
+      goodAfternoon: 'Good Afternoon',
+      goodEvening: 'Good Evening',
       welcomeDescription: "Let's make today a healthy and productive day.",
 
       // Dashboard Additional Translations
@@ -742,7 +744,7 @@ export const en: Record<string, string> = {
       cardioCaloriesNotice: 'Calories are estimated locally from exercise intensity and your saved weight when available; estimates are not synced.',
       cardioSaveActivity: 'Save Activity',
       cardioFooter: 'Healthy Life · Every movement counts.',
-      cardioErrorDuration: 'Please enter a valid activity duration.',
+      cardioErrorDuration: 'Duration must be a whole number between 5 and 300 minutes.',
       cardioErrorDate: 'Please select the activity date.',
       cardioErrorDistance: 'Please enter a valid distance.',
       cardioErrorSave: 'Could not save the activity. Please try again.',
@@ -1505,6 +1507,7 @@ export const en: Record<string, string> = {
       medDoctorIf: 'See a doctor if',
       medBrands: 'Common brands',
       medCautions: 'Before you take it',
+      medEmptyQuery: "Type a symptom or a need first, for example headache or cold.",
       medError: 'The guide could not answer. Try again, or ask the pharmacist.',
       medTimeout: 'The guide took too long. Try again.',
       medChipCold: 'Cold and runny nose',

@@ -348,10 +348,8 @@ export class Dashboard implements OnInit, OnDestroy {
       return '';
     }
 
-    return date.toLocaleTimeString(
-      this.translation.language() === 'ar' ? 'ar-EG' : 'en-GB',
-      { hour: '2-digit', minute: '2-digit' },
-    );
+    // 24-hour clock with Western digits in both languages, the same as the Sleep page.
+    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
   }
 
   // =====================================
@@ -364,6 +362,14 @@ export class Dashboard implements OnInit, OnDestroy {
     const day = String(date.getDate()).padStart(2, '0');
 
     return `${year}-${month}-${day}`;
+  }
+
+  /** Greeting by the hour of the day on this device. */
+  get greetingKey(): string {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'goodMorning';
+    if (hour < 18) return 'goodAfternoon';
+    return 'goodEvening';
   }
 
   private getTodayKey(): string {

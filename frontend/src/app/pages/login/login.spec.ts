@@ -68,7 +68,7 @@ describe('Login', () => {
     expect(navigate).toHaveBeenCalledWith('/dashboard');
   });
 
-  it('shows the backend message when the login fails', async () => {
+  it('shows the app\'s own translated message, not the backend text, when the login fails', async () => {
     component.loginForm.setValue({ email: 'ahmed@example.com', password: 'wrong' });
     component.onSubmit();
 
@@ -85,8 +85,8 @@ describe('Login', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(component.errorMessage()).toBe('البريد الإلكتروني أو كلمة السر غير صحيحة');
-    expect(fixture.nativeElement.textContent).toContain(
+    expect(component.errorMessage()).toBe('Sign in failed. Check your email and password.');
+    expect(fixture.nativeElement.textContent).not.toContain(
       'البريد الإلكتروني أو كلمة السر غير صحيحة',
     );
     expect(component.submitting()).toBe(false);

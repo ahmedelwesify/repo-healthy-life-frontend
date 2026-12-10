@@ -64,16 +64,13 @@ export class Login {
       });
   }
 
-  /** The backend's own message when it sent one, otherwise a translated one. */
+  /** Always the app's own translated text: the backend message is in one language only. */
   private describe(error: unknown): string {
     if (error instanceof AuthError) {
       if (error.status === 0) {
         return this.t('authLoginOffline');
       }
 
-      if (error.message) {
-        return error.message;
-      }
     }
 
     return this.t('authLoginFailed');

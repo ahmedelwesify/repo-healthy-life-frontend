@@ -248,8 +248,8 @@ describe('Nutrition meal plan API', () => {
         .replace('{gap}', '2,797'),
     );
     expect(component.planSummaryLine).toContain('below the target');
-    // The backend sentence is the one shown in English too, not the generic line.
-    expect(component.displayPlanNotice).toBe('الخطة بتغطي 502 من 3299 سعر.');
+    // The backend sentence is Arabic only, so the app's own translated line is shown.
+    expect(component.displayPlanNotice).toBe(component.planSummaryLine);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('2,797');
 
@@ -266,7 +266,8 @@ describe('Nutrition meal plan API', () => {
         .replace('{target}', '3,299')
         .replace('{gap}', '2,701'),
     );
-    expect(component.displayPlanNotice).toBe('الخطة بتغطي 502 من 3299 سعر.');
+    expect(component.displayPlanNotice).toBe(component.planSummaryLine);
+    expect(component.displayPlanNotice).not.toContain('الخطة بتغطي');
   });
 
   it('posts selected backend IDs without date or userId and reports 400/415 clearly', async () => {

@@ -1,3 +1,4 @@
+import { WorkoutSessionService } from '../../services/workout-session.service';
 import { HlIcon } from '../../shared/hl-icon';
 import { Component, OnDestroy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -50,6 +51,7 @@ function createExercises(items: ExerciseData[]): Exercise[] {
 })
 export class BroSplit {
   readonly translation = inject(TranslationService);
+  private readonly workoutSessions = inject(WorkoutSessionService);
   private readonly storageKey = 'healthy-life-workout-bro-split-v1';
 
   selectedDay = '';
@@ -272,5 +274,6 @@ export class BroSplit {
     this.selectedExercises.forEach((exercise) => (exercise.completed = false));
     this.workouts[this.selectedDay] = this.selectedExercises;
     this.saveDayProgress(this.selectedDay);
+    this.workoutSessions.clearToday('bro-split', this.selectedDay);
   }
 }

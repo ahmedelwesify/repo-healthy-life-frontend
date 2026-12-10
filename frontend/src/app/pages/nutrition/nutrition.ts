@@ -180,13 +180,12 @@ export class Nutrition implements OnInit, OnDestroy {
   t(key: string): string { return this.translation.translate(key); }
 
   /**
-   * The plan notice is the backend's own sentence and the backend has no English
-   * version of it, so it is shown as sent in both languages instead of being
-   * replaced by a generic line that hides why the plan misses the target.
+   * The backend's notice sentence is in Arabic only, so it is never shown. The
+   * app's own translated summary line (total, target and the gap) says the same
+   * thing in the language the page is in.
    */
   get displayPlanNotice(): string {
-    if (this.planNotice) return this.planNotice;
-    return this.t('nutritionNotice');
+    return this.planSummaryLine || this.t('nutritionNotice');
   }
 
   private formatKcal(value: number): string {

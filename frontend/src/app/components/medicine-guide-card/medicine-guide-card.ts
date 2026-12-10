@@ -81,7 +81,13 @@ export class MedicineGuideCard {
   }
 
   search(): void {
-    if (!this.canSearch) {
+    if (this.isLoading) {
+      return;
+    }
+
+    if (this.query.trim().length < 2) {
+      this.result = null;
+      this.errorKey = 'medEmptyQuery';
       return;
     }
 

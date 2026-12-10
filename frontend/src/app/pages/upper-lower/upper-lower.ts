@@ -1,3 +1,4 @@
+import { WorkoutSessionService } from '../../services/workout-session.service';
 import { HlIcon } from '../../shared/hl-icon';
 import { Component, OnDestroy, inject } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
@@ -35,6 +36,7 @@ type SavedWorkoutProgress = Partial<Record<DayKey, boolean[]>>;
 })
 export class UpperLower {
   readonly translation = inject(TranslationService);
+  private readonly workoutSessions = inject(WorkoutSessionService);
 
   private readonly storageKey = 'healthy-life-workout-upper-lower-v1';
 
@@ -293,5 +295,6 @@ export class UpperLower {
     if (!this.selectedDay || this.isRestDay) return;
     this.selectedExercises.forEach((exercise) => (exercise.completed = false));
     this.saveDayProgress(this.selectedDay);
+    this.workoutSessions.clearToday('upper-lower', this.selectedDay);
   }
 }

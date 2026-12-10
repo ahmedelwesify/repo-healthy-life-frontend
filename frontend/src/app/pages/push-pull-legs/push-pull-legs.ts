@@ -1,3 +1,4 @@
+import { WorkoutSessionService } from '../../services/workout-session.service';
 import { HlIcon } from '../../shared/hl-icon';
 import { Component, OnDestroy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -34,6 +35,7 @@ type SavedWorkoutProgress = Partial<Record<DayKey, boolean[]>>;
 })
 export class PushPullLegs {
   readonly translation = inject(TranslationService);
+  private readonly workoutSessions = inject(WorkoutSessionService);
 
   private readonly storageKey = 'healthy-life-workout-push-pull-legs-v1';
 
@@ -365,5 +367,6 @@ export class PushPullLegs {
   resetDay(): void {
     this.selectedExercises.forEach((exercise) => (exercise.completed = false));
     this.saveDayProgress(this.selectedDay);
+    this.workoutSessions.clearToday('push-pull-legs', this.selectedDay);
   }
 }

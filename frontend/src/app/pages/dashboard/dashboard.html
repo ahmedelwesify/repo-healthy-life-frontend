@@ -39,7 +39,7 @@
         {{ t('dashEyebrow') }}
       </p>
 
-      <h2>{{ translation.translate('goodMorning') }}</h2>
+      <h2>{{ translation.translate(greetingKey) }}</h2>
 
       <p class="welcome-hero-description">
         {{ translation.translate('welcomeDescription') }}
@@ -547,7 +547,7 @@
           <span class="goal-row-copy">
             <strong>{{ t('dashDrinkWater') }}</strong>
             <small>
-              {{ todayWaterMl }} / {{ waterGoalMl }} ml
+              <bdi dir="ltr">{{ todayWaterMl }} / {{ waterGoalMl }} ml</bdi>
             </small>
 
             <span class="goal-progress-track">

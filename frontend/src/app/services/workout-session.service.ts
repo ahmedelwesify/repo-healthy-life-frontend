@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, effect, inject, signal, untracked } from '@angular/core';
+
+import { AuthService } from './auth.service';
 
 export type WorkoutSplit =
   | 'bro-split'
@@ -54,6 +56,20 @@ export class WorkoutSessionService {
 
   private readonly activeState = signal<WorkoutSession | null>(this.readActive());
   private readonly historyState = signal<WorkoutSessionRecord[]>(this.readHistory());
+
+  private readonly auth = inject(AuthService);
+
+  constructor() {
+    // The stored session and history belong to the signed-in account (they are
+    // swapped at sign-in), so re-read them whenever the account changes.
+    effect(() => {
+      const user = this.auth.currentUser();
+      untracked(() => {
+        this.activeState.set(user ? this.readActive() : null);
+        this.historyState.set(user ? this.readHistory() : []);
+      });
+    });
+  }
 
   readonly active = this.activeState.asReadonly();
   readonly history = this.historyState.asReadonly();
@@ -114,6 +130,31 @@ export class WorkoutSessionService {
     this.cancel();
 
     return record;
+  }
+
+  /** "Reset day": forget today's finished and running session for that split day. */
+  clearToday(split: string, day: string): void {
+    const today = this.dateKey(new Date());
+    const active = this.activeState();
+
+    if (active && active.split === split && active.day === day) {
+      this.cancel();
+    }
+
+    const history = this.historyState();
+    const kept = history.filter(
+      (record) =>
+        !(
+          record.split === split &&
+          record.day === day &&
+          this.dateKey(new Date(record.finishedAt)) === today
+        ),
+    );
+
+    if (kept.length !== history.length) {
+      this.historyState.set(kept);
+      this.write(WorkoutSessionService.historyStorageKey, kept);
+    }
   }
 
   get todayRecords(): WorkoutSessionRecord[] {

@@ -63,7 +63,7 @@
             <div class="hydration-details">
               <div class="consumed-value">
                 <span class="detail-label">{{ t('waterConsumed') }}</span>
-                <strong>{{ consumedMl | number }} <small>ml</small></strong>
+                <strong><bdi dir="ltr">{{ consumedMl | number }} <small>ml</small></bdi></strong>
               </div>
 
               <div class="progress-track">
@@ -73,11 +73,11 @@
               <div class="goal-comparison">
                 <div>
                   <span class="detail-label">{{ t('waterDailyGoal') }}</span>
-                  <strong>{{ dailyGoalMl | number }} ml</strong>
+                  <strong><bdi dir="ltr">{{ dailyGoalMl | number }} ml</bdi></strong>
                 </div>
                 <div>
                   <span class="detail-label">{{ t('waterRemaining') }}</span>
-                  <strong>{{ remainingMl | number }} ml</strong>
+                  <strong><bdi dir="ltr">{{ remainingMl | number }} ml</bdi></strong>
                 </div>
               </div>
 
@@ -108,7 +108,7 @@
           <div class="quick-add-options">
             <button type="button" class="amount-button" *ngFor="let amount of quickAmounts; trackBy: trackByIdentity" (click)="addWater(amount)">
               <span class="amount-icon"><hl-icon name="drop" /></span>
-              <strong>+{{ amount }} ml</strong>
+              <strong>+<bdi dir="ltr">{{ amount }} ml</bdi></strong>
             </button>
           </div>
 
@@ -127,13 +127,13 @@
           <article class="stat-card">
             <div class="stat-icon consumed-icon"><hl-icon name="drop" [size]="16" /></div>
             <span class="stat-label">{{ t('waterTodayIntake') }}</span>
-            <strong>{{ consumedMl | number }} ml</strong>
+            <strong><bdi dir="ltr">{{ consumedMl | number }} ml</bdi></strong>
             <span class="stat-description">{{ t('waterTotalRecorded') }}</span>
           </article>
           <article class="stat-card">
             <div class="stat-icon average-icon"><hl-icon name="chart" [size]="16" /></div>
             <span class="stat-label">{{ t('waterWeeklyAverage') }}</span>
-            <strong>{{ weeklyAverageMl | number }} ml</strong>
+            <strong><bdi dir="ltr">{{ weeklyAverageMl | number }} ml</bdi></strong>
             <span class="stat-description">{{ t('waterAverageDaily') }}</span>
           </article>
           <article class="stat-card">
@@ -160,7 +160,7 @@
             <div class="water-entry" *ngFor="let entry of todayEntries; trackBy: trackByIdentity">
               <div class="entry-icon"><hl-icon name="drop" [size]="16" /></div>
               <div class="entry-info">
-                <strong>{{ entry.amountMl | number }} ml</strong>
+                <strong><bdi dir="ltr">{{ entry.amountMl | number }} ml</bdi></strong>
                 <span>{{ entry.createdAt | date:'shortTime' }}</span>
               </div>
               <button type="button" class="delete-button" (click)="deleteEntry(entry.id)" [attr.aria-label]="t('waterDeleteAria').replace('{amount}', entry.amountMl.toString())">{{ t('waterDelete') }}</button>

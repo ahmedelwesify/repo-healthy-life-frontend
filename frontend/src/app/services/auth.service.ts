@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, map, tap, throwError } from 'rxjs';
 
 import { API_BASE } from '../config/app-config';
+import { adoptUserData } from './user-data';
 
 /**
  * The backend wraps every response in this envelope
@@ -149,6 +150,13 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = API_BASE;
   private readonly user = signal<AuthUser | null>(this.restore());
+
+  constructor() {
+    const existing = this.user();
+    if (existing) {
+      adoptUserData(existing.userId, true);
+    }
+  }
 
   /** The signed-in user, or null. */
   readonly currentUser = this.user.asReadonly();
@@ -395,6 +403,8 @@ export class AuthService {
   }
 
   private save(session: AuthUser): void {
+    // Before the session is published, so no page reads another account's data.
+    adoptUserData(session.userId, false, session.email);
     this.user.set(session);
 
     try {

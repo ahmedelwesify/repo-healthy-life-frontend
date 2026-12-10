@@ -60,7 +60,7 @@ export const ar: Record<string, string> = {
       fpTitle: 'نسيت كلمة المرور؟',
       fpSub: 'أدخل بريدك الإلكتروني وسنساعدك في إعادة تعيين كلمة المرور.',
       fpVerifyTitle: 'تأكيد بريدك الإلكتروني',
-      fpSentTo: 'أدخل رمز التحقق المرسل إلى',
+      fpSentTo: 'لو فيه حساب بالبريد ده، اتبعتلك رمز تحقق. اكتبه تحت.',
       fpCode: 'رمز التحقق',
       fpVerifyBtn: 'تأكيد الرمز',
       fpChangeEmail: 'تغيير البريد الإلكتروني',
@@ -246,6 +246,8 @@ export const ar: Record<string, string> = {
       // Dashboard
       welcome: 'مساحتك الشخصية للصحة',
       goodMorning: 'صباح الخير',
+      goodAfternoon: 'مساء الخير',
+      goodEvening: 'مساء الخير',
       welcomeDescription: 'لنجعل اليوم يومًا صحيًا ومنتجًا.',
 
       // Dashboard Additional Translations
@@ -743,7 +745,7 @@ export const ar: Record<string, string> = {
       cardioCaloriesNotice: 'يتم تقدير السعرات محليًا حسب شدة التمرين ووزنك المحفوظ إن توفر، ولا تتم مزامنة التقديرات.',
       cardioSaveActivity: 'حفظ النشاط',
       cardioFooter: 'Healthy Life · كل حركة لها قيمة.',
-      cardioErrorDuration: 'من فضلك أدخل مدة نشاط صحيحة.',
+      cardioErrorDuration: 'المدة لازم تكون رقم صحيح بين 5 و300 دقيقة.',
       cardioErrorDate: 'من فضلك اختر تاريخ النشاط.',
       cardioErrorDistance: 'من فضلك أدخل مسافة صحيحة.',
       cardioErrorSave: 'تعذر حفظ النشاط. حاول مرة أخرى.',
@@ -1506,6 +1508,7 @@ export const ar: Record<string, string> = {
       medDoctorIf: 'روح لطبيب لو',
       medBrands: 'أسماء شائعة',
       medCautions: 'خد بالك',
+      medEmptyQuery: 'اكتب العرض أو الحاجة الأول، مثلا صداع أو برد.',
       medError: 'الدليل مقدرش يرد. جرب تاني أو اسأل الصيدلي.',
       medTimeout: 'الدليل خد وقت طويل. جرب تاني.',
       medChipCold: 'برد ورشح',

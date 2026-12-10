@@ -24,7 +24,7 @@
       [(ngModel)]="query"
       [placeholder]="t('medPlaceholder')"
       (keyup.enter)="search()" />
-    <button type="button" class="primary" [disabled]="!canSearch" (click)="search()">
+    <button type="button" class="primary" [disabled]="isLoading" (click)="search()">
       <span *ngIf="isLoading" class="spinner" aria-hidden="true"></span>
       {{ isLoading ? t('medSearching') : t('medSearch') }}
     </button>

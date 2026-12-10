@@ -159,9 +159,17 @@ export class Sleep implements OnInit {
     if (!Array.isArray(data)) throw new Error('Unrecognized sleep records response');
 
     const records: SleepRecord[] = [];
+    this.hasPendingRecord = false;
     for (const item of data) {
       const record = this.parseRecord(item);
-      if (record) records.push(record);
+      if (!record) continue;
+      // A record whose bedtime is still ahead has not happened yet, so it is not
+      // shown as a night of sleep and not counted in the averages.
+      if (new Date(`${record.date}T${record.sleepTime}:00`).getTime() > Date.now()) {
+        this.hasPendingRecord = true;
+        continue;
+      }
+      records.push(record);
     }
 
     return records.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
@@ -326,6 +334,17 @@ export class Sleep implements OnInit {
   sleepQuality = 'Good';
 
   records: SleepRecord[] = [];
+  /** True when the server holds a record that starts in the future. */
+  private hasPendingRecord = false;
+
+  /** The server's totals include that record, so they are not used while one exists. */
+  private get summary(): SleepSummary {
+    return this.hasPendingRecord ? {} : this.serverSummary;
+  }
+
+  private get weekly(): SleepWeekly | null {
+    return this.hasPendingRecord ? null : this.serverWeekly;
+  }
 
   editingId: number | null = null;
 
@@ -360,7 +379,7 @@ export class Sleep implements OnInit {
 
   // Overall average across all saved records.
   get averageDuration(): number {
-    const serverAverage = this.serverSummary.averageSleepMinutes;
+    const serverAverage = this.summary.averageSleepMinutes;
     if (serverAverage !== undefined && Number.isFinite(serverAverage) && serverAverage >= 0) {
       return serverAverage / 60;
     }
@@ -382,11 +401,11 @@ export class Sleep implements OnInit {
   }
 
   get totalRecords(): number {
-    return this.serverSummary.recordsCount ?? this.records.length;
+    return this.summary.recordsCount ?? this.records.length;
   }
 
   get goalProgress(): number {
-    const serverPercent = this.serverSummary.goalPercent;
+    const serverPercent = this.summary.goalPercent;
     if (serverPercent !== undefined && Number.isFinite(serverPercent) && serverPercent >= 0) {
       return Math.min(serverPercent, 100);
     }
@@ -398,7 +417,7 @@ export class Sleep implements OnInit {
   }
 
   get goalStatus(): string {
-    const serverStatus = this.serverSummary.status;
+    const serverStatus = this.summary.status;
     if (serverStatus === 'NoData') return this.t('sleepNoData');
     if (serverStatus) return serverStatus;
     if (!this.records.length) return this.t('sleepStartTracking');
@@ -416,9 +435,9 @@ export class Sleep implements OnInit {
   }
 
   get weeklyData(): SleepDay[] {
-    if (this.serverWeekly) {
+    if (this.weekly) {
       const dayKeys = ['sleepDaySun','sleepDayMon','sleepDayTue','sleepDayWed','sleepDayThu','sleepDayFri','sleepDaySat'];
-      return this.serverWeekly.days.map(day => {
+      return this.weekly.days.map(day => {
         const date = day.date.slice(0, 10);
         const parsed = new Date(`${date}T12:00:00`);
         const hours = day.durationMinutes === null ? 0 : day.durationMinutes / 60;
@@ -468,8 +487,8 @@ export class Sleep implements OnInit {
   }
 
   get weeklyAverage(): number {
-    if (this.serverWeekly?.averageMinutes !== undefined && this.serverWeekly.averageMinutes !== null) {
-      return this.serverWeekly.averageMinutes / 60;
+    if (this.weekly?.averageMinutes !== undefined && this.weekly.averageMinutes !== null) {
+      return this.weekly.averageMinutes / 60;
     }
     const recordedDays = this.weeklyData.filter(day => day.hours > 0);
     if (!recordedDays.length) return 0;

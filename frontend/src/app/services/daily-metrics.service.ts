@@ -154,6 +154,13 @@ export class DailyMetricsService {
       const date = this.dayKey(this.field(record, 'sleepDate', 'date'));
       if (!date) continue;
 
+      // A record whose bedtime is still ahead has not happened: not a night of sleep.
+      const bedtime = this.field(record, 'bedtime');
+      if (typeof bedtime === 'string' && /^\d{1,2}:\d{2}/.test(bedtime)) {
+        const start = new Date(`${date}T${bedtime.slice(0, 5).padStart(5, '0')}:00`);
+        if (start.getTime() > Date.now()) continue;
+      }
+
       const minutes = this.numberField(record, 'durationMinutes');
       const hours = minutes !== null
         ? minutes / 60
