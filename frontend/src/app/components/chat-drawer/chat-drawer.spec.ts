@@ -100,6 +100,25 @@ describe('ChatDrawer', () => {
     expect(drawer.blocked).toBe(false);
   });
 
+  it('sends the signed-in user id so the coach keeps the thread', () => {
+    localStorage.setItem('healthyLifeAuth', JSON.stringify({ token: 'x', userId: 'user-42' }));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [ChatDrawer],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    httpMock = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ChatDrawer);
+    drawer = fixture.componentInstance;
+
+    drawer.draft = 'وأساعدني إزاي؟';
+    drawer.send();
+
+    const request = httpMock.expectOne(`${aiBase}/v1/chat`);
+    expect(request.request.headers.get('X-User-Id')).toBe('user-42');
+    request.flush({ reply: 'نكمل من اللي قبله.', blocked: false });
+  });
+
   it('stops taking messages after a safety referral', () => {
     drawer.draft = 'عندي ألم في صدري';
     drawer.send();

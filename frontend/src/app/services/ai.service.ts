@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
 import { AI_BASE, AI_BASE_CONFIGURED } from '../config/app-config';
+import { AuthService } from './auth.service';
 
 /** One row of the model's alternative dishes in the food response. */
 export interface FoodSuggestion {
@@ -452,6 +453,7 @@ export interface ChatWelcome {
 @Injectable({ providedIn: 'root' })
 export class AiService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
   private readonly baseUrl = AI_BASE;
 
   /**
@@ -535,14 +537,27 @@ export class AiService {
     });
   }
 
-  /** Asks the coach one question. The answer arrives whole, not streamed. */
+  /**
+   * Asks the coach one question. The answer arrives whole, not streamed.
+   *
+   * The service keeps the last few turns of a conversation for half an hour,
+   * keyed by the X-User-Id header, which is what makes a follow-up like
+   * "ساعدني" land on the question before it. Without the header each message
+   * starts from nothing, so the signed-in user's id travels with every ask.
+   */
   chat(message: string, lang: 'ar' | 'en', profile: ChatProfile | null): Observable<ChatReply> {
-    return this.http.post<ChatReply>(`${this.baseUrl}/v1/chat`, {
-      message,
-      lang,
-      profile,
-      include_log_context: true,
-    });
+    const userId = this.auth.currentUser()?.userId ?? '';
+
+    return this.http.post<ChatReply>(
+      `${this.baseUrl}/v1/chat`,
+      {
+        message,
+        lang,
+        profile,
+        include_log_context: true,
+      },
+      userId ? { headers: { 'X-User-Id': userId } } : {},
+    );
   }
 
   /**
