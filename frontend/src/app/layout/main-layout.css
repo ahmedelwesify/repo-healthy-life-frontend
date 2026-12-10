@@ -472,6 +472,15 @@
   }
 }
 
+/* Phones: with the drawer open, the drawer's own close button and the backdrop own closing,
+   so the fixed menu button steps aside instead of sitting on top of the brand mark. */
+@media (max-width: 880px) {
+  .app-layout.sidebar-open .mobile-menu-button {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 
 /* RTL: the panel sits on the right, so its shadow falls to the left. */
 @media (min-width: 881px) {
