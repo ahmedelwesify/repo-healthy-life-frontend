@@ -49,7 +49,7 @@
           <p class="plan-suggestion-head">
             {{ t('planSuggestion') }}:
             <strong>{{ suggestionName(plan.suggestion) }}</strong>
-            <span class="plan-grams">{{ plan.suggestion.grams | number: '1.0-0' }} جم</span>
+            <span class="plan-grams">{{ plan.suggestion.grams | number: '1.0-0' }} {{ t('unitG') }}</span>
           </p>
           <p class="plan-suggestion-reason">{{ suggestionReason(plan.suggestion) }}</p>
         </div>

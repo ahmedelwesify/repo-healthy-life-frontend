@@ -803,7 +803,7 @@
 
 :host-context(html[data-theme='dark']) .kpi-calories {
   --kpi-accent: var(--hl-blue-77);
-  --kpi-soft: var(--hl-text);
+  --kpi-soft: color-mix(in srgb, var(--hl-blue-77) 18%, transparent);
 }
 
 :host-context(html[data-theme='dark']) .kpi-delta.up {

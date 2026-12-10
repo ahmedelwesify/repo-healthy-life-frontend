@@ -70,3 +70,6 @@
 @media (max-width: 720px) {
   .medical-page { padding: 18px; }
 }
+
+/* Dark mode: the page band used the light-theme tint, which hid the white title. */
+:host-context(html[data-theme='dark']) .medical-page { background: var(--hl-page); }

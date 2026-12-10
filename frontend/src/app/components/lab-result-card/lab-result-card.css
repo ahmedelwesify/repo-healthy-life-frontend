@@ -125,3 +125,13 @@ textarea:focus { outline: 2px solid var(--hl-primary-soft); border-color: var(--
 .result-foot { margin-top: 14px; }
 .next-steps { margin: 0 0 8px; font-size: 12.5px; line-height: 1.8; color: var(--hl-text-secondary); }
 .disclaimer { margin: 0; padding-top: 10px; border-top: 1px solid var(--hl-border); font-size: 11.5px; line-height: 1.7; color: var(--hl-text-muted); }
+
+/* Phones: the upload area and its file card stack instead of squeezing side by side. */
+@media (max-width: 640px) {
+  .lab-card { padding: 16px; }
+  .card-head { gap: 12px; }
+  .body-grid { grid-template-columns: minmax(0, 1fr); }
+  .drop { min-height: 150px; padding: 18px; }
+  .mode { min-height: 36px; padding: 8px 14px; }
+  .preview-actions .ghost { min-height: 36px; }
+}

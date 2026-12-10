@@ -110,3 +110,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .option.self-care { border-style: dashed; background: var(--hl-surface-subtle); }
 .show-more { display: block; width: 100%; margin: 10px 0 0; padding: 9px 12px; border: 1px solid var(--hl-border); border-radius: 10px; background: var(--hl-surface); color: var(--hl-primary); font-size: 12.5px; font-weight: 600; }
 .show-more:hover { border-color: var(--hl-primary); }
+
+@media (max-width: 640px) {
+  .chip-button { min-height: 36px; padding: 8px 14px; }
+}
