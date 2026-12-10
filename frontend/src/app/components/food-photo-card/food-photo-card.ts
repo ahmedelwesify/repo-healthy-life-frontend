@@ -476,6 +476,21 @@ export class FoodPhotoCard implements OnDestroy {
     });
   }
 
+  /**
+   * Opens the microphone, but not forever: a prompt that is never answered
+   * resolves to the same message as a refusal, so the button is never silent.
+   */
+  private microphoneStream(): Promise<MediaStream> {
+    const request = navigator.mediaDevices.getUserMedia({ audio: true });
+    return new Promise<MediaStream>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('microphone-timeout')), 20000);
+      request.then(
+        (stream) => { clearTimeout(timer); resolve(stream); },
+        (error) => { clearTimeout(timer); reject(error); },
+      );
+    });
+  }
+
   private async openMicrophone(available: boolean): Promise<void> {
     if (!available) {
       this.voiceError = this.t('voiceUnavailable');
@@ -483,13 +498,21 @@ export class FoodPhotoCard implements OnDestroy {
       return;
     }
 
+    // A permission prompt nobody answers used to leave the button idle with no
+    // message at all, so the page says what it waits for and the wait is bounded.
+    this.voiceError = this.t('voiceMicWaiting');
+    this.cdr.markForCheck();
+
     try {
-      this.recordStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.recordStream = await this.microphoneStream();
     } catch {
       this.voiceError = this.t('voiceMicDenied');
       this.cdr.markForCheck();
       return;
     }
+
+    this.voiceError = '';
+    this.cdr.markForCheck();
 
     const type = ['audio/webm', 'audio/mp4', 'audio/ogg']
       .find((candidate) => MediaRecorder.isTypeSupported?.(candidate));

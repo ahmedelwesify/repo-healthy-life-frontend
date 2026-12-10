@@ -1031,6 +1031,7 @@ export const en: Record<string, string> = {
       voiceRecordSend: 'Send',
       voiceUnavailable: 'Voice logging is switched off on the server right now. Type the sentence instead.',
       voiceMicDenied: 'Could not open the microphone. Allow microphone access, or type the sentence.',
+      voiceMicWaiting: 'Waiting for the microphone. Allow the browser prompt, or type the sentence.',
       voiceRecordFailed: 'Could not send the recording. Try again, or type the sentence.',
       voiceTextBoxLabel: 'Or type what you ate or drank',
       voiceTextBoxPlaceholder: 'e.g. I drank half a litre of water',

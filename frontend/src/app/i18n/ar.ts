@@ -1032,6 +1032,7 @@ export const ar: Record<string, string> = {
       voiceRecordSend: 'ابعت',
       voiceUnavailable: 'تسجيل الصوت متقفل على السيرفر دلوقتي. اكتب الجملة بدل كده.',
       voiceMicDenied: 'مش قادر أفتح الميكروفون. اسمح للموقع بالميكروفون، أو اكتب الجملة.',
+      voiceMicWaiting: 'مستني إذن الميكروفون. اسمح للمتصفح، أو اكتب الجملة.',
       voiceRecordFailed: 'مش قادر أبعت التسجيل. جرّب تاني، أو اكتب الجملة.',
       voiceTextBoxLabel: 'أو اكتب اللي أكلته أو شربته',
       voiceTextBoxPlaceholder: 'مثال: شربت نص لتر مية',
