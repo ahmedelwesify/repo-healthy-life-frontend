@@ -71,7 +71,6 @@ describe('ChatDrawer', () => {
     localStorage.setItem('healthyLifeRegistration', JSON.stringify({ firstName: 'أحمد' }));
     drawer.open();
     httpMock.expectOne(`${aiBase}/v1/chat/welcome`).error(new ProgressEvent('error'));
-    httpMock.expectOne(`${aiBase}/v1/chat/topics`).error(new ProgressEvent('error'));
 
     // Still a welcome with the name, and three questions to tap.
     expect(drawer.greeting).toContain('أحمد');
@@ -82,10 +81,9 @@ describe('ChatDrawer', () => {
   it('falls back to the app\'s own greeting when the payload carries no words', () => {
     drawer.open();
     httpMock.expectOne(`${aiBase}/v1/chat/welcome`).flush({});
-    httpMock.expectOne(`${aiBase}/v1/chat/topics`).flush({ topics: ['فاضل كام مية؟'] });
 
     expect(drawer.greeting).toBe(translation.translate('chatWelcome'));
-    expect(drawer.chips).toEqual(['فاضل كام مية؟']);
+    expect(drawer.chips.length).toBe(3);
   });
 
   it('shows a typing state and then the reply', () => {

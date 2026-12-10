@@ -45,7 +45,6 @@ export class ChatDrawer implements OnDestroy {
   messages: ChatMessage[] = [];
 
   readonly trackByIdentity = trackByIdentity;
-  topics: string[] = [];
   /** Set when the service fired a safety referral: the drawer stops taking messages. */
   blocked = false;
   errorKey = '';
@@ -56,7 +55,6 @@ export class ChatDrawer implements OnDestroy {
   private welcomeSuggestions: string[] = [];
 
   private pending: Subscription | null = null;
-  private topicsLoaded = false;
   private welcomeLang: 'ar' | 'en' | null = null;
 
   /** Nothing to talk to when no AI service is configured. */
@@ -69,16 +67,12 @@ export class ChatDrawer implements OnDestroy {
   }
 
   /**
-   * The chips under the greeting: the service's questions first, then the
-   * topic list the drawer already asked for, then the app's own three.
+   * The chips under the greeting: the service's questions when it sent any,
+   * otherwise the app's own three, so there is always something to tap.
    */
   get chips(): string[] {
     if (this.welcomeSuggestions.length) {
       return this.welcomeSuggestions;
-    }
-
-    if (this.topics.length) {
-      return this.topics.slice(0, 3);
     }
 
     return ['chatSuggest1', 'chatSuggest2', 'chatSuggest3'].map((key) => this.t(key));
@@ -171,17 +165,10 @@ export class ChatDrawer implements OnDestroy {
         }
 
         this.welcomeSuggestions = welcome.suggestions;
-
-        if (!this.welcomeSuggestions.length) {
-          this.loadTopics();
-        }
-
         this.cdr.markForCheck();
       },
       error: () => {
-        // The app's own words are already showing; the chips come from the
-        // topic list it was already asking for.
-        this.loadTopics();
+        // The app's own greeting and its three questions are already showing.
         this.cdr.markForCheck();
       },
     });
@@ -300,23 +287,6 @@ export class ChatDrawer implements OnDestroy {
     }
 
     return age >= 0 && age <= 120 ? age : null;
-  }
-
-  private loadTopics(): void {
-    if (this.topicsLoaded || !this.aiReady) {
-      return;
-    }
-
-    this.topicsLoaded = true;
-    this.ai.chatTopics().subscribe({
-      next: (reply) => {
-        this.topics = Array.isArray(reply?.topics) ? reply.topics.slice(0, 4) : [];
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        // Suggestion chips are a convenience; the drawer works without them.
-      },
-    });
   }
 
   private scrollToEnd(): void {
