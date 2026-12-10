@@ -61,41 +61,9 @@
             [attr.aria-label]="showPassword ? t('authHidePw') : t('authShowPw')"
             [attr.aria-pressed]="showPassword"
           >
-            <svg
-              *ngIf="!showPassword"
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
+            <hl-icon name="eye" [size]="20" />
 
-            <svg
-              *ngIf="showPassword"
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 3l18 18"></path>
-              <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path>
-              <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15.8 15.8 0 0 1-4 4.8"></path>
-              <path d="M6.2 6.2A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4.2-.9"></path>
-            </svg>
+            <hl-icon name="eye-off" [size]="20" />
           </button>
         </div>
         @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
