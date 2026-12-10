@@ -1267,7 +1267,10 @@ export class Nutrition implements OnInit, OnDestroy {
     return Math.round(tdee);
   }
 
-  get proteinTarget(): number { return !this.localWeightTargetsUpdated && this.planSummary.proteinTarget !== null ? this.planSummary.proteinTarget : Math.round(this.weight * 1.6); }
+  // The backend sets protein at 2.0 g per kg of body weight, so the fallback uses
+  // the same constant: a second formula here printed 190 g where the server says
+  // 238 g for the same profile. The server value still wins whenever it is known.
+  get proteinTarget(): number { return !this.localWeightTargetsUpdated && this.planSummary.proteinTarget !== null ? this.planSummary.proteinTarget : Math.round(this.weight * 2.0); }
   get fatTarget(): number { return !this.localWeightTargetsUpdated && this.planSummary.fatTarget !== null ? this.planSummary.fatTarget : Math.round((this.dailyTarget * 0.25) / 9); }
   get carbsTarget(): number {
     return (!this.localWeightTargetsUpdated && this.planSummary.carbsTarget !== null) ? this.planSummary.carbsTarget : Math.max(0, Math.round(

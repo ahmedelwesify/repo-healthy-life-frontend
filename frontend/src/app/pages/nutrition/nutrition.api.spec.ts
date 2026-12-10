@@ -360,7 +360,8 @@ describe('Nutrition meal plan API', () => {
     saved.flush({ succeeded: true, message: 'ok', error: null, data: null });
 
     expect(component.dailyTarget).not.toBe(3200);
-    expect(component.proteinTarget).toBe(112);
+    // 2.0 g per kg, the backend's constant, not the old 1.6 fallback.
+    expect(component.proteinTarget).toBe(140);
     expect(localStorage.getItem('healthy-life-nutrition-local-weight-targets-v1')).toBe('true');
 
     const reloaded = TestBed.createComponent(Nutrition).componentInstance;
@@ -368,7 +369,7 @@ describe('Nutrition meal plan API', () => {
     reloaded.planSummary.targetCalories = 3200;
     reloaded.planSummary.proteinTarget = 224;
     expect(reloaded.dailyTarget).not.toBe(3200);
-    expect(reloaded.proteinTarget).toBe(112);
+    expect(reloaded.proteinTarget).toBe(140);
   });
 
   it('sends the eaten checkbox value and rolls back when the endpoint rejects it', () => {
