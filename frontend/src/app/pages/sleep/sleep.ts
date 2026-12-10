@@ -95,6 +95,9 @@ export class Sleep implements OnInit {
       next: response => {
         try {
           this.records = this.parseRecords(response);
+          // The form opens on today, and today often already has a record, so the
+          // date is loaded into the form instead of leaving a save that refuses.
+          this.onDateChange(this.sleepDate);
         } catch {
           this.errorMessage = this.t('sleepApiReadError');
         }
@@ -541,6 +544,22 @@ export class Sleep implements OnInit {
     this.formError = '';
     this.formMessage = '';
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /**
+   * A date that already has a record loads that record into the form, so the
+   * button updates it. A date with no record goes back to creating one, and the
+   * chosen date is kept so any day can still be logged.
+   */
+  onDateChange(date: string): void {
+    const existing = this.records.find(record => record.date === date);
+    if (!existing) {
+      this.editingId = null;
+      return;
+    }
+    if (this.editingId !== existing.id) {
+      this.editRecord(existing);
+    }
   }
 
   cancelEdit(): void {

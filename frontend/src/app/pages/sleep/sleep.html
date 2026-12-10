@@ -74,7 +74,8 @@
           <div class="form-field">
             <label for="sleepDate">{{ t('sleepDate') }}</label>
             <input id="sleepDate" name="sleepDate" type="date"
-                   [(ngModel)]="sleepDate" [max]="getToday()" required>
+                   [(ngModel)]="sleepDate" (ngModelChange)="onDateChange($event)"
+                   [max]="getToday()" required>
           </div>
           <div class="form-field">
             <label for="sleepTime">{{ t('sleepBedtime') }}</label>
