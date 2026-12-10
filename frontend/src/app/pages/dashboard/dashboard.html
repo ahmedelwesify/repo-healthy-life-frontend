@@ -9,7 +9,7 @@
     </div>
 
     <div class="dashboard-topbar-actions">
-      <span class="topbar-date">{{ weeklyData[6]?.date }}</span>
+      <span class="topbar-date">{{ serverDate }}</span>
 
       <button
         class="icon-button notification-button"
@@ -76,7 +76,11 @@
         <p class="eyebrow section-eyebrow">{{ t('dashOverview') }}</p>
         <h2>{{ t('dashDailyStats') }}</h2>
         <p class="section-description">
-          {{ t('dashDailyStatsSub') }}
+          @if (profileIncomplete) {
+            <a routerLink="/profile">{{ loadError }}</a>
+          } @else {
+            {{ loadError || t('dashDailyStatsSub') }}
+          }
         </p>
       </div>
     </div>
@@ -99,7 +103,7 @@
 
         <div class="metric-footer">
           <span class="metric-footer-dot"></span>
-          <span>{{ todayMeals.length }} {{ t('dashMealsRecorded') }}</span>
+          <span>{{ mealsCount }} {{ t('dashMealsRecorded') }}</span>
         </div>
 
         <a class="metric-link" routerLink="/nutrition">
@@ -128,7 +132,7 @@
             <span class="metric-unit">{{ t('unitLiters') }}</span>
           </div>
 
-          <p class="metric-status">{{ waterProgress }}{{ t('dashPctOfGoal') }}</p>
+          <p class="metric-status">{{ waterPercent }}{{ t('dashPctOfGoal') }}</p>
         }
 
         <div class="metric-progress-track">
@@ -197,7 +201,7 @@
 
           <p class="metric-status">
             {{ todaySleepHours !== null
-              ? sleepProgress + t('dashPctOfGoal')
+              ? sleepPercent + t('dashPctOfGoal')
               : t('dashNoSleep') }}
           </p>
         }
@@ -250,7 +254,7 @@
           <div class="bar-chart-column">
 
             <span class="bar-value">
-              {{ day.calories > 0 ? day.calories : '' }}
+              {{ day.calories !== null && day.calories > 0 ? day.calories : '' }}
             </span>
 
             <div class="bar-track">
@@ -314,10 +318,8 @@
 
                 <div
                   class="chart-bar cardio-chart-bar"
-                  [style.height.%]="day.cardioMinutes > 0
-                    ? Math.max((day.cardioMinutes / (weeklyCardioTotal || 1)) * 100, 3)
-                    : 0"
-                  [title]="day.cardioMinutes + ' ' + t('dashCardioMinutes')"
+                  [style.height.%]="getCardioBarHeight(day.cardioMinutes)"
+                  [title]="(day.cardioMinutes ?? 0) + ' ' + t('dashCardioMinutes')"
                 ></div>
 
               </div>
@@ -555,7 +557,7 @@
             </span>
           </span>
 
-          <strong class="goal-percentage">{{ waterProgress }}%</strong>
+          <strong class="goal-percentage">{{ waterPercent }}%</strong>
         </a>
 
         <a class="goal-row goal-activity" routerLink="/cardio">
@@ -588,7 +590,7 @@
             </span>
           </span>
 
-          <strong class="goal-percentage">{{ sleepProgress }}%</strong>
+          <strong class="goal-percentage">{{ sleepPercent }}%</strong>
         </a>
 
       </div>
