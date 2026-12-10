@@ -5,9 +5,13 @@ import { authGuard } from './services/auth.guard';
 export const routes: Routes = [
 
 // Default Route
+// A session that is already stored goes straight to the dashboard. Visitors
+// with no session are caught by the layout's authGuard, which sends them to
+// /login, so this no longer drops a signed-in user on the sign-in page every
+// time the site is opened from its root.
 {
 path: '',
-redirectTo: 'login',
+redirectTo: 'dashboard',
 pathMatch: 'full',
 },
 
