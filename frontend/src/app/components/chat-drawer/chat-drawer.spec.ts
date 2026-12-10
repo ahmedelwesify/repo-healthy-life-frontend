@@ -58,6 +58,14 @@ describe('ChatDrawer', () => {
     expect(drawer.chips).toEqual(['آكل إيه بعد التمرين؟', 'فاضل لي كام مية؟']);
   });
 
+  it('capitalises a name that was saved in lower case', () => {
+    localStorage.setItem('healthyLifeRegistration', JSON.stringify({ firstName: 'ahmed' }));
+    drawer.open();
+    const request = httpMock.expectOne(`${aiBase}/v1/chat/welcome`);
+    expect(request.request.body.name).toBe('Ahmed');
+    request.flush({ greeting: 'Hi Ahmed!', suggestions: ['One', 'Two'] });
+  });
+
   it('welcomes the person in the app\'s own words when the service has no welcome', () => {
     translation.setLanguage('ar');
     localStorage.setItem('healthyLifeRegistration', JSON.stringify({ firstName: 'أحمد' }));

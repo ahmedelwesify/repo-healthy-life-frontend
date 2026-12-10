@@ -111,19 +111,34 @@ export class ChatDrawer implements OnDestroy {
     const fromRegistration = String(registration?.['firstName'] ?? '').trim();
 
     if (fromRegistration) {
-      return fromRegistration.split(/\s+/)[0];
+      return this.asName(fromRegistration);
     }
 
     const profile = read('healthyLifeProfile');
     const fromProfile = String(profile?.['firstName'] ?? '').trim();
 
     if (fromProfile) {
-      return fromProfile.split(/\s+/)[0];
+      return this.asName(fromProfile);
     }
 
     const handle = String(read('healthyLifeAuth')?.['userName'] ?? '').trim();
 
-    return handle && !handle.includes('@') ? handle.split(/\s+/)[0] : '';
+    return handle && !handle.includes('@') ? this.asName(handle) : '';
+  }
+
+  /**
+   * The first word of a saved name, with a lower-case Latin name capitalised.
+   *
+   * Registration stores the name as it was typed, so "ahmed" would open the
+   * chat as "Hi ahmed". A name that already carries its own capitals, or one
+   * in a script without case, is left exactly as saved.
+   */
+  private asName(value: string): string {
+    const first = value.split(/\s+/)[0] ?? '';
+
+    return /^[a-z][a-z'’-]*$/.test(first)
+      ? first.charAt(0).toUpperCase() + first.slice(1)
+      : first;
   }
 
   /**
