@@ -98,4 +98,26 @@ describe('Login', () => {
     expect(component.errorMessage()).toBe('Enter your email and password.');
     httpMock.expectNone(loginUrl);
   });
+
+  it('shows a per-field email message instead of the general sentence', () => {
+    component.loginForm.setValue({ email: 'not-an-email', password: 'secret123' });
+    component.onSubmit();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Enter a valid email address.');
+    expect(component.errorMessage()).toBe('');
+    httpMock.expectNone(loginUrl);
+  });
+
+  it('keeps the general sentence when both fields are empty', () => {
+    component.onSubmit();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(component.errorMessage()).toBe('Enter your email and password.');
+    expect(text).toContain('Email address is required.');
+    expect(text).toContain('Password is required.');
+    httpMock.expectNone(loginUrl);
+  });
 });

@@ -22,4 +22,12 @@ describe('Register', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('says the confirm password is required when it is left empty', () => {
+    component.onSubmit();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Please confirm your password.');
+  });
 });

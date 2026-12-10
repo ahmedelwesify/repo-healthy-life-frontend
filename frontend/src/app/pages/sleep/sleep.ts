@@ -531,21 +531,16 @@ export class Sleep implements OnInit {
       return;
     }
 
-    const duplicate = this.records.find(record =>
-      record.date === this.sleepDate && record.id !== this.editingId
-    );
+    // The night already has a record: ask before replacing it, then replace that
+    // record instead of adding a second one for the same date.
+    const existing = this.records.find(record => record.date === this.sleepDate);
+    let recordId = this.editingId;
 
-    if (duplicate) {
-      this.formError = this.t('sleepErrorDuplicate');
-      return;
-    }
-
-    const recordId = this.editingId;
-
-    // Saving over a night that already has a record: say so before replacing it.
-    const nightAlreadySaved = this.records.some(record => record.date === this.sleepDate);
-    if (nightAlreadySaved && !window.confirm(this.t('sleepConfirmReplace'))) {
-      return;
+    if (existing && existing.id !== recordId) {
+      if (!window.confirm(this.t('sleepConfirmReplace'))) {
+        return;
+      }
+      recordId = existing.id;
     }
 
     const apiQuality = QUALITY_TO_API[this.sleepQuality];

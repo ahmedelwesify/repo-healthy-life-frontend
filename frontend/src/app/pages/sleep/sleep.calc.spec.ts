@@ -107,16 +107,35 @@ describe('Sleep calculations', () => {
     expect(component.totalRecords).toBe(0);
   });
 
-  it('refuses a second record for the same day', () => {
+  it('asks before replacing a day that already has a record, and adds nothing when declined', () => {
     const component = create();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     component.records = [{ id: 9, date: isoDaysAgo(0), sleepTime: '23:00', wakeTime: '07:00', duration: 8, quality: 'Good' }];
     component.sleepDate = isoDaysAgo(0);
     component.sleepTime = '22:00';
     component.saveSleep();
 
-    expect(component.formError).toBe(translation.translate('sleepErrorDuplicate'));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(confirm.mock.calls[0][0]).toBe(translation.translate('sleepConfirmReplace'));
     http.expectNone(request => request.method === 'POST');
+    http.expectNone(request => request.method === 'PUT');
     expect(component.totalRecords).toBe(0);
+  });
+
+  it('replaces the saved record for that day once confirmed', () => {
+    const component = create();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    component.records = [{ id: 9, date: isoDaysAgo(0), sleepTime: '23:00', wakeTime: '07:00', duration: 8, quality: 'Good' }];
+    component.sleepDate = isoDaysAgo(0);
+    component.sleepTime = '22:00';
+    component.saveSleep();
+
+    const put = http.expectOne(request => request.method === 'PUT');
+    expect(put.request.url).toContain('/api/Sleep/9');
+    put.flush({ succeeded: true, data: { id: 9 } });
+    http.expectOne(request => request.url.endsWith('/api/Sleep')).flush({ succeeded: true, data: [] });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/summary')).flush({ succeeded: true, data: { averageSleepMinutes: 0, dailySleepGoalMinutes: 480, recordsCount: 0, goalPercent: 0, status: 'NoData' } });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/weekly')).flush({ succeeded: true, data: { averageMinutes: null, days: [] } });
   });
 
   it('refuses a duration over 16 hours or zero', () => {

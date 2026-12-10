@@ -28,4 +28,31 @@ describe('Sleep', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('asks before replacing a night that already has a record', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    component.records = [
+      { id: 7, date: component.sleepDate, sleepTime: '23:00', wakeTime: '07:00', duration: 8, quality: 'Good' },
+    ];
+    component.editingId = null;
+
+    component.saveSleep();
+
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(confirm.mock.calls[0][0]).toContain('already has a sleep record');
+    http.expectNone(request => request.method === 'POST' || request.method === 'PUT');
+  });
+
+  it('saves once the replacement is confirmed', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    component.records = [
+      { id: 7, date: component.sleepDate, sleepTime: '23:00', wakeTime: '07:00', duration: 8, quality: 'Good' },
+    ];
+    component.editingId = null;
+
+    component.saveSleep();
+
+    const put = http.expectOne(request => request.method === 'PUT');
+    put.flush({ succeeded: true, data: { id: 7 } });
+  });
 });
