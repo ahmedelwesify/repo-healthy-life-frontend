@@ -66,6 +66,34 @@ describe('ChatDrawer', () => {
     request.flush({ greeting: 'Hi Ahmed!', suggestions: ['One', 'Two'] });
   });
 
+  it('sends the Arabic name the person saved when the app is in Arabic', () => {
+    translation.setLanguage('ar');
+    localStorage.setItem('healthyLifeRegistration', JSON.stringify({ firstName: 'Ahmed' }));
+    localStorage.setItem('healthyLifeProfile', JSON.stringify({ nameAr: 'أحمد' }));
+    drawer.open();
+
+    const request = httpMock.expectOne(`${aiBase}/v1/chat/welcome`);
+    expect(request.request.body.name).toBe('أحمد');
+    request.flush({
+      greeting: 'إزيك يا أحمد! أنا الكوتش بتاعك في Healthy Life.',
+      suggestions: ['الكشري كام سعرة؟'],
+      name: 'أحمد',
+    });
+
+    expect(drawer.greeting).toContain('أحمد');
+  });
+
+  it('keeps the Latin name in English even when an Arabic name is saved', () => {
+    translation.setLanguage('en');
+    localStorage.setItem('healthyLifeRegistration', JSON.stringify({ firstName: 'Ahmed' }));
+    localStorage.setItem('healthyLifeProfile', JSON.stringify({ nameAr: 'أحمد' }));
+    drawer.open();
+
+    const request = httpMock.expectOne(`${aiBase}/v1/chat/welcome`);
+    expect(request.request.body.name).toBe('Ahmed');
+    request.flush({ greeting: 'Hi Ahmed!', suggestions: ['One'] });
+  });
+
   it('uses the service spelling of the name inside its own greeting', () => {
     translation.setLanguage('ar');
     localStorage.setItem('healthyLifeRegistration', JSON.stringify({ firstName: 'Ahmed' }));

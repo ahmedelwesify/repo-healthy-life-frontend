@@ -31,6 +31,9 @@ export class Settings implements OnDestroy {
 
   profileVisibility: 'private' | 'public' = 'private';
 
+  /** The person's own name in Arabic, used by the Arabic coach welcome. */
+  nameAr = '';
+
   saveMessage = '';
 
   private saveMessageTimeout?: number;
@@ -38,6 +41,7 @@ export class Settings implements OnDestroy {
 
   constructor() {
     this.loadSettings();
+    this.nameAr = this.readNameAr();
 
     // Keep the selected language synchronized with the shared service.
     this.language = this.translation.language();
@@ -112,6 +116,45 @@ export class Settings implements OnDestroy {
         this.language === 'ar'
           ? 'تعذر حفظ الإعدادات. حاول مرة أخرى.'
           : 'Unable to save settings. Please try again.';
+    }
+  }
+
+  /**
+   * Keeps the Arabic name in the local profile the app already reads.
+   *
+   * Nothing is sent to the backend: the profile cache is a plain object in
+   * localStorage, so the name is merged into it and survives a reload. An
+   * empty value removes the field, which puts the Latin saved name back in
+   * charge of the greeting.
+   */
+  setNameAr(value: string): void {
+    this.nameAr = value;
+
+    try {
+      const raw = localStorage.getItem('healthyLifeProfile');
+      const profile = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+      const trimmed = value.trim();
+
+      if (trimmed) {
+        profile['nameAr'] = trimmed;
+      } else {
+        delete profile['nameAr'];
+      }
+
+      localStorage.setItem('healthyLifeProfile', JSON.stringify(profile));
+    } catch (error) {
+      console.error('Unable to save the Arabic name:', error);
+    }
+  }
+
+  private readNameAr(): string {
+    try {
+      const raw = localStorage.getItem('healthyLifeProfile');
+      const profile = raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+
+      return String(profile?.['nameAr'] ?? '').trim();
+    } catch {
+      return '';
     }
   }
 

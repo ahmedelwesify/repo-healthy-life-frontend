@@ -103,6 +103,15 @@ export class ChatDrawer implements OnDestroy {
       }
     };
 
+    // In Arabic the person can give the app their own spelling, and that wins.
+    if (this.translation.language() === 'ar') {
+      const arabic = String(read('healthyLifeProfile')?.['nameAr'] ?? '').trim();
+
+      if (arabic) {
+        return arabic;
+      }
+    }
+
     const registration = read('healthyLifeRegistration');
     const fromRegistration = String(registration?.['firstName'] ?? '').trim();
 

@@ -346,6 +346,34 @@
             <option value="ar">🇪🇬 العربية</option>
           </select>
         </div>
+
+        <div class="setting-row">
+          <div class="setting-row-icon"><hl-icon name="user" [size]="16" /></div>
+
+          <div class="setting-description">
+            <h3>
+              {{ language === 'ar' ? 'اسمك بالعربي' : 'Your name in Arabic' }}
+            </h3>
+
+            <p>
+              {{
+                language === 'ar'
+                  ? 'بيظهر في ترحيب المدرب لما التطبيق عربي. لو سيبته فاضي بنستخدم الاسم المحفوظ.'
+                  : 'Shown in the coach welcome when the app is in Arabic. Leave it empty to use the saved name.'
+              }}
+            </p>
+          </div>
+
+          <input
+            class="setting-select"
+            type="text"
+            maxlength="40"
+            dir="auto"
+            [ngModel]="nameAr"
+            (ngModelChange)="setNameAr($event)"
+            [placeholder]="language === 'ar' ? 'مثال: أحمد' : 'For example: أحمد'"
+            [attr.aria-label]="language === 'ar' ? 'اسمك بالعربي' : 'Your name in Arabic'">
+        </div>
       </section>
 
       <!-- Privacy -->
