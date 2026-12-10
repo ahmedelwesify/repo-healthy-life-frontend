@@ -27,9 +27,6 @@ readonly translation = inject(TranslationService);
 
 isSidebarOpen = false;
 
-  /** Temporary design preview: ?sidebar=a|b|c picks one of three sidebar looks. */
-  readonly sidebarVariant = new URLSearchParams(window.location.search).get('sidebar') ?? '';
-
 toggleSidebar(): void {
 this.isSidebarOpen = !this.isSidebarOpen;
 }

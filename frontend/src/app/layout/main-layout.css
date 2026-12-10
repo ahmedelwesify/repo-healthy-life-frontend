@@ -35,13 +35,13 @@
   overflow-x: hidden;
   overflow-y: auto;
 
-  background: var(--hl-surface);
-  border-inline-end: 1px solid var(--hl-border);
+  background: linear-gradient(180deg, #10263c 0%, #0a1a2a 100%);
+  border-inline-end: 0;
 
-  box-shadow: 6px 0 30px rgb(29 32 43 / 3%);
+  box-shadow: 18px 0 50px rgb(9 20 32 / 18%);
 
   scrollbar-width: thin;
-  scrollbar-color: var(--hl-border-strong) transparent;
+  scrollbar-color: rgb(255 255 255 / 18%) transparent;
 }
 
 /* ==========================================
@@ -57,7 +57,7 @@
 
   margin: 0 8px 40px;
 
-  color: var(--hl-text);
+  color: #fff;
 
   font-size: 20px;
   font-weight: 800;
@@ -75,14 +75,10 @@
 
   place-items: center;
 
-  background: var(--hl-primary-soft);
-  color: var(--hl-primary);
+  background: rgb(255 255 255 / 10%);
+  color: #6fe0cf;
 
-  border: 1px solid color-mix(
-    in srgb,
-    var(--hl-primary) 15%,
-    transparent
-  );
+  border: 1px solid rgb(255 255 255 / 14%);
 
   border-radius: 15px;
 
@@ -118,7 +114,7 @@
   margin-top: 32px;
   padding-top: 20px;
 
-  border-top: 1px solid var(--hl-border);
+  border-top: 1px solid rgb(255 255 255 / 10%);
 }
 
 /* Navigation Item */
@@ -137,7 +133,7 @@
   border: 1px solid transparent;
   border-radius: 13px;
 
-  color: var(--hl-text-secondary);
+  color: #b9c7d6;
 
   font-size: 13px;
   font-weight: 600;
@@ -155,10 +151,10 @@
 /* Hover */
 
 .nav-item:hover {
-  background: var(--hl-surface-subtle);
-  border-color: var(--hl-border);
+  background: rgb(255 255 255 / 7%);
+  border-color: rgb(255 255 255 / 10%);
 
-  color: var(--hl-primary);
+  color: #fff;
 
   transform: translateX(3px);
 }
@@ -166,15 +162,11 @@
 /* Active */
 
 .nav-item.active {
-  background: var(--hl-primary-soft);
+  background: rgb(255 255 255 / 12%);
 
-  border-color: color-mix(
-    in srgb,
-    var(--hl-primary) 16%,
-    transparent
-  );
+  border-color: rgb(255 255 255 / 16%);
 
-  color: var(--hl-primary-strong);
+  color: #fff;
 
   font-weight: 750;
 }
@@ -184,14 +176,14 @@
 .nav-item.active::before {
   position: absolute;
 
-  inset-block: 10px;
+  inset-block: 14px;
   inset-inline-start: 0;
 
   width: 3px;
 
   border-radius: 4px;
 
-  background: var(--hl-primary);
+  background: #3fd0bd;
 
   content: '';
 }
@@ -263,19 +255,19 @@
    ========================================== */
 
 :host-context(html[data-theme='dark']) .sidebar {
-  box-shadow: 6px 0 30px rgb(0 0 0 / 15%);
+  box-shadow: 18px 0 50px rgb(0 0 0 / 35%);
 }
 
 :host-context(html[data-theme='dark']) .brand-icon {
-  border-color: var(--hl-border);
+  border-color: rgb(255 255 255 / 14%);
 }
 
 :host-context(html[data-theme='dark']) .nav-item:hover {
-  background: var(--hl-surface-subtle);
+  background: rgb(255 255 255 / 9%);
 }
 
 :host-context(html[data-theme='dark']) .nav-item.active {
-  color: var(--hl-primary-strong);
+  color: #fff;
 }
 
 /* ==========================================
@@ -372,10 +364,10 @@
 
     place-items: center;
 
-    background: var(--hl-surface-subtle);
-    color: var(--hl-text-secondary);
+    background: rgb(255 255 255 / 10%);
+    color: #fff;
 
-    border: 1px solid var(--hl-border);
+    border: 1px solid rgb(255 255 255 / 14%);
     border-radius: 11px;
 
     font-size: 20px;
@@ -480,158 +472,14 @@
   }
 }
 
-/* ==========================================
-   SIDEBAR DESIGN PREVIEWS (temporary, ?sidebar=a|b|c)
-   ========================================== */
 
-/* A - Deep navy panel: the navigation is a dark column against the light page. */
-.sb-a .sidebar {
-  background: linear-gradient(180deg, #10263c 0%, #0a1a2a 100%);
-  border-inline-end: 0;
-  box-shadow: 18px 0 50px rgb(9 20 32 / 18%);
-}
+/* RTL: the panel sits on the right, so its shadow falls to the left. */
+@media (min-width: 881px) {
+  :host-context(html[dir='rtl']) .sidebar {
+    box-shadow: -18px 0 50px rgb(9 20 32 / 18%);
+  }
 
-.sb-a .brand { color: #fff; }
-
-.sb-a .brand-icon {
-  background: rgb(255 255 255 / 10%);
-  border-color: rgb(255 255 255 / 14%);
-  color: #6fe0cf;
-}
-
-.sb-a .nav-item { color: #b9c7d6; }
-
-.sb-a .nav-item:hover {
-  background: rgb(255 255 255 / 7%);
-  border-color: rgb(255 255 255 / 10%);
-  color: #fff;
-  transform: none;
-}
-
-.sb-a .nav-item.active {
-  background: rgb(255 255 255 / 12%);
-  border-color: rgb(255 255 255 / 16%);
-  color: #fff;
-}
-
-.sb-a .nav-item.active::before {
-  inset-block: 14px;
-  background: #3fd0bd;
-}
-
-.sb-a .sidebar-bottom { border-top-color: rgb(255 255 255 / 10%); }
-
-.sb-a .sidebar-close-button { color: #fff; }
-
-/* B - Icon tiles: every link carries a soft square, and the active one fills with colour. */
-.sb-b .sidebar { padding: 30px 18px 22px; }
-
-.sb-b .brand {
-  margin: 0 4px 32px;
-  font-size: 21px;
-  letter-spacing: -0.8px;
-}
-
-.sb-b .brand-icon {
-  width: 48px;
-  height: 48px;
-  flex-basis: 48px;
-  border-radius: 18px;
-}
-
-.sb-b .sidebar-nav,
-.sb-b .sidebar-bottom { gap: 6px; }
-
-.sb-b .nav-item {
-  min-height: 54px;
-  gap: 14px;
-  padding: 0 12px;
-  border-radius: 16px;
-}
-
-.sb-b .nav-item:hover { transform: none; }
-
-.sb-b .nav-icon {
-  width: 34px;
-  height: 34px;
-  flex-basis: 34px;
-  border-radius: 11px;
-  background: var(--hl-surface-subtle);
-  color: var(--hl-text-secondary);
-}
-
-.sb-b .nav-item:hover .nav-icon {
-  transform: none;
-  background: var(--hl-primary-soft);
-  color: var(--hl-primary);
-}
-
-.sb-b .nav-item.active {
-  background: var(--hl-surface);
-  border-color: var(--hl-border);
-  box-shadow: 0 8px 20px rgb(16 24 40 / 6%);
-}
-
-.sb-b .nav-item.active::before { display: none; }
-
-.sb-b .nav-item.active .nav-icon {
-  background: var(--hl-primary);
-  color: #fff;
-}
-
-/* C - Floating card: the sidebar lifts off the edge as a rounded glass panel. */
-.sb-c .sidebar {
-  inset-block: 12px;
-  inset-inline-start: 12px;
-  width: calc(var(--hl-sidebar-width, 264px) - 24px);
-  height: calc(100dvh - 24px);
-  padding: 26px 14px 20px;
-  border: 1px solid var(--hl-border);
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--hl-surface) 88%, transparent);
-  box-shadow: 0 18px 50px rgb(16 24 40 / 10%);
-  backdrop-filter: blur(14px);
-}
-
-.sb-c .brand {
-  justify-content: center;
-  margin: 0 0 30px;
-  font-size: 18px;
-}
-
-.sb-c .sidebar-nav,
-.sb-c .sidebar-bottom { gap: 5px; }
-
-.sb-c .nav-item {
-  min-height: 46px;
-  gap: 14px;
-  padding: 0 14px;
-  border-radius: 14px;
-}
-
-.sb-c .nav-item:hover { transform: none; }
-
-.sb-c .nav-item.active {
-  background: var(--hl-primary);
-  border-color: transparent;
-  color: #fff;
-}
-
-.sb-c .nav-item.active::before { display: none; }
-
-.sb-c .sidebar-bottom { border-top-color: var(--hl-border); }
-
-/* Phones: the drawer keeps its full-height sheet whatever the variant. */
-@media (max-width: 880px) {
-  .sb-a .sidebar,
-  .sb-b .sidebar,
-  .sb-c .sidebar {
-    inset-block: 0;
-    inset-inline-start: 0;
-    width: min(285px, 86vw);
-    height: 100dvh;
-    border: 0;
-    border-radius: 0;
-    backdrop-filter: none;
+  :host-context(html[dir='rtl'][data-theme='dark']) .sidebar {
+    box-shadow: -18px 0 50px rgb(0 0 0 / 35%);
   }
 }
