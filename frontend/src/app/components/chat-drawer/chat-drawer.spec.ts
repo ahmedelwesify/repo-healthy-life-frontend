@@ -36,10 +36,48 @@ describe('ChatDrawer', () => {
     expect(drawer.isOpen).toBe(false);
     drawer.toggle();
     expect(drawer.isOpen).toBe(true);
-    // Opening asks for the suggestion chips.
-    httpMock.expectOne(`${aiBase}/v1/chat/topics`).flush({ topics: ['فاضل كام مية؟'] });
+    // Opening asks the service for its welcome.
+    httpMock.expectOne(`${aiBase}/v1/chat/welcome`).flush({ greeting: 'Hello', suggestions: ['What should I eat?'] });
     drawer.toggle();
     expect(drawer.isOpen).toBe(false);
+  });
+
+  it('opens with a welcome that uses the saved name and the service questions', () => {
+    translation.setLanguage('ar');
+    localStorage.setItem('healthyLifeRegistration', JSON.stringify({ firstName: 'أحمد', lastName: 'الوصيفي' }));
+    drawer.open();
+
+    const request = httpMock.expectOne(`${aiBase}/v1/chat/welcome`);
+    expect(request.request.body.name).toBe('أحمد');
+    request.flush({
+      greeting: 'أهلاً أحمد، تحب نتكلم في إيه النهاردة؟',
+      suggestions: [{ title_ar: 'آكل إيه بعد التمرين؟', title_en: 'What should I eat after a workout?' }, 'فاضل لي كام مية؟'],
+    });
+
+    expect(drawer.greeting).toBe('أهلاً أحمد، تحب نتكلم في إيه النهاردة؟');
+    expect(drawer.chips).toEqual(['آكل إيه بعد التمرين؟', 'فاضل لي كام مية؟']);
+  });
+
+  it('welcomes the person in the app\'s own words when the service has no welcome', () => {
+    translation.setLanguage('ar');
+    localStorage.setItem('healthyLifeRegistration', JSON.stringify({ firstName: 'أحمد' }));
+    drawer.open();
+    httpMock.expectOne(`${aiBase}/v1/chat/welcome`).error(new ProgressEvent('error'));
+    httpMock.expectOne(`${aiBase}/v1/chat/topics`).error(new ProgressEvent('error'));
+
+    // Still a welcome with the name, and three questions to tap.
+    expect(drawer.greeting).toContain('أحمد');
+    expect(drawer.chips.length).toBe(3);
+    expect(drawer.chips[0]).toBe(translation.translate('chatSuggest1'));
+  });
+
+  it('falls back to the app\'s own greeting when the payload carries no words', () => {
+    drawer.open();
+    httpMock.expectOne(`${aiBase}/v1/chat/welcome`).flush({});
+    httpMock.expectOne(`${aiBase}/v1/chat/topics`).flush({ topics: ['فاضل كام مية؟'] });
+
+    expect(drawer.greeting).toBe(translation.translate('chatWelcome'));
+    expect(drawer.chips).toEqual(['فاضل كام مية؟']);
   });
 
   it('shows a typing state and then the reply', () => {

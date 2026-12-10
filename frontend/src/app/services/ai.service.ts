@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { AI_BASE, AI_BASE_CONFIGURED } from '../config/app-config';
 
@@ -436,6 +436,12 @@ export interface MedicineGuide {
   suggestions?: { id: string; title_ar: string; title_en: string }[];
 }
 
+/** What the coach opens a conversation with. */
+export interface ChatWelcome {
+  greeting: string;
+  suggestions: string[];
+}
+
 /**
  * Talks to the Python FastAPI AI service (AI_BASE, from config/app-config).
  *
@@ -547,6 +553,51 @@ export class AiService {
    */
   dailyPlan(request: DailyPlanRequest): Observable<DailyPlan> {
     return this.http.post<DailyPlan>(`${this.baseUrl}/v1/daily-plan`, request);
+  }
+
+  /**
+   * The greeting the coach opens with, plus questions worth tapping.
+   *
+   * The service's payload is still settling, so the reply is read tolerantly:
+   * a plain `greeting`, or `greeting_en` / `greeting_ar`, and suggestions as
+   * strings or as objects carrying `title_en` / `title_ar`. Anything missing
+   * comes back empty and the drawer uses its own words instead.
+   */
+  welcome(name: string, lang: 'ar' | 'en'): Observable<ChatWelcome> {
+    return this.http
+      .post<unknown>(`${this.baseUrl}/v1/chat/welcome`, { name, lang })
+      .pipe(map((payload) => this.readWelcome(payload, lang)));
+  }
+
+  private readWelcome(payload: unknown, lang: 'ar' | 'en'): ChatWelcome {
+    const record = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+    const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+    const preferred = lang === 'ar'
+      ? [record['greeting_ar'], record['message_ar'], record['greeting'], record['message'], record['welcome']]
+      : [record['greeting_en'], record['message_en'], record['greeting'], record['message'], record['welcome']];
+    const greeting = preferred.map(text).find((value) => value.length > 0) ?? '';
+
+    const raw = record['suggestions'] ?? record['questions'] ?? record['suggested_questions'];
+    const suggestions = (Array.isArray(raw) ? raw : [])
+      .map((item) => {
+        if (typeof item === 'string') {
+          return item.trim();
+        }
+
+        if (!item || typeof item !== 'object') {
+          return '';
+        }
+
+        const entry = item as Record<string, unknown>;
+        const arabic = text(entry['title_ar']) || text(entry['question_ar']);
+        const english = text(entry['title_en']) || text(entry['question_en']);
+
+        return lang === 'ar' ? arabic || english : english || arabic;
+      })
+      .filter((item) => item.length > 0)
+      .slice(0, 3);
+
+    return { greeting, suggestions };
   }
 
   /** Suggestion chips for an empty conversation. */

@@ -50,8 +50,14 @@ export class ChatDrawer implements OnDestroy {
   blocked = false;
   errorKey = '';
 
+  /** The coach's opening line, in the language the drawer is showing. */
+  welcomeGreeting = '';
+  /** Questions worth tapping, from the service or the app's own words. */
+  private welcomeSuggestions: string[] = [];
+
   private pending: Subscription | null = null;
   private topicsLoaded = false;
+  private welcomeLang: 'ar' | 'en' | null = null;
 
   /** Nothing to talk to when no AI service is configured. */
   get aiReady(): boolean {
@@ -62,6 +68,116 @@ export class ChatDrawer implements OnDestroy {
     return this.translation.translate(key);
   }
 
+  /**
+   * The chips under the greeting: the service's questions first, then the
+   * topic list the drawer already asked for, then the app's own three.
+   */
+  get chips(): string[] {
+    if (this.welcomeSuggestions.length) {
+      return this.welcomeSuggestions;
+    }
+
+    if (this.topics.length) {
+      return this.topics.slice(0, 3);
+    }
+
+    return ['chatSuggest1', 'chatSuggest2', 'chatSuggest3'].map((key) => this.t(key));
+  }
+
+  /** The greeting the drawer shows before anything is asked. */
+  get greeting(): string {
+    return this.welcomeGreeting || this.t('chatEmpty');
+  }
+
+  /**
+   * The signed-in person's first name, from what the app already saved.
+   *
+   * The profile page keeps the server's full name in healthyLifeRegistration,
+   * so the first word of that is the name. A login handle that is an email
+   * address is not a name, so it is skipped instead of being shown.
+   */
+  private firstName(): string {
+    const read = (key: string): Record<string, unknown> | null => {
+      try {
+        const raw = localStorage.getItem(key);
+
+        return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const registration = read('healthyLifeRegistration');
+    const fromRegistration = String(registration?.['firstName'] ?? '').trim();
+
+    if (fromRegistration) {
+      return fromRegistration.split(/\s+/)[0];
+    }
+
+    const profile = read('healthyLifeProfile');
+    const fromProfile = String(profile?.['firstName'] ?? '').trim();
+
+    if (fromProfile) {
+      return fromProfile.split(/\s+/)[0];
+    }
+
+    const handle = String(read('healthyLifeAuth')?.['userName'] ?? '').trim();
+
+    return handle && !handle.includes('@') ? handle.split(/\s+/)[0] : '';
+  }
+
+  /**
+   * Fills the greeting from the service, and never leaves the drawer blank.
+   *
+   * A missing endpoint, a failed call or a payload without words all end in the
+   * app's own greeting, so the first thing the person sees is still a welcome
+   * with their name and three questions they can tap.
+   */
+  private loadWelcome(): void {
+    const lang = this.translation.language();
+
+    if (this.welcomeLang === lang && this.welcomeGreeting) {
+      return;
+    }
+
+    this.welcomeLang = lang;
+    const name = this.firstName();
+    this.welcomeGreeting = this.localGreeting(name);
+
+    if (!this.aiReady) {
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.ai.welcome(name, lang).subscribe({
+      next: (welcome) => {
+        if (welcome.greeting) {
+          this.welcomeGreeting = welcome.greeting;
+        }
+
+        this.welcomeSuggestions = welcome.suggestions;
+
+        if (!this.welcomeSuggestions.length) {
+          this.loadTopics();
+        }
+
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        // The app's own words are already showing; the chips come from the
+        // topic list it was already asking for.
+        this.loadTopics();
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  private localGreeting(name: string): string {
+    return name
+      ? this.t('chatWelcomeName').replace('{name}', name)
+      : this.t('chatWelcome');
+  }
+
   toggle(): void {
     this.isOpen ? this.close() : this.open();
   }
@@ -69,7 +185,7 @@ export class ChatDrawer implements OnDestroy {
   open(): void {
     this.isOpen = true;
     this.errorKey = '';
-    this.loadTopics();
+    this.loadWelcome();
     this.cdr.markForCheck();
     this.scrollToEnd();
   }
