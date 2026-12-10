@@ -66,6 +66,32 @@ describe('ChatDrawer', () => {
     request.flush({ greeting: 'Hi Ahmed!', suggestions: ['One', 'Two'] });
   });
 
+  it('uses the service spelling of the name inside its own greeting', () => {
+    translation.setLanguage('ar');
+    localStorage.setItem('healthyLifeRegistration', JSON.stringify({ firstName: 'Ahmed' }));
+    drawer.open();
+
+    httpMock.expectOne(`${aiBase}/v1/chat/welcome`).flush({
+      greeting: 'إزيك يا Ahmed! أنا الكوتش بتاعك في Healthy Life.',
+      suggestions: ['الكشري كام سعرة؟'],
+      name: 'أحمد',
+      lang: 'ar',
+    });
+
+    expect(drawer.greeting).toBe('إزيك يا أحمد! أنا الكوتش بتاعك في Healthy Life.');
+    expect(drawer.chips).toEqual(['الكشري كام سعرة؟']);
+  });
+
+  it('uses the service spelling of the name in the local greeting too', () => {
+    translation.setLanguage('ar');
+    localStorage.setItem('healthyLifeRegistration', JSON.stringify({ firstName: 'Ahmed' }));
+    drawer.open();
+
+    httpMock.expectOne(`${aiBase}/v1/chat/welcome`).flush({ suggestions: ['الكشري كام سعرة؟'], name: 'أحمد' });
+
+    expect(drawer.greeting).toContain('أحمد');
+  });
+
   it('welcomes the person in the app\'s own words when the service has no welcome', () => {
     translation.setLanguage('ar');
     localStorage.setItem('healthyLifeRegistration', JSON.stringify({ firstName: 'أحمد' }));

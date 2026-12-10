@@ -53,6 +53,8 @@ export class ChatDrawer implements OnDestroy {
   welcomeGreeting = '';
   /** Questions worth tapping, from the service or the app's own words. */
   private welcomeSuggestions: string[] = [];
+  /** The name the service wrote back, when it sent one. */
+  private welcomeName = '';
 
   private pending: Subscription | null = null;
   private welcomeLang: 'ar' | 'en' | null = null;
@@ -160,8 +162,14 @@ export class ChatDrawer implements OnDestroy {
 
     this.ai.welcome(name, lang).subscribe({
       next: (welcome) => {
+        // The service may spell the name in the language of the greeting, so
+        // its own spelling wins over the one stored on this device.
+        this.welcomeName = welcome.name || name;
+
         if (welcome.greeting) {
-          this.welcomeGreeting = welcome.greeting;
+          this.welcomeGreeting = this.withServiceName(welcome.greeting, name, this.welcomeName);
+        } else {
+          this.welcomeGreeting = this.localGreeting(this.welcomeName);
         }
 
         this.welcomeSuggestions = welcome.suggestions;
@@ -172,6 +180,23 @@ export class ChatDrawer implements OnDestroy {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  /**
+   * Puts the service's spelling of the name into the sentence it sent.
+   *
+   * The service builds the greeting with the name the app gave it, so an Arabic
+   * greeting would otherwise read "إزيك يا Ahmed". Only the name is swapped,
+   * and only as a whole word, so the rest of the sentence is left alone.
+   */
+  private withServiceName(greeting: string, sentName: string, serviceName: string): string {
+    if (!sentName || !serviceName || sentName === serviceName) {
+      return greeting;
+    }
+
+    const escaped = sentName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    return greeting.replace(new RegExp(`\\b${escaped}\\b`, 'gi'), serviceName);
   }
 
   private localGreeting(name: string): string {

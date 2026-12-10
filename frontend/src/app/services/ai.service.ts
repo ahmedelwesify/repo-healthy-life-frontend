@@ -441,6 +441,8 @@ export interface MedicineGuide {
 export interface ChatWelcome {
   greeting: string;
   suggestions: string[];
+  /** The service's own spelling of the name, when it sends one. */
+  name: string;
 }
 
 /**
@@ -612,7 +614,7 @@ export class AiService {
       .filter((item) => item.length > 0)
       .slice(0, 3);
 
-    return { greeting, suggestions };
+    return { greeting, suggestions, name: text(record['name']) };
   }
 
   /** Suggestion chips for an empty conversation. */
