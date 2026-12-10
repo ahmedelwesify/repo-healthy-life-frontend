@@ -60,6 +60,7 @@ export const en: Record<string, string> = {
       fpTitle: 'Forgot Your Password?',
       fpSub: 'Enter your email address and we\'ll help you reset your password.',
       fpVerifyTitle: 'Verify Your Email',
+      verifyCodeSentTo: 'Enter the verification code sent to',
       fpSentTo: 'If an account exists for this email, a verification code was sent. Enter it below.',
       fpCode: 'Verification Code',
       fpVerifyBtn: 'Verify Code',

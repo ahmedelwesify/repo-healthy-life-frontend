@@ -60,6 +60,7 @@ export const ar: Record<string, string> = {
       fpTitle: 'نسيت كلمة المرور؟',
       fpSub: 'أدخل بريدك الإلكتروني وسنساعدك في إعادة تعيين كلمة المرور.',
       fpVerifyTitle: 'تأكيد بريدك الإلكتروني',
+      verifyCodeSentTo: 'أدخل رمز التحقق المرسل إلى',
       fpSentTo: 'لو فيه حساب بالبريد ده، اتبعتلك رمز تحقق. اكتبه تحت.',
       fpCode: 'رمز التحقق',
       fpVerifyBtn: 'تأكيد الرمز',

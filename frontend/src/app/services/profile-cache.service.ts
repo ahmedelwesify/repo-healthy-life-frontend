@@ -27,8 +27,12 @@ export class ProfileCacheService {
   private readonly auth = inject(AuthService);
   private readonly apiBase = API_BASE;
 
-  private loaded = false;
+  private loadedFor = '';
   private inFlight: Promise<boolean> | null = null;
+
+  private userId(): string {
+    return this.auth.currentUser()?.userId ?? '';
+  }
 
   /** True when the cache holds a profile with the fields the pages need. */
   hasProfile(): boolean {
@@ -40,7 +44,7 @@ export class ProfileCacheService {
    * profile is cached, false when the read failed or the payload was unusable.
    */
   async ensure(): Promise<boolean> {
-    if (this.hasProfile() && this.loaded) {
+    if (this.hasProfile() && this.loadedFor === this.userId()) {
       return true;
     }
 
@@ -122,7 +126,7 @@ export class ProfileCacheService {
       waterGoal,
     });
 
-    this.loaded = true;
+    this.loadedFor = this.userId();
     return true;
   }
 

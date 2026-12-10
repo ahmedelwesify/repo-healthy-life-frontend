@@ -175,7 +175,7 @@ describe('Sleep calculations', () => {
     expect(component.totalRecords).toBe(1);
     expect(component.averageDuration).toBe(8);
     expect(component.goalProgress).toBe(100);
-    expect(component.goalStatus).toBe('WithinRange');
+    expect(component.goalStatus).toBe('Within the recommended range');
     expect(component.weeklyAverage).toBe(8);
     expect(component.weeklyData).toHaveLength(7);
     expect(component.weeklyData.find(day => day.date === '2026-12-05')?.hours).toBe(8);

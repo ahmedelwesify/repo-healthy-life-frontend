@@ -417,9 +417,9 @@ export class Sleep implements OnInit {
   }
 
   get goalStatus(): string {
-    const serverStatus = this.summary.status;
-    if (serverStatus === 'NoData') return this.t('sleepNoData');
-    if (serverStatus) return serverStatus;
+    // The backend's own status word is English only and can disagree with the
+    // numbers on screen, so only its "no data" case is used; the rest is worked out here.
+    if (this.summary.status === 'NoData') return this.t('sleepNoData');
     if (!this.records.length) return this.t('sleepStartTracking');
 
     // Use the personal Profile goal, with a one-hour tolerance.

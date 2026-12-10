@@ -41,9 +41,18 @@ export class DailyMetricsService {
 
   private snapshot: DailyMetricsSnapshot | null = null;
   private inFlight: Promise<DailyMetricsSnapshot> | null = null;
+  /** Whose numbers the cached snapshot holds, so a new sign-in never reuses them. */
+  private snapshotUser = '';
 
   /** Loads the snapshot once and reuses it until `force` is set. */
   load(force = false): Promise<DailyMetricsSnapshot> {
+    const userId = this.auth.currentUser()?.userId ?? '';
+    if (userId !== this.snapshotUser) {
+      this.snapshot = null;
+      this.inFlight = null;
+      this.snapshotUser = userId;
+    }
+
     if (!force && this.snapshot) {
       return Promise.resolve(this.snapshot);
     }
@@ -61,9 +70,12 @@ export class DailyMetricsService {
     }
 
     if (!this.inFlight) {
+      const requestedFor = userId;
       this.inFlight = this.fetchAll().then((snapshot) => {
-        this.snapshot = snapshot;
-        this.inFlight = null;
+        if (requestedFor === this.snapshotUser) {
+          this.snapshot = snapshot;
+          this.inFlight = null;
+        }
         return snapshot;
       });
     }
