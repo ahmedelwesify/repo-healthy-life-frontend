@@ -186,6 +186,15 @@
           </div>
           <a class="empty-state-link" routerLink="/nutrition">{{ t('anaLogMeal') }}</a>
         </div>
+      } @else if (summary.daysWithMeals === 1) {
+        <div class="empty-state">
+          <span class="empty-state-icon" aria-hidden="true"><hl-icon name="apple" /></span>
+          <div class="empty-state-copy">
+            <strong>{{ t('anaNotEnough') }}</strong>
+            <p>{{ t('anaNotEnoughSub') }}</p>
+          </div>
+          <a class="empty-state-link" routerLink="/nutrition">{{ t('anaLogMeal') }}</a>
+        </div>
       } @else {
         <svg
           class="line-chart"

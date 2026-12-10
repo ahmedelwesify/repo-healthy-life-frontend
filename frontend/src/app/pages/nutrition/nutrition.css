@@ -1278,3 +1278,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 .barcode-day { margin: 12px 0 0; font-size: 12px; color: var(--hl-muted); }
 .barcode-note { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: var(--hl-muted); }
 .barcode-source { margin: 4px 0 0; font-size: 11px; color: var(--hl-muted); }
+
+/* Phones: larger tap targets, same look. */
+@media (max-width: 640px) {
+  .remove-button { min-width: 38px; min-height: 38px; }
+}

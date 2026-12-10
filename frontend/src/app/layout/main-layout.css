@@ -471,3 +471,11 @@
     transition: none !important;
   }
 }
+/* Phones: the menu button steps aside while the page is scrolled down, and returns on scroll up. */
+@media (max-width: 880px) {
+  :host-context(html.hl-scrolling-down) .mobile-menu-button {
+    opacity: 0;
+    transform: translateY(-16px);
+    pointer-events: none;
+  }
+}

@@ -2216,3 +2216,9 @@
 /* One icon badge per card, in the same corner on every page. */
 .stat-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
 .stat-card, .content-card, .overview-card { position: relative; }
+
+/* Phones: larger tap targets, same look. */
+@media (max-width: 640px) {
+  .delete-button,
+  .toggle-button { min-height: 38px; }
+}

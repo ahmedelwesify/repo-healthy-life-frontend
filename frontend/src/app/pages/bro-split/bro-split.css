@@ -771,3 +771,8 @@
     transform: scale(1.03);
   }
 }
+
+/* Phones: larger tap targets, same look. */
+@media (max-width: 640px) {
+  .reset-day { min-height: 34px; padding-inline: 12px; }
+}

@@ -113,16 +113,25 @@
      the other and neither sits over the sheet. */
   .plan-fab {
     inset-block-start: auto;
-    inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px));
-    inset-inline-end: 20px;
+    inset-block-end: calc(66px + env(safe-area-inset-bottom, 0px));
+    inset-inline-end: 12px;
+    width: 46px;
+    height: 46px;
     transform: none;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  :host-context(html.hl-scrolling-down) .plan-fab {
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
   }
 
   .plan-fab.open { opacity: 0; pointer-events: none; }
 
   .plan-panel {
     inset-block-start: auto;
-    inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px));
+    inset-block-end: calc(66px + env(safe-area-inset-bottom, 0px));
     inset-inline: 8px;
     transform: none;
     width: auto;

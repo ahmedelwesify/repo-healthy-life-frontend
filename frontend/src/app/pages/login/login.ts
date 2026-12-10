@@ -47,7 +47,11 @@ export class Login {
 
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
-      this.errorMessage.set(this.t('authLoginMissing'));
+      const { email, password } = this.loginForm.controls;
+      // Both fields empty: the one sentence. Otherwise each field says what is wrong.
+      if (email.hasError('required') && password.hasError('required')) {
+        this.errorMessage.set(this.t('authLoginMissing'));
+      }
       return;
     }
 

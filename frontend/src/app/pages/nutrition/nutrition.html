@@ -34,11 +34,11 @@
         <div class="profile-summary">
           <div class="profile-item">
             <span>{{ t('nutritionCurrentWeight') }}</span>
-            <strong><bdi dir="ltr">{{ weight | number:'1.0-1' }} kg</bdi></strong>
+            <strong><bdi dir="auto">{{ weight | number:'1.0-1' }} {{ t('unitKg') }}</bdi></strong>
           </div>
           <div class="profile-item">
             <span>{{ t('nutritionHeight') }}</span>
-            <strong><bdi dir="ltr">{{ height | number:'1.0-0' }} cm</bdi></strong>
+            <strong><bdi dir="auto">{{ height | number:'1.0-0' }} {{ t('unitCm') }}</bdi></strong>
           </div>
           <div class="profile-item">
             <span>{{ t('nutritionActivityLevel') }}</span>
@@ -61,25 +61,25 @@
         <div class="target-grid">
           <article class="target-card calorie-target">
             <div class="target-card-top"><span class="target-icon"><hl-icon name="flame" /></span><span class="target-caption">{{ t('nutritionDailyCalories') }}</span></div>
-            <strong><bdi dir="ltr">{{ dailyTarget | number:'1.0-0' }} <small>kcal</small></bdi></strong>
+            <strong><bdi dir="auto">{{ dailyTarget | number:'1.0-0' }} <small>{{ t('unitKcal') }}</small></bdi></strong>
             <div class="progress-track"><span [style.width.%]="dailyTarget > 0 ? Math.min(100, totalCalories / dailyTarget * 100) : 0"></span></div>
             <p>{{ dailyConsumedCalories | number:'1.0-0' }} {{ t('nutritionKcalConsumed') }}</p>
           </article>
           <article class="target-card protein-target">
             <div class="target-card-top"><span class="target-icon"><hl-icon name="dumbbell" /></span><span class="target-caption">{{ t('nutritionProteinLabel') }}</span></div>
-            <strong><bdi dir="ltr">{{ proteinTarget | number:'1.0-0' }} <small>g</small></bdi></strong>
+            <strong><bdi dir="auto">{{ proteinTarget | number:'1.0-0' }} <small>{{ t('unitG') }}</small></bdi></strong>
             <div class="progress-track"><span [style.width.%]="proteinTarget > 0 ? Math.min(100, dailyConsumedProtein / proteinTarget * 100) : 0"></span></div>
             <p>{{ dailyConsumedProtein | number:'1.0-1' }} {{ t('nutritionGramsConsumed') }}</p>
           </article>
           <article class="target-card carbs-target">
             <div class="target-card-top"><span class="target-icon"><hl-icon name="leaf" /></span><span class="target-caption">{{ t('nutritionCarbsLabel') }}</span></div>
-            <strong><bdi dir="ltr">{{ carbsTarget | number:'1.0-0' }} <small>g</small></bdi></strong>
+            <strong><bdi dir="auto">{{ carbsTarget | number:'1.0-0' }} <small>{{ t('unitG') }}</small></bdi></strong>
             <div class="progress-track"><span [style.width.%]="carbsTarget > 0 ? Math.min(100, dailyConsumedCarbs / carbsTarget * 100) : 0"></span></div>
             <p>{{ dailyConsumedCarbs | number:'1.0-1' }} {{ t('nutritionGramsConsumed') }}</p>
           </article>
           <article class="target-card fat-target">
             <div class="target-card-top"><span class="target-icon"><hl-icon name="apple" /></span><span class="target-caption">{{ t('nutritionFatLabel') }}</span></div>
-            <strong><bdi dir="ltr">{{ fatTarget | number:'1.0-0' }} <small>g</small></bdi></strong>
+            <strong><bdi dir="auto">{{ fatTarget | number:'1.0-0' }} <small>{{ t('unitG') }}</small></bdi></strong>
             <div class="progress-track"><span [style.width.%]="fatTarget > 0 ? Math.min(100, dailyConsumedFat / fatTarget * 100) : 0"></span></div>
             <p>{{ dailyConsumedFat | number:'1.0-1' }} {{ t('nutritionGramsConsumed') }}</p>
           </article>
@@ -100,19 +100,19 @@
       <article class="summary-card">
         <div class="summary-icon"><hl-icon name="dumbbell" [size]="16" /></div>
         <p>{{ t('nutritionProtein') }}</p>
-        <h3><bdi dir="ltr">{{ totalProtein | number:'1.0-1' }} g</bdi></h3>
+        <h3><bdi dir="auto">{{ totalProtein | number:'1.0-1' }} {{ t('unitG') }}</bdi></h3>
         <span>{{ t('nutritionLoggedTotal') }}</span>
       </article>
       <article class="summary-card">
         <div class="summary-icon"><hl-icon name="leaf" [size]="16" /></div>
         <p>{{ t('nutritionCarbs') }}</p>
-        <h3><bdi dir="ltr">{{ totalCarbs | number:'1.0-1' }} g</bdi></h3>
+        <h3><bdi dir="auto">{{ totalCarbs | number:'1.0-1' }} {{ t('unitG') }}</bdi></h3>
         <span>{{ t('nutritionLoggedTotal') }}</span>
       </article>
       <article class="summary-card">
         <div class="summary-icon"><hl-icon name="apple" [size]="16" /></div>
         <p>{{ t('nutritionFat') }}</p>
-        <h3><bdi dir="ltr">{{ totalFat | number:'1.0-1' }} g</bdi></h3>
+        <h3><bdi dir="auto">{{ totalFat | number:'1.0-1' }} {{ t('unitG') }}</bdi></h3>
         <span>{{ t('nutritionLoggedTotal') }}</span>
       </article>
     </section>
@@ -166,7 +166,7 @@
           <span class="food-option-details">
             <strong>{{ food.name }}</strong>
             <span>{{ food.brand || t('nutritionFoodProduct') }}</span>
-            <span class="food-macros food-figures" dir="ltr">{{ food.nutrients.calories | number:'1.0-0' }} kcal · P {{ food.nutrients.protein | number:'1.0-1' }} g · C {{ food.nutrients.carbs | number:'1.0-1' }} g</span>
+            <span class="food-macros food-figures" dir="ltr">{{ food.nutrients.calories | number:'1.0-0' }} {{ t('unitKcal') }} · P {{ food.nutrients.protein | number:'1.0-1' }} {{ t('unitG') }} · C {{ food.nutrients.carbs | number:'1.0-1' }} {{ t('unitG') }}</span>
           </span>
           <span class="select-indicator" aria-hidden="true">{{ selectedFood?.id === food.id ? '✓' : '+' }}</span>
         </button>
@@ -327,7 +327,7 @@
             <label for="foodQuantity">{{ t('nutritionPortionAmount') }}</label>
             <input id="foodQuantity" name="foodQuantity" type="number" min="1" max="10000" step="1" [ngModel]="quantity" (ngModelChange)="setQuantity($event)">
             <div class="quantity-buttons">
-              <button type="button" *ngFor="let amount of quickQuantities; trackBy: trackByIdentity" (click)="setQuantity(amount)"><bdi dir="ltr">{{ amount }} g</bdi></button>
+              <button type="button" *ngFor="let amount of quickQuantities; trackBy: trackByIdentity" (click)="setQuantity(amount)"><bdi dir="auto">{{ amount }} {{ t('unitG') }}</bdi></button>
             </div>
             <span class="validation-message" *ngIf="!validQuantity">{{ t('nutritionAmountValidation') }}</span>
           </div>
@@ -336,15 +336,15 @@
             <select id="mealType" name="mealType" [(ngModel)]="selectedMeal">
               <option *ngFor="let meal of meals; trackBy: trackByIdentity" [ngValue]="meal">{{ meal }}</option>
             </select>
-            <p class="portion-label">{{ t('nutritionCalculatedFor') }} <strong><bdi dir="ltr">{{ validQuantity ? quantity : 0 }} g</bdi></strong>.</p>
+            <p class="portion-label">{{ t('nutritionCalculatedFor') }} <strong><bdi dir="auto">{{ validQuantity ? quantity : 0 }} {{ t('unitG') }}</bdi></strong>.</p>
           </div>
         </div>
 
         <div class="calculation-results">
-          <div class="result-item"><span>{{ t('nutritionCalories') }}</span><strong><bdi dir="ltr">{{ calories | number:'1.0-0' }} kcal</bdi></strong></div>
-          <div class="result-item"><span>{{ t('nutritionProtein') }}</span><strong><bdi dir="ltr">{{ protein | number:'1.0-1' }} g</bdi></strong></div>
-          <div class="result-item"><span>{{ t('nutritionCarbs') }}</span><strong><bdi dir="ltr">{{ carbs | number:'1.0-1' }} g</bdi></strong></div>
-          <div class="result-item"><span>{{ t('nutritionFat') }}</span><strong><bdi dir="ltr">{{ fat | number:'1.0-1' }} g</bdi></strong></div>
+          <div class="result-item"><span>{{ t('nutritionCalories') }}</span><strong><bdi dir="auto">{{ calories | number:'1.0-0' }} {{ t('unitKcal') }}</bdi></strong></div>
+          <div class="result-item"><span>{{ t('nutritionProtein') }}</span><strong><bdi dir="auto">{{ protein | number:'1.0-1' }} {{ t('unitG') }}</bdi></strong></div>
+          <div class="result-item"><span>{{ t('nutritionCarbs') }}</span><strong><bdi dir="auto">{{ carbs | number:'1.0-1' }} {{ t('unitG') }}</bdi></strong></div>
+          <div class="result-item"><span>{{ t('nutritionFat') }}</span><strong><bdi dir="auto">{{ fat | number:'1.0-1' }} {{ t('unitG') }}</bdi></strong></div>
           <div class="result-item"><span>{{ t('nutritionFiber') }}</span><strong>{{ fiber === null ? 'N/A' : (fiber | number:'1.0-1') + ' g' }}</strong></div>
           <div class="result-item"><span>{{ t('nutritionSugar') }}</span><strong>{{ sugar === null ? 'N/A' : (sugar | number:'1.0-1') + ' g' }}</strong></div>
         </div>
@@ -477,11 +477,11 @@
                     <option *ngFor="let food of availableFoods; trackBy: trackByIdentity" [value]="food.name">{{ foodLabel(food.name) }}</option>
                   </select>
                 </td>
-                <td><input class="quantity-input" type="number" min="1" max="3000" [ngModel]="meal.quantity" (ngModelChange)="updateQuantity(meal.id, $event)" [attr.aria-label]="t('nutritionQuantityFor') + foodLabel(meal.food)"> g</td>
-                <td><bdi dir="ltr">{{ meal.calories | number:'1.0-0' }} kcal</bdi></td>
-                <td><bdi dir="ltr">{{ meal.protein | number:'1.0-1' }} g</bdi></td>
-                <td><bdi dir="ltr">{{ meal.carbs | number:'1.0-1' }} g</bdi></td>
-                <td><bdi dir="ltr">{{ meal.fat | number:'1.0-1' }} g</bdi></td>
+                <td><input class="quantity-input" type="number" min="1" max="3000" [ngModel]="meal.quantity" (ngModelChange)="updateQuantity(meal.id, $event)" [attr.aria-label]="t('nutritionQuantityFor') + foodLabel(meal.food)"> {{ t('unitG') }}</td>
+                <td><bdi dir="auto">{{ meal.calories | number:'1.0-0' }} {{ t('unitKcal') }}</bdi></td>
+                <td><bdi dir="auto">{{ meal.protein | number:'1.0-1' }} {{ t('unitG') }}</bdi></td>
+                <td><bdi dir="auto">{{ meal.carbs | number:'1.0-1' }} {{ t('unitG') }}</bdi></td>
+                <td><bdi dir="auto">{{ meal.fat | number:'1.0-1' }} {{ t('unitG') }}</bdi></td>
               </tr>
             </ng-container>
           </tbody>
@@ -503,14 +503,14 @@
 
       <div class="meal-group" *ngFor="let meal of meals; trackBy: trackByIdentity">
         <ng-container *ngIf="foodsByMeal[meal].length > 0">
-          <div class="meal-group-header"><h3>{{ mealLabel(meal) }}</h3><span class="food-figures" dir="ltr">{{ mealCalories(meal) | number:'1.0-0' }} kcal</span></div>
+          <div class="meal-group-header"><h3>{{ mealLabel(meal) }}</h3><span class="food-figures" dir="ltr">{{ mealCalories(meal) | number:'1.0-0' }} {{ t('unitKcal') }}</span></div>
           <article class="logged-food-item" *ngFor="let food of foodsByMeal[meal]; trackBy: trackByIdentity">
             <img *ngIf="food.image" class="logged-food-icon logged-food-image" [src]="food.image" [alt]="food.name" loading="lazy">
             <span *ngIf="!food.image" class="logged-food-icon" aria-hidden="true"><hl-icon name="apple" /></span>
             <div class="logged-food-details">
               <strong>{{ food.name }}</strong>
-              <span class="food-figures" dir="ltr">{{ food.quantity | number:'1.0-0' }} g · {{ food.nutrients.calories | number:'1.0-0' }} kcal</span>
-              <span class="food-figures" dir="ltr">P {{ food.nutrients.protein | number:'1.0-1' }} g · C {{ food.nutrients.carbs | number:'1.0-1' }} g · F {{ food.nutrients.fat | number:'1.0-1' }} g</span>
+              <span class="food-figures" dir="ltr">{{ food.quantity | number:'1.0-0' }} {{ t('unitG') }} · {{ food.nutrients.calories | number:'1.0-0' }} {{ t('unitKcal') }}</span>
+              <span class="food-figures" dir="ltr">P {{ food.nutrients.protein | number:'1.0-1' }} {{ t('unitG') }} · C {{ food.nutrients.carbs | number:'1.0-1' }} {{ t('unitG') }} · F {{ food.nutrients.fat | number:'1.0-1' }} {{ t('unitG') }}</span>
             </div>
             <button type="button" class="remove-button" (click)="deleteFood(food.id)" [attr.aria-label]="t('nutritionRemove') + foodLabel(food.name)"><hl-icon name="close" [size]="16" /></button>
           </article>

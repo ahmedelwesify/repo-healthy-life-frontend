@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, map, tap, throwError } from 'rxjs';
 
 import { API_BASE } from '../config/app-config';
-import { adoptUserData } from './user-data';
+import { adoptUserData, parkUserData } from './user-data';
 
 /**
  * The backend wraps every response in this envelope
@@ -362,6 +362,7 @@ export class AuthService {
   /** Forgets the session in memory and in the browser. */
   logout(): void {
     this.user.set(null);
+    parkUserData();
 
     try {
       localStorage.removeItem(AuthService.STORAGE_KEY);

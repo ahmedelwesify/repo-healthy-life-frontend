@@ -75,8 +75,9 @@ export class MedicineGuideCard {
     return this.translation.language() === 'ar' ? ar : en;
   }
 
-  useChip(chip: { query: string }): void {
-    this.query = chip.query;
+  useChip(chip: { query: string; key?: string }): void {
+    // The chip's search words are Arabic; in the English UI the field gets the English label.
+    this.query = this.translation.language() === 'ar' || !chip.key ? chip.query : this.t(chip.key);
     this.search();
   }
 

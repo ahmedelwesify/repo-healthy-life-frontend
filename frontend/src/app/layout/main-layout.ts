@@ -1,5 +1,5 @@
 import { HlIcon } from '../shared/hl-icon';
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 
 import {
 RouterOutlet,
@@ -33,5 +33,19 @@ this.isSidebarOpen = !this.isSidebarOpen;
 
 closeSidebar(): void {
 this.isSidebarOpen = false;
+}
+
+private lastScrollY = 0;
+
+/** Marks the page as scrolling down so phone-only CSS can move the floating buttons aside. */
+@HostListener('window:scroll')
+onWindowScroll(): void {
+const y = window.scrollY;
+const delta = y - this.lastScrollY;
+if (Math.abs(delta) < 8) {
+return;
+}
+document.documentElement.classList.toggle('hl-scrolling-down', delta > 0 && y > 80 && !this.isSidebarOpen);
+this.lastScrollY = y;
 }
 }

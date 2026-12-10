@@ -541,6 +541,12 @@ export class Sleep implements OnInit {
     }
 
     const recordId = this.editingId;
+
+    // Saving over a night that already has a record: say so before replacing it.
+    if (recordId !== null && !window.confirm(this.t('sleepConfirmReplace'))) {
+      return;
+    }
+
     const apiQuality = QUALITY_TO_API[this.sleepQuality];
     if (!apiQuality) {
       this.formError = this.t('sleepErrorRequired');

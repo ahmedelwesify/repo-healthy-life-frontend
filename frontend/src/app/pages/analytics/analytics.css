@@ -966,3 +966,8 @@
 /* One icon badge per card, in the same corner on every page. */
 .kpi-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
 .kpi-card, .analytics-panel { position: relative; }
+
+/* Phones: larger tap targets, same look. */
+@media (max-width: 640px) {
+  .empty-state-link { min-height: 38px; display: inline-flex; align-items: center; }
+}

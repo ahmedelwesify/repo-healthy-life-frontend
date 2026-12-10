@@ -29,6 +29,11 @@
           formControlName="email"
           required
         />
+        @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+          <small class="field-error" role="alert">
+            {{ loginForm.controls.email.hasError('required') ? t('regEmailReq') : t('regEmailInvalid') }}
+          </small>
+        }
       </div>
 
       <!-- Password -->
@@ -93,6 +98,9 @@
             </svg>
           </button>
         </div>
+        @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+          <small class="field-error" role="alert">{{ t('regPwReq') }}</small>
+        }
       </div>
 
       <!-- Remember Me -->

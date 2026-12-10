@@ -182,11 +182,24 @@
 
 /* On a phone the drawer becomes a bottom sheet so it covers less of the page. */
 @media (max-width: 640px) {
-  .chat-fab { inset-inline-end: 14px; }
+  /* Smaller and tucked into the corner so they cover less; they slide away while scrolling down. */
+  .chat-fab {
+    inset-inline-end: 12px;
+    inset-block-end: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: 46px;
+    height: 46px;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  :host-context(html.hl-scrolling-down) .chat-fab {
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+  }
 
   .chat-drawer {
     inset-inline: 8px;
-    inset-block-end: calc(76px + env(safe-area-inset-bottom, 0px));
+    inset-block-end: calc(66px + env(safe-area-inset-bottom, 0px));
     width: auto;
     max-height: 72vh;
   }

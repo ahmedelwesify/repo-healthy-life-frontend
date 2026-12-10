@@ -1321,3 +1321,8 @@ padding: 24px 20px;
    14px offset + 48px tile = 62px, plus 10px of air; the 42px mobile tile
    needs 52px, which this covers. */
 .settings-card .card-heading { padding-inline-end: 72px; }
+
+/* Phones: larger tap targets, same look. */
+@media (max-width: 640px) {
+  .settings-page .setting-select { min-height: 38px; }
+}

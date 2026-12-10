@@ -726,7 +726,7 @@
 }
 
 @media (max-width: 600px) {
-  .sleep-layout { padding: 0; }
+  .sleep-layout { padding: 0 16px; }
 
   .page-header {
     margin-bottom: 24px;

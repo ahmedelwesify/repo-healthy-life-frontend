@@ -108,3 +108,31 @@ export function adoptUserData(userId: string, claimExisting: boolean, email = ''
     // Storage blocked or full: the pages already cope with missing data.
   }
 }
+
+/**
+ * Signing out: the account's data goes back into its own parked copy, so the
+ * keys in use are empty until somebody signs in. Signing in again as the same
+ * account restores it.
+ */
+export function parkUserData(): void {
+  try {
+    const owner = localStorage.getItem(OWNER_KEY) || UNCLAIMED;
+    const parked: Record<string, string> = {};
+
+    for (const key of USER_DATA_KEYS) {
+      const value = localStorage.getItem(key);
+      if (value !== null) {
+        parked[key] = value;
+      }
+      localStorage.removeItem(key);
+    }
+
+    if (Object.keys(parked).length > 0) {
+      localStorage.setItem(STASH_PREFIX + owner, JSON.stringify(parked));
+    }
+
+    localStorage.removeItem(OWNER_KEY);
+  } catch {
+    // Storage blocked or full: nothing more can be done here.
+  }
+}

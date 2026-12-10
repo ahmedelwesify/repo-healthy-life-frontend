@@ -2483,3 +2483,9 @@
   line-height: 1.45;
   white-space: normal;
 }
+
+/* Phones: larger tap targets, same look. */
+@media (max-width: 640px) {
+  .metric-link,
+  .subtle-link { display: inline-flex; align-items: center; padding-block: 10px; margin-block: -10px; }
+}

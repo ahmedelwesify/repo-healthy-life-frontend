@@ -175,15 +175,6 @@ export class Register {
     this.registerForm.updateValueAndValidity();
 
     if (this.registerForm.invalid) {
-      // Field names only: the form holds an email, a phone number and two
-      // passwords, and none of that belongs in the browser console.
-      console.debug(
-        'Registration form has invalid fields:',
-        Object.entries(this.registerForm.controls)
-          .filter(([, control]) => control.invalid)
-          .map(([name]) => name)
-          .join(', ')
-      );
       return;
     }
 
