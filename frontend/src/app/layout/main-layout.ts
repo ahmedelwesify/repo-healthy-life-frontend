@@ -2,11 +2,13 @@ import { HlIcon } from '../shared/hl-icon';
 import { Component, HostListener, inject } from '@angular/core';
 
 import {
+Router,
 RouterOutlet,
 RouterLink,
 RouterLinkActive
 } from '@angular/router';
 
+import { AuthService } from '../services/auth.service';
 import { TranslationService } from '../services/translation.service';
 import { ChatDrawer } from '../components/chat-drawer/chat-drawer';
 import { PlanDrawer } from '../components/plan-drawer/plan-drawer';
@@ -25,6 +27,9 @@ export class MainLayout {
 
 readonly translation = inject(TranslationService);
 
+private readonly auth = inject(AuthService);
+private readonly router = inject(Router);
+
 isSidebarOpen = false;
 
 toggleSidebar(): void {
@@ -33,6 +38,18 @@ this.isSidebarOpen = !this.isSidebarOpen;
 
 closeSidebar(): void {
 this.isSidebarOpen = false;
+}
+
+/**
+ * Ends the session and returns to the sign-in page.
+ *
+ * Same order as the sign-out on My Profile: the stored JWT goes first, so no
+ * page can keep loading the previous user's data, then the route changes.
+ */
+signOut(): void {
+this.closeSidebar();
+this.auth.logout();
+void this.router.navigate(['/login']);
 }
 
 private lastScrollY = 0;

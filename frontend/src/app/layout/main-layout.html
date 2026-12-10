@@ -197,6 +197,17 @@
         <span>{{ translation.translate('settings') }}</span>
       </a>
 
+
+      <!-- Sign out: ends the session and returns to the sign-in page -->
+      <button
+        type="button"
+        class="nav-item nav-signout"
+        (click)="signOut()"
+      >
+        <span class="nav-icon" aria-hidden="true"><hl-icon name="logout" /></span>
+        <span>{{ translation.translate('signOut') }}</span>
+      </button>
+
     </div>
 
   </aside>

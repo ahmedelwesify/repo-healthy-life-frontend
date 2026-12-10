@@ -240,6 +240,7 @@ export const en: Record<string, string> = {
       progress: 'Progress',
       profile: 'My Profile',
       settings: 'Settings',
+      signOut: 'Sign out',
       mainNavigation: 'Main navigation',
       search: 'Search anything...',
       notifications: 'Notifications',

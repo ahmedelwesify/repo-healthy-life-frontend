@@ -117,6 +117,20 @@
   border-top: 1px solid rgb(255 255 255 / 10%);
 }
 
+/* Sign out is a button, not a link, so it needs the reset a link never did.
+   Every other rule of .nav-item applies to it unchanged. */
+
+button.nav-item {
+  width: 100%;
+
+  background: none;
+
+  font-family: inherit;
+  text-align: start;
+
+  cursor: pointer;
+}
+
 /* Navigation Item */
 
 .nav-item {
@@ -169,6 +183,23 @@
   color: #fff;
 
   font-weight: 750;
+}
+
+/* Sign out reads as a warning, never as the current page: red text and a red
+   wash on hover, while size, spacing, icon, radius and transition stay exactly
+   those of the rows above it. #ff8f8f is about 8:1 on the sidebar navy, so it
+   holds at 13px. */
+
+.nav-signout {
+  color: #ff8f8f;
+}
+
+.nav-signout:hover {
+  background: rgb(255 107 107 / 14%);
+
+  border-color: rgb(255 107 107 / 32%);
+
+  color: #ffb3b3;
 }
 
 /* Active Indicator */
@@ -264,6 +295,10 @@
 
 :host-context(html[data-theme='dark']) .nav-item:hover {
   background: rgb(255 255 255 / 9%);
+}
+
+:host-context(html[data-theme='dark']) .nav-signout:hover {
+  background: rgb(255 107 107 / 18%);
 }
 
 :host-context(html[data-theme='dark']) .nav-item.active {

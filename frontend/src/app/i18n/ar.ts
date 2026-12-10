@@ -240,6 +240,7 @@ export const ar: Record<string, string> = {
       progress: 'التقدم',
       profile: 'ملفي الشخصي',
       settings: 'الإعدادات',
+      signOut: 'تسجيل الخروج',
       mainNavigation: 'القائمة الرئيسية',
       search: 'ابحث عن أي شيء...',
       notifications: 'الإشعارات',
