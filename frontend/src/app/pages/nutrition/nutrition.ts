@@ -179,6 +179,16 @@ export class Nutrition implements OnInit, OnDestroy {
   readonly Math = Math;
   t(key: string): string { return this.translation.translate(key); }
 
+  /**
+   * The plan notice is written by the backend in Arabic only, so it is shown as
+   * sent in Arabic and replaced by the translated line in English instead of
+   * dropping Arabic text into an English page.
+   */
+  get displayPlanNotice(): string {
+    if (this.planNotice && this.translation.language() === 'ar') return this.planNotice;
+    return this.t('nutritionNotice');
+  }
+
   // Food search and daily log
   private readonly storageKey = 'healthy-life-nutrition-log-v1';
   private readonly planStorageKey = 'healthy-life-nutrition-plan-v1';

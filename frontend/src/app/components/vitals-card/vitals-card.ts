@@ -220,7 +220,25 @@ export class VitalsCard {
   }
 
   metricSummary(metric: VitalsMetric): string {
+    // Two readings saved on one day give the service no direction, and its note
+    // still asks for a second reading, which reads as if nothing was saved.
+    if (metric.direction === 'no_trend' && this.readings.length >= 2) {
+      return this.t('vitalsNeedDays');
+    }
     return this.pick(metric.summary_ar, metric.summary_en);
+  }
+
+  /**
+   * The service's headline repeats the first metric's summary word for word, so
+   * the page printed the same sentence twice. It is shown only when it adds
+   * something the metric cards do not already say.
+   */
+  headline(result: VitalsRead): string {
+    const text = this.pick(result.headline_ar, result.headline_en);
+    const repeated = (result.metrics ?? []).some(
+      (metric) => this.pick(metric.summary_ar, metric.summary_en) === text
+    );
+    return repeated ? '' : text;
   }
 
   metricLabel(metric: VitalsMetric): string {

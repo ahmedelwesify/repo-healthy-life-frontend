@@ -126,7 +126,7 @@
 
   <!-- The read -->
   <div class="read-result" *ngIf="read as result">
-    <p class="headline">{{ pick(result.headline_ar, result.headline_en) }}</p>
+    <p class="headline" *ngIf="headline(result)">{{ headline(result) }}</p>
 
     <p class="urgent" *ngIf="result.needs_doctor_now" role="alert">
       <span aria-hidden="true"><hl-icon name="warning" [size]="16" /></span>

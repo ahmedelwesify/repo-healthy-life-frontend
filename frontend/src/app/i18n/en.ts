@@ -1473,6 +1473,7 @@ export const en: Record<string, string> = {
       vitalsReading: 'Reading…',
       vitalsReadHint: 'Two readings or more give a direction; more give a better one.',
       vitalsNeedTwo: 'Add at least two readings first.',
+      vitalsNeedDays: 'Two readings are logged. A direction needs readings from different days, so add one tomorrow.',
       vitalsError: 'The service could not read the readings. Try again.',
       vitalsTimeout: 'The read took too long. Try again.',
       vitalsSeeDoctorNow: 'One reading needs a doctor soon. Do not wait for the next one.',

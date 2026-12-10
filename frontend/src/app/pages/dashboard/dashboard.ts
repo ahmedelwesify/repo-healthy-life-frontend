@@ -4,6 +4,7 @@ import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angula
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
 import { DailyMetricsService } from '../../services/daily-metrics.service';
+import { ProfileCacheService } from '../../services/profile-cache.service';
 import { CountUpDirective } from '../../shared/count-up.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
 import {
@@ -85,6 +86,7 @@ export class Dashboard implements OnInit, OnDestroy {
   readonly translation = inject(TranslationService);
   private readonly workoutSessions = inject(WorkoutSessionService);
   private readonly metrics = inject(DailyMetricsService);
+  private readonly profileCache = inject(ProfileCacheService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   /** Water and sleep as the backend holds them, keyed by local YYYY-MM-DD. */
@@ -172,6 +174,20 @@ export class Dashboard implements OnInit, OnDestroy {
     this.loadDashboardData();
     this.startRingReveal();
     void this.loadServerMetrics();
+    void this.refreshProfileGoal();
+  }
+
+  /**
+   * The water goal is the one saved on the profile. On a fresh load the local
+   * cache can still be empty, and this card then fell back to 2.5 L while the
+   * Water Tracker showed the saved goal, so the cache is filled and the goal
+   * read again from it.
+   */
+  private async refreshProfileGoal(): Promise<void> {
+    const cached = await this.profileCache.ensure();
+    if (!cached) return;
+    this.loadWaterData();
+    this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {
