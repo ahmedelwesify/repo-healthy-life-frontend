@@ -19,6 +19,7 @@ type ConfirmMode = 'none' | 'finish' | 'replace' | 'cancel';
   imports: [HlIcon],
   templateUrl: './workout-session-bar.html',
   styleUrl: './workout-session-bar.css',
+  host: { '[class.session-running]': 'activeHere()' },
 })
 export class WorkoutSessionBar {
   readonly translation = inject(TranslationService);
