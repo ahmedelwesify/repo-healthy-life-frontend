@@ -8,7 +8,7 @@ import { AiService, MedicineGroup, MedicineGuide, MedicineNeed, MedicineOption }
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
 
-const REQUEST_TIMEOUT_MS = 30000;
+const REQUEST_TIMEOUT_MS = 180000;
 
 /**
  * Medicine guide card: a symptom in, common over-the-counter options out.

@@ -12,7 +12,7 @@ import { trackByIdentity } from '../../shared/track-by';
  * A reply that has not arrived by now is not coming: the service loads its
  * models on the first request after a deploy, which is the slowest it gets.
  */
-const REPLY_TIMEOUT_MS = 90000;
+const REPLY_TIMEOUT_MS = 180000;
 
 interface ChatMessage {
   role: 'user' | 'assistant';

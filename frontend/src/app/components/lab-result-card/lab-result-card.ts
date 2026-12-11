@@ -10,7 +10,7 @@ import { HlIcon } from '../../shared/hl-icon';
 
 const MAX_BYTES = 12 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
-const REQUEST_TIMEOUT_MS = 60000;
+const REQUEST_TIMEOUT_MS = 180000;
 const PROFILE_KEY = 'healthyLifeProfile';
 
 /**

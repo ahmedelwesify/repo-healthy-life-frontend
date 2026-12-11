@@ -8,7 +8,7 @@ import {
 import { FoodPhotoCard, FoodPhotoLogPayload } from './food-photo-card';
 import { FoodPrediction } from '../../services/ai.service';
 import { TranslationService } from '../../services/translation.service';
-import { environment } from '../../../environments/environment';
+import { AI_BASE } from '../../config/app-config';
 
 describe('FoodPhotoCard', () => {
   let fixture: ComponentFixture<FoodPhotoCard>;
@@ -16,7 +16,7 @@ describe('FoodPhotoCard', () => {
   let httpMock: HttpTestingController;
   let translation: TranslationService;
 
-  const aiBase = environment.aiBase.replace(/\/+$/, '');
+  const aiBase = AI_BASE;
 
   const prediction: FoodPrediction = {
     model: 'food-v1',
@@ -225,7 +225,7 @@ describe('FoodPhotoCard', () => {
     expect(card.errorKey).toBe('foodPhotoOffline');
   });
 
-  it('shows the timeout message when the service does not answer within 90 s', () => {
+  it('shows the timeout message when the service does not answer within 180 s', () => {
     vi.useFakeTimers();
     card.acceptFile(photo());
     card.analyze();
@@ -233,7 +233,7 @@ describe('FoodPhotoCard', () => {
     const open = httpMock.match(`${aiBase}/food/predict`);
     expect(open.length).toBe(1);
 
-    vi.advanceTimersByTime(90000);
+    vi.advanceTimersByTime(180000);
 
     expect(card.errorKey).toBe('foodPhotoTimeout');
     expect(card.isAnalyzing).toBe(false);
@@ -242,11 +242,11 @@ describe('FoodPhotoCard', () => {
     httpMock.match(`${aiBase}/food/predict`).forEach((request) => request.flush(prediction));
   });
 
-  it('survives a cold-start response that arrives after 30 s', () => {
+  it('survives a slow model answer that arrives well after the old 90 s limit', () => {
     vi.useFakeTimers();
     card.acceptFile(photo());
     card.analyze();
-    vi.advanceTimersByTime(45000);
+    vi.advanceTimersByTime(150000);
     expect(card.isAnalyzing).toBe(true);
     expect(card.errorKey).toBe('');
     httpMock.expectOne(`${aiBase}/food/predict`).flush(prediction);

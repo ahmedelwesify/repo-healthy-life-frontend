@@ -4,14 +4,14 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 
 import { MedicineGuideCard } from './medicine-guide-card';
 import { MedicineGuide, MedicineNeed, MedicineOption } from '../../services/ai.service';
-import { environment } from '../../../environments/environment';
+import { AI_BASE } from '../../config/app-config';
 
 describe('MedicineGuideCard', () => {
   let fixture: ComponentFixture<MedicineGuideCard>;
   let card: MedicineGuideCard;
   let httpMock: HttpTestingController;
 
-  const aiBase = environment.aiBase.replace(/\/+$/, '');
+  const aiBase = AI_BASE;
 
   const option = (n: number): MedicineOption => ({
     generic_en: `Option ${n}`,

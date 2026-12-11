@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
 import { AI_BASE, AI_BASE_CONFIGURED } from '../config/app-config';
-import { AuthService } from './auth.service';
 
 /** One row of the model's alternative dishes in the food response. */
 export interface FoodSuggestion {
@@ -446,16 +445,15 @@ export interface ChatWelcome {
 }
 
 /**
- * Talks to the Python FastAPI AI service (AI_BASE, from config/app-config).
+ * Talks to the AI service through the backend's proxy at AI_BASE (/api/ai).
  *
- * Nothing in the UI calls this yet: it is groundwork for the AI screens.
- * Endpoint paths, request field names and response fields follow the AI
- * service's api.py contract.
+ * Every call carries the signed-in user's JWT, added by authInterceptor, and
+ * nothing else: the backend holds the AI service's address and its key, and
+ * takes the user from the token.
  */
 @Injectable({ providedIn: 'root' })
 export class AiService {
   private readonly http = inject(HttpClient);
-  private readonly auth = inject(AuthService);
   private readonly baseUrl = AI_BASE;
 
   /**
@@ -534,13 +532,10 @@ export class AiService {
     const form = new FormData();
     form.append('audio', clip, `clip.${extension}`);
 
-    // The service files the entry under X-User-Id, which is the signed-in user's
-    // id. Without it the clip is transcribed and then dropped.
-    const userId = this.auth.currentUser()?.userId ?? '';
-
+    // The backend takes the user from the JWT and forwards the clip with the
+    // id the AI service files it under, so nothing about the user is sent here.
     return this.http.post<VoiceLogResult>(`${this.baseUrl}/v1/log/voice`, form, {
       params: { day, dry_run: String(dryRun) },
-      headers: userId ? { 'X-User-Id': userId } : {},
     });
   }
 
@@ -548,23 +543,17 @@ export class AiService {
    * Asks the coach one question. The answer arrives whole, not streamed.
    *
    * The service keeps the last few turns of a conversation for half an hour,
-   * keyed by the X-User-Id header, which is what makes a follow-up like
-   * "ساعدني" land on the question before it. Without the header each message
-   * starts from nothing, so the signed-in user's id travels with every ask.
+   * keyed by the user the backend forwards, which is what makes a follow-up
+   * like "ساعدني" land on the question before it. The browser sends no user
+   * id: the backend reads it from the JWT.
    */
   chat(message: string, lang: 'ar' | 'en', profile: ChatProfile | null): Observable<ChatReply> {
-    const userId = this.auth.currentUser()?.userId ?? '';
-
-    return this.http.post<ChatReply>(
-      `${this.baseUrl}/v1/chat`,
-      {
-        message,
-        lang,
-        profile,
-        include_log_context: true,
-      },
-      userId ? { headers: { 'X-User-Id': userId } } : {},
-    );
+    return this.http.post<ChatReply>(`${this.baseUrl}/v1/chat`, {
+      message,
+      lang,
+      profile,
+      include_log_context: true,
+    });
   }
 
   /**

@@ -6,13 +6,13 @@ import {
 } from '@angular/common/http/testing';
 
 import { AiService, FoodPrediction } from './ai.service';
-import { environment } from '../../environments/environment';
+import { AI_BASE } from '../config/app-config';
 
 describe('AiService', () => {
   let service: AiService;
   let httpMock: HttpTestingController;
 
-  const aiBase = environment.aiBase.replace(/\/+$/, '');
+  const aiBase = AI_BASE;
 
 
 

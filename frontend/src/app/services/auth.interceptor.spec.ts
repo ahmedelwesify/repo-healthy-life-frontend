@@ -7,14 +7,14 @@ import {
 
 import { authInterceptor } from './auth.interceptor';
 import { AuthService, AuthUser } from './auth.service';
-import { environment } from '../../environments/environment';
+import { AI_BASE, API_BASE } from '../config/app-config';
 
 describe('authInterceptor', () => {
   let http: HttpClient;
   let httpMock: HttpTestingController;
 
-  const apiBase = environment.apiBase.replace(/\/+$/, '');
-  const aiBase = environment.aiBase.replace(/\/+$/, '');
+  const apiBase = API_BASE;
+  const aiBase = AI_BASE;
 
   const session: AuthUser = {
     token: 'jwt-token',
@@ -63,12 +63,23 @@ describe('authInterceptor', () => {
     request.flush({});
   });
 
+  it('sends the Bearer to the AI proxy as well, because the backend reads the user from it', () => {
+    signIn();
+
+    http.post(`${aiBase}/v1/chat`, {}).subscribe();
+
+    const request = httpMock.expectOne(`${aiBase}/v1/chat`);
+    expect(request.request.headers.get('Authorization')).toBe('Bearer jwt-token');
+
+    request.flush({});
+  });
+
   it('leaves other URLs alone', () => {
     signIn();
 
-    http.post(`${aiBase}/water/predict`, {}).subscribe();
+    http.post('https://example.test/anything', {}).subscribe();
 
-    const request = httpMock.expectOne(`${aiBase}/water/predict`);
+    const request = httpMock.expectOne('https://example.test/anything');
     expect(request.request.headers.has('Authorization')).toBe(false);
 
     request.flush({});

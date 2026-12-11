@@ -44,7 +44,7 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const ALLOWED_EXTENSIONS = /\.(jpe?g|png|webp)$/i;
 // The service loads its CLIP model on the first request after a deploy, which
 // takes 20 to 60 s. 90 s leaves room for that plus the prediction itself.
-const REQUEST_TIMEOUT_MS = 90000;
+const REQUEST_TIMEOUT_MS = 180000;
 // A cold start can take a minute; after this long the card says so.
 const SLOW_HINT_DELAY_MS = 8000;
 const MIN_MULTIPLIER = 0.25;
@@ -729,7 +729,7 @@ export class FoodPhotoCard implements OnDestroy {
     // Whisper on a CPU takes seconds; the service asks clients for 90 s or more.
     // The clip is only read here: nothing is written until the person confirms
     // that the sentence and the numbers are theirs.
-    this.ai.logVoice(clip, this.today(), true).pipe(timeout(120000)).subscribe({
+    this.ai.logVoice(clip, this.today(), true).pipe(timeout(180000)).subscribe({
       next: (result) => {
         this.isUploading = false;
         this.readHeard(result);
@@ -821,7 +821,7 @@ export class FoodPhotoCard implements OnDestroy {
     this.voiceError = '';
     this.cdr.markForCheck();
 
-    this.ai.logVoice(clip, this.today(), false).pipe(timeout(120000)).subscribe({
+    this.ai.logVoice(clip, this.today(), false).pipe(timeout(180000)).subscribe({
       next: (result) => {
         this.isSavingVoice = false;
         this.pendingClip = null;

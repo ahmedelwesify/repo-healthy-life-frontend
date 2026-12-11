@@ -11,6 +11,18 @@ const apiBase = API_BASE;
 /** How long a backend call may stay open before it counts as failed. */
 const REQUEST_TIMEOUT_MS = 20_000;
 
+/**
+ * How long an AI call may stay open. The model calls behind /api/ai are slow on
+ * purpose: a photo has to be read and a coach answer has to be written, so the
+ * ordinary 20 seconds would cut them off while they are still working.
+ */
+const AI_REQUEST_TIMEOUT_MS = 180_000;
+
+/** True for a call the backend forwards to the AI service. */
+function isAiCall(url: string): boolean {
+  return url.startsWith(`${apiBase}/api/ai`);
+}
+
 /** Pause before the single retry a failed read gets. */
 const RETRY_DELAY_MS = 600;
 
@@ -26,8 +38,9 @@ function isRetriable(error: unknown): boolean {
 /**
  * Sends the signed-in user's JWT to the backend as a Bearer header.
  *
- * Only calls to API_BASE are touched. The AI service (aiBase) and
- * anything else the app loads keep their requests exactly as they were.
+ * Only calls to API_BASE are touched, the AI proxy under /api/ai included,
+ * because the backend reads the user from that same token. Anything else the
+ * app loads keeps its request exactly as it was.
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
@@ -48,12 +61,16 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
       })
     : request;
 
+  const ai = isAiCall(request.url);
+
   return next(authorized).pipe(
-    timeout(REQUEST_TIMEOUT_MS),
+    timeout(ai ? AI_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS),
     // A read is safe to repeat once. A write is never replayed: a retry could
-    // post the same water entry or sleep record twice.
+    // post the same water entry or sleep record twice. An AI call is not
+    // replayed either: it costs a model run and the answer would only arrive
+    // later than the reader is willing to wait.
     retry({
-      count: request.method === 'GET' ? 1 : 0,
+      count: !ai && request.method === 'GET' ? 1 : 0,
       delay: (error: unknown) =>
         isRetriable(error) ? timer(RETRY_DELAY_MS) : throwError(() => error),
     }),

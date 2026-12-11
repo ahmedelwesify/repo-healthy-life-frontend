@@ -28,7 +28,7 @@ export interface StoredVitalsReading {
 
 const STORAGE_KEY = 'healthy-life-vitals-v1';
 const PROFILE_KEY = 'healthyLifeProfile';
-const REQUEST_TIMEOUT_MS = 30000;
+const REQUEST_TIMEOUT_MS = 180000;
 const MAX_READINGS = 300;
 const REMINDER_CHECK_MS = 30 * 60 * 1000;
 const SAVED_NOTE_MS = 6000;

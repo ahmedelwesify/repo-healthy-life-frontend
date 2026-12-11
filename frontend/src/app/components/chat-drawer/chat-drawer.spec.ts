@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 
 import { ChatDrawer } from './chat-drawer';
 import { TranslationService } from '../../services/translation.service';
-import { environment } from '../../../environments/environment';
+import { AI_BASE } from '../../config/app-config';
 
 describe('ChatDrawer', () => {
   let fixture: ComponentFixture<ChatDrawer>;
@@ -12,7 +12,7 @@ describe('ChatDrawer', () => {
   let httpMock: HttpTestingController;
   let translation: TranslationService;
 
-  const aiBase = environment.aiBase.replace(/\/+$/, '');
+  const aiBase = AI_BASE;
 
   beforeEach(() => {
     localStorage.clear();
@@ -175,7 +175,7 @@ describe('ChatDrawer', () => {
     drawer.send();
 
     const request = httpMock.expectOne(`${aiBase}/v1/chat`);
-    expect(request.request.headers.get('X-User-Id')).toBe('user-42');
+    expect(request.request.headers.has('X-User-Id')).toBe(false);
     request.flush({ reply: 'نكمل من اللي قبله.', blocked: false });
   });
 
