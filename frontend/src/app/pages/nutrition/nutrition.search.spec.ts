@@ -25,6 +25,10 @@ describe('Nutrition FoodSearch API', () => {
   });
 
   afterEach(() => {
+    // ngOnInit also reads today's totals from the account; these specs are
+    // about the search and the plan, so that read is answered and dropped.
+    http.match((req) => req.url.endsWith('/api/nutrition/today-summary'))
+      .forEach((request) => request.flush({ succeeded: true, data: { consumedCalories: 0 } }));
     http.verify();
     localStorage.clear();
     translation.setLanguage('en');
