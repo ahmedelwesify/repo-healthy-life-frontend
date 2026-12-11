@@ -15,6 +15,95 @@
 
   <p class="offline-note" *ngIf="!configured">{{ t('medicalAiOffline') }}</p>
 
+  <!--
+    Where the newest pressure and sugar stand, and what to do about them.
+    This is checked against the published bands every time a reading is saved,
+    so it answers on the spot and does not wait for the trend read.
+  -->
+  <div class="status-grid" *ngIf="pressureCheck || sugarCheck">
+    <article
+      class="status-card"
+      *ngIf="pressureCheck as check"
+      [ngClass]="'sev-' + check.severity"
+    >
+      <div class="status-top">
+        <span class="status-name">{{ t('vitalsKind_blood_pressure') }}</span>
+        <span class="status-chip">{{ t(check.labelKey) }}</span>
+      </div>
+
+      <p class="status-value">
+        <bdi dir="ltr">{{ latestPressure?.systolic }} / {{ latestPressure?.diastolic }}</bdi>
+        <span class="status-unit">mmHg</span>
+      </p>
+
+      <p class="status-meta">
+        <span>{{ latestPressure?.date }}</span>
+        <span class="status-delta" *ngIf="pressureDelta">· {{ pressureDelta }}</span>
+        <span class="status-saved" *ngIf="justSaved === 'blood_pressure'">{{ t('vitalsJustSaved') }}</span>
+      </p>
+
+      <ul class="status-advice">
+        <li *ngFor="let key of check.adviceKeys">{{ t(key) }}</li>
+      </ul>
+
+      <p class="status-emergency" *ngIf="check.emergencyKey" role="alert">
+        <span class="status-emergency-icon" aria-hidden="true"><hl-icon name="warning" [size]="15" /></span>
+        <span>{{ t(check.emergencyKey) }}</span>
+      </p>
+    </article>
+
+    <article
+      class="status-card"
+      *ngIf="sugarCheck as check"
+      [ngClass]="'sev-' + check.severity"
+    >
+      <div class="status-top">
+        <span class="status-name">{{ t('vitalsKind_blood_sugar') }}</span>
+        <span class="status-chip">{{ t(check.labelKey) }}</span>
+      </div>
+
+      <p class="status-value">
+        <bdi dir="ltr">{{ latestSugar?.value }}</bdi>
+        <span class="status-unit">mg/dL</span>
+        <span class="status-context" *ngIf="latestSugar?.context">{{ t('vitalsContext_' + latestSugar?.context) }}</span>
+      </p>
+
+      <p class="status-meta">
+        <span>{{ latestSugar?.date }}</span>
+        <span class="status-delta" *ngIf="sugarDelta">· {{ sugarDelta }}</span>
+        <span class="status-saved" *ngIf="justSaved === 'blood_sugar'">{{ t('vitalsJustSaved') }}</span>
+      </p>
+
+      <ul class="status-advice">
+        <li *ngFor="let key of check.adviceKeys">{{ t(key) }}</li>
+      </ul>
+
+      <p class="status-emergency" *ngIf="check.emergencyKey" role="alert">
+        <span class="status-emergency-icon" aria-hidden="true"><hl-icon name="warning" [size]="15" /></span>
+        <span>{{ t(check.emergencyKey) }}</span>
+      </p>
+    </article>
+  </div>
+
+  <!-- Today still has a reading missing: say which one, and offer the nudge. -->
+  <div class="vitals-reminder" *ngIf="missingToday.length" role="status">
+    <span class="reminder-icon" aria-hidden="true"><hl-icon name="bell" [size]="18" /></span>
+
+    <div class="reminder-copy">
+      <strong>{{ t('vitalsReminderTitle') }}</strong>
+      <p>{{ missingTodayText }}</p>
+    </div>
+
+    <button type="button" class="reminder-toggle" [class.on]="reminderOn" (click)="toggleReminder()">
+      {{ reminderOn ? t('vitalsReminderOn') : t('vitalsReminderTurnOn') }}
+    </button>
+  </div>
+
+  <p class="reminder-note" *ngIf="reminderOn">{{ t('vitalsReminderLocalNote') }}</p>
+  <p class="reminder-note is-warn" *ngIf="!reminderOn && reminderPermission === 'denied'">
+    {{ t('vitalsReminderDenied') }}
+  </p>
+
   <!-- Add a reading -->
   <div class="add-panel">
     <div class="field">
@@ -114,6 +203,14 @@
   <!-- Recent readings -->
   <ul class="reading-list" *ngIf="recent.length">
     <li *ngFor="let reading of recent">
+      <span
+        class="reading-dot"
+        *ngIf="severityOf(reading) as severity"
+        [ngClass]="'sev-' + severity"
+        [attr.title]="severityLabel(reading)"
+        [attr.aria-label]="severityLabel(reading)"
+        role="img"
+      ></span>
       <span class="reading-kind">{{ kindLabel(reading) }}</span>
       <strong class="reading-value">{{ readingLabel(reading) }}</strong>
       <span class="reading-date">{{ reading.date }}</span>

@@ -97,7 +97,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .empty-note { margin: 0 0 16px; color: var(--hl-text-secondary); font-size: 12.5px; }
 
 .reading-list { list-style: none; margin: 0 0 16px; padding: 0; border: 1px solid var(--border, var(--hl-border)); border-radius: 14px; overflow: hidden; }
-.reading-list li { display: grid; grid-template-columns: 1fr auto auto auto; gap: 12px; align-items: center; padding: 10px 14px; font-size: 13px; border-bottom: 1px solid var(--hl-border); }
+.reading-list li { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 12px; align-items: center; padding: 10px 14px; font-size: 13px; border-bottom: 1px solid var(--hl-border); }
 .reading-list li:last-child { border-bottom: 0; }
 .reading-kind { color: var(--hl-text-secondary); }
 .reading-value { font-weight: 600; }
@@ -136,3 +136,121 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .attention ul { margin: 0; padding-inline-start: 18px; line-height: 1.8; }
 
 .disclaimer { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--hl-border); font-size: 11.5px; line-height: 1.7; color: var(--hl-text-muted); }
+
+/* ---------- Where the newest pressure and sugar stand ---------- */
+
+/*
+ * One card per measurement. The colour is the band, and the chip spells the
+ * band out in words, so nothing here is carried by colour alone.
+ */
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.status-card {
+  --sev: var(--hl-border-strong);
+  --sev-bg: var(--hl-surface);
+  --sev-ink: var(--hl-text);
+  padding: 14px 16px;
+  border: 1px solid var(--sev);
+  border-inline-start: 4px solid var(--sev);
+  border-radius: 14px;
+  background: var(--sev-bg);
+}
+
+.status-card.sev-normal { --sev: var(--hl-success); --sev-bg: var(--hl-teal-94); --sev-ink: var(--hl-success); }
+.status-card.sev-watch { --sev: var(--hl-warning); --sev-bg: var(--hl-orange-96); --sev-ink: var(--hl-warning); }
+.status-card.sev-high { --sev: var(--hl-danger); --sev-bg: var(--hl-red-96); --sev-ink: var(--hl-danger); }
+.status-card.sev-urgent { --sev: #8f1f18; --sev-bg: #fbe9e7; --sev-ink: #8f1f18; }
+.status-card.sev-low { --sev: var(--hl-info); --sev-bg: #eef3f8; --sev-ink: var(--hl-info); }
+
+.status-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.status-name { font-size: 12.5px; font-weight: 600; color: var(--hl-text-secondary); }
+
+.status-chip {
+  padding: 3px 10px;
+  border: 1px solid var(--sev);
+  border-radius: 999px;
+  background: var(--hl-surface);
+  color: var(--sev-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-value { display: flex; align-items: baseline; gap: 6px; margin: 0 0 2px; font-size: 22px; font-weight: 700; color: var(--hl-text); }
+.status-unit { font-size: 12px; font-weight: 600; color: var(--hl-text-muted); }
+.status-context { font-size: 11.5px; font-weight: 600; color: var(--hl-text-secondary); }
+
+.status-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; font-size: 11.5px; color: var(--hl-text-muted); }
+.status-delta { color: var(--hl-text-secondary); }
+.status-saved { padding: 1px 8px; border-radius: 999px; background: var(--hl-surface); color: var(--hl-success); font-weight: 600; }
+
+.status-advice { margin: 0; padding-inline-start: 18px; font-size: 12.5px; line-height: 1.85; color: var(--hl-text-secondary); }
+.status-advice li::marker { color: var(--sev); }
+
+.status-emergency {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--hl-surface);
+  color: #8f1f18;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.75;
+}
+.status-emergency-icon { flex-shrink: 0; margin-top: 2px; }
+
+/* ---------- The daily nudge ---------- */
+
+.vitals-reminder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 1px dashed var(--hl-border-strong);
+  border-radius: 12px;
+  background: var(--hl-surface-subtle);
+}
+
+.reminder-icon { display: grid; width: 34px; height: 34px; flex-shrink: 0; place-items: center; border-radius: 10px; background: var(--hl-primary-soft); color: var(--hl-primary); }
+.reminder-copy { flex: 1; min-width: 0; }
+.reminder-copy strong { display: block; font-size: 13px; }
+.reminder-copy p { margin: 2px 0 0; font-size: 12.5px; color: var(--hl-text-secondary); }
+
+.reminder-toggle {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--hl-primary);
+  border-radius: 10px;
+  background: var(--hl-surface);
+  color: var(--hl-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.reminder-toggle:hover { background: var(--hl-primary-soft); }
+.reminder-toggle.on { border-color: var(--hl-success); color: var(--hl-success); background: var(--hl-teal-94); }
+
+.reminder-note { margin: 0 0 16px; font-size: 11.5px; line-height: 1.7; color: var(--hl-text-muted); }
+.reminder-note.is-warn { color: var(--hl-danger); }
+
+/* The band of a saved reading, so the list can be read at a glance. */
+.reading-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--hl-border-strong); }
+.reading-dot.sev-normal { background: var(--hl-success); }
+.reading-dot.sev-watch { background: var(--hl-warning); }
+.reading-dot.sev-high { background: var(--hl-danger); }
+.reading-dot.sev-urgent { background: #8f1f18; }
+.reading-dot.sev-low { background: var(--hl-info); }
+
+@media (max-width: 640px) {
+  .vitals-reminder { flex-wrap: wrap; }
+  .reminder-toggle { width: 100%; }
+  .status-value { font-size: 20px; }
+}

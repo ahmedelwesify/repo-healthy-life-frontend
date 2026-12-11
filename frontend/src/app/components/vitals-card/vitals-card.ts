@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription, catchError, finalize, of, timeout } from 'rxjs';
 
 import { AiService, VitalsMetric, VitalsRead, VitalsReadingIn } from '../../services/ai.service';
 import { ProfileCacheService } from '../../services/profile-cache.service';
+import { VitalsReminderService } from '../../services/vitals-reminder.service';
+import { VitalsCheck, checkBloodPressure, checkBloodSugar } from '../../services/vitals-rules';
 import { WeightService } from '../../services/weight.service';
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
@@ -28,10 +30,19 @@ const STORAGE_KEY = 'healthy-life-vitals-v1';
 const PROFILE_KEY = 'healthyLifeProfile';
 const REQUEST_TIMEOUT_MS = 30000;
 const MAX_READINGS = 300;
+const REMINDER_CHECK_MS = 30 * 60 * 1000;
+const SAVED_NOTE_MS = 6000;
 
 /**
  * Vitals card: blood pressure, blood sugar and weight logged in this browser,
  * drawn as a line per metric, and read back by the AI service.
+ *
+ * Two things sit above the charts and do not wait for the AI:
+ *
+ *  - the band of the latest pressure and the latest sugar, with the lines that
+ *    say what to do about it, checked against the published categories in
+ *    vitals-rules.ts every time a reading is saved;
+ *  - a daily nudge when the day has no pressure or no sugar in it yet.
  *
  * The read is arithmetic on what is logged here, so the card always shows the
  * numbers it was computed from, and says in the same breath that it is not a
@@ -44,13 +55,16 @@ const MAX_READINGS = 300;
   templateUrl: './vitals-card.html',
   styleUrl: './vitals-card.css',
 })
-export class VitalsCard {
+export class VitalsCard implements OnDestroy {
   private readonly ai = inject(AiService);
   private readonly weights = inject(WeightService);
   private readonly profileCache = inject(ProfileCacheService);
+  private readonly reminder = inject(VitalsReminderService);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  constructor(public translation: TranslationService) {}
+  constructor(public translation: TranslationService) {
+    this.reminderTimer = setInterval(() => this.remind(), REMINDER_CHECK_MS);
+  }
 
   t(key: string): string {
     return this.translation.translate(key);
@@ -70,6 +84,14 @@ export class VitalsCard {
   isAnalyzing = false;
   errorKey = '';
 
+  /** The kind just saved, so its card can say the number went in. */
+  justSaved: VitalsKind | null = null;
+
+  /** True once the reader has turned the daily nudge on in this browser. */
+  reminderOn = this.reminder.enabled();
+  /** The browser's answer about notifications, or 'unsupported'. */
+  reminderPermission: NotificationPermission | 'unsupported' = this.reminder.permission();
+
   /**
    * How the last weight reading got on: sent to the account, or kept here only.
    * A weight is the one vital the backend stores, so the card says out loud
@@ -80,6 +102,15 @@ export class VitalsCard {
 
   private sub?: Subscription;
   private weightSub?: Subscription;
+  private reminderTimer?: ReturnType<typeof setInterval>;
+  private savedNoteTimer?: ReturnType<typeof setTimeout>;
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
+    this.weightSub?.unsubscribe();
+    clearInterval(this.reminderTimer);
+    clearTimeout(this.savedNoteTimer);
+  }
 
   /** The service writes both languages; the card shows the app's language. */
   pick(ar: string, en: string): string {
@@ -105,6 +136,66 @@ export class VitalsCard {
 
   get recent(): StoredVitalsReading[] {
     return [...this.readings].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
+  }
+
+  /** The newest pressure reading, or null when none is logged. */
+  get latestPressure(): StoredVitalsReading | null {
+    return this.latestOf('blood_pressure');
+  }
+
+  /** The newest sugar reading, or null when none is logged. */
+  get latestSugar(): StoredVitalsReading | null {
+    return this.latestOf('blood_sugar');
+  }
+
+  /** The band of the newest pressure reading, recomputed on every save. */
+  get pressureCheck(): VitalsCheck | null {
+    const reading = this.latestPressure;
+    if (!reading || typeof reading.systolic !== 'number' || typeof reading.diastolic !== 'number') {
+      return null;
+    }
+    return checkBloodPressure(reading.systolic, reading.diastolic);
+  }
+
+  /** The band of the newest sugar reading, recomputed on every save. */
+  get sugarCheck(): VitalsCheck | null {
+    const reading = this.latestSugar;
+    if (!reading || typeof reading.value !== 'number') {
+      return null;
+    }
+    return checkBloodSugar(reading.value, reading.context);
+  }
+
+  /** How the newest pressure compares with the one before it. */
+  get pressureDelta(): string {
+    return this.deltaOf('blood_pressure');
+  }
+
+  /** How the newest sugar compares with the one before it. */
+  get sugarDelta(): string {
+    return this.deltaOf('blood_sugar');
+  }
+
+  /** Which of the two daily readings today is still missing. */
+  get missingToday(): VitalsKind[] {
+    const today = this.today();
+    const missing: VitalsKind[] = [];
+    if (!this.readings.some((reading) => reading.kind === 'blood_pressure' && reading.date === today)) {
+      missing.push('blood_pressure');
+    }
+    if (!this.readings.some((reading) => reading.kind === 'blood_sugar' && reading.date === today)) {
+      missing.push('blood_sugar');
+    }
+    return missing;
+  }
+
+  /** The one sentence under the reminder heading. */
+  get missingTodayText(): string {
+    const missing = this.missingToday;
+    if (missing.length === 2) {
+      return this.t('vitalsReminderBoth');
+    }
+    return missing[0] === 'blood_pressure' ? this.t('vitalsReminderBp') : this.t('vitalsReminderSugar');
   }
 
   /** Two lines for pressure, one for the others. */
@@ -134,6 +225,74 @@ export class VitalsCard {
       .filter((reading) => reading.kind === kind)
       .sort((a, b) => (a.date < b.date ? -1 : 1))
       .slice(-14);
+  }
+
+  /** Every reading of one kind, oldest first; a same-day pair keeps its order. */
+  private orderedOf(kind: VitalsKind): StoredVitalsReading[] {
+    return this.readings
+      .filter((reading) => reading.kind === kind)
+      .slice()
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  }
+
+  private latestOf(kind: VitalsKind): StoredVitalsReading | null {
+    const ordered = this.orderedOf(kind);
+    return ordered.length ? ordered[ordered.length - 1] : null;
+  }
+
+  private deltaOf(kind: VitalsKind): string {
+    const ordered = this.orderedOf(kind);
+    if (ordered.length < 2) {
+      return '';
+    }
+
+    const last = this.numberOf(ordered[ordered.length - 1], kind);
+    const before = this.numberOf(ordered[ordered.length - 2], kind);
+    if (last === null || before === null) {
+      return '';
+    }
+
+    const difference = last - before;
+    if (difference === 0) {
+      return this.t('vitalsDeltaSame');
+    }
+
+    const unit = kind === 'blood_pressure' ? 'mmHg' : 'mg/dL';
+    const direction = this.t(difference > 0 ? 'vitalsDeltaHigher' : 'vitalsDeltaLower');
+    // The isolate marks keep "7 mmHg" left-to-right inside an Arabic sentence,
+    // so the unit does not jump to the wrong side of the number.
+    return `${direction} \u2066${Math.abs(difference)} ${unit}\u2069`;
+  }
+
+  /** The number a reading is compared by: systolic for pressure, the value otherwise. */
+  private numberOf(reading: StoredVitalsReading, kind: VitalsKind): number | null {
+    const raw = kind === 'blood_pressure' ? reading.systolic : reading.value;
+    return typeof raw === 'number' ? raw : null;
+  }
+
+  /** The band of one reading, for the dot beside it in the list. '' for weight. */
+  severityOf(reading: StoredVitalsReading): string {
+    if (reading.kind === 'blood_pressure') {
+      if (typeof reading.systolic !== 'number' || typeof reading.diastolic !== 'number') {
+        return '';
+      }
+      return checkBloodPressure(reading.systolic, reading.diastolic).severity;
+    }
+
+    if (reading.kind === 'blood_sugar') {
+      if (typeof reading.value !== 'number') {
+        return '';
+      }
+      return checkBloodSugar(reading.value, reading.context).severity;
+    }
+
+    return '';
+  }
+
+  /** What the dot beside a reading means, for a screen reader. */
+  severityLabel(reading: StoredVitalsReading): string {
+    const severity = this.severityOf(reading);
+    return severity ? this.t(`vitalsSeverity_${severity}`) : '';
   }
 
   addReading(): void {
@@ -168,9 +327,20 @@ export class VitalsCard {
       this.sendWeight(reading.value);
     } else {
       this.weightSync = 'idle';
+      this.flashSaved(reading.kind);
     }
 
     this.cdr.markForCheck();
+  }
+
+  /** Marks the saved kind for a moment, so the band under it reads as an answer. */
+  private flashSaved(kind: VitalsKind): void {
+    this.justSaved = kind;
+    clearTimeout(this.savedNoteTimer);
+    this.savedNoteTimer = setTimeout(() => {
+      this.justSaved = null;
+      this.cdr.markForCheck();
+    }, SAVED_NOTE_MS);
   }
 
   /**
@@ -206,6 +376,50 @@ export class VitalsCard {
     this.save();
     this.read = null;
     this.cdr.markForCheck();
+  }
+
+  /**
+   * Turns the daily nudge on or off. Turning it on asks the browser once, and
+   * shows one notification straight away so the reader can see it works.
+   */
+  async toggleReminder(): Promise<void> {
+    if (this.reminderOn) {
+      this.reminder.disable();
+      this.reminderOn = false;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const on = await this.reminder.enable();
+    this.reminderOn = on;
+    this.reminderPermission = this.reminder.permission();
+
+    if (on) {
+      this.reminder.show(this.t('vitalsReminderOnTitle'), this.t('vitalsReminderOnBody'));
+    }
+
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * One notification a day, on a day that still has a reading missing. The
+   * browser only runs this while the app is open; the server-side reminder is
+   * the backend's job, and the card says so next to the switch.
+   */
+  private remind(): void {
+    if (!this.missingToday.length) {
+      return;
+    }
+
+    const today = this.today();
+    if (!this.reminder.due(today)) {
+      return;
+    }
+
+    const shown = this.reminder.show(this.t('vitalsReminderNotifTitle'), this.missingTodayText);
+    if (shown) {
+      this.reminder.markShown(today);
+    }
   }
 
   analyze(): void {
