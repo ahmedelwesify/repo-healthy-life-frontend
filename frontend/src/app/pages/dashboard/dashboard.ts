@@ -5,6 +5,7 @@ import { ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, OnInit } f
 import { Router, RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
 import { DashboardData, DashboardService } from '../../services/dashboard.service';
+import { notificationRoute } from '../../services/notification-route';
 import {
   AppNotification,
   NotificationsService,
@@ -233,10 +234,12 @@ export class Dashboard implements OnInit, OnDestroy {
 
     this.notificationsOpen = false;
 
-    // Only in-app routes are followed: a notification cannot send the browser
-    // somewhere outside the app.
-    if (item.link && item.link.startsWith('/')) {
-      void this.router.navigateByUrl(item.link);
+    // The backend's link values are not the app's routes ("/water" for a water
+    // reminder, where the page is "/water-tracker"), so the route is resolved
+    // first. An unresolved one stays here: marked read, no 404.
+    const route = notificationRoute(item.link, item.type);
+    if (route) {
+      void this.router.navigateByUrl(route);
     }
 
     this.cdr.markForCheck();
