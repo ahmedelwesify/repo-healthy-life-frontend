@@ -1,0 +1,47 @@
+<section class="history-card" id="medical-history">
+  <div class="card-head">
+    <div>
+      <h2>{{ t('mhTitle') }}</h2>
+      <p>{{ t('mhIntro') }}</p>
+    </div>
+    <span class="card-head-icon" aria-hidden="true"><hl-icon name="plan" [size]="22" /></span>
+  </div>
+
+  <p class="safety-strip" role="note">
+    <span class="safety-icon" aria-hidden="true"><hl-icon name="warning" [size]="16" /></span>
+    <span>{{ t('mhSafety') }}</span>
+  </p>
+
+  <div class="history-grid">
+    <div class="history-group" *ngFor="let group of groups">
+      <h3>{{ t('mh_' + group) }}</h3>
+
+      <ul class="entry-list" *ngIf="history[group].length">
+        <li *ngFor="let entry of history[group]">
+          <span class="entry-text">{{ entry.text }}</span>
+          <button type="button" class="ghost danger" (click)="remove(group, entry.id)" [attr.aria-label]="t('mhRemove')">
+            <hl-icon name="trash" [size]="13" />
+          </button>
+        </li>
+      </ul>
+
+      <p class="entry-empty" *ngIf="!history[group].length">{{ t('mhEmpty') }}</p>
+
+      <div class="entry-add">
+        <input
+          type="text"
+          [ngModel]="drafts[group]"
+          (ngModelChange)="drafts[group] = $event"
+          (keyup.enter)="add(group)"
+          [placeholder]="t('mhPlaceholder_' + group)"
+          [attr.aria-label]="t('mh_' + group)"
+        />
+        <button type="button" class="primary small" (click)="add(group)" [disabled]="!drafts[group]?.trim()">
+          {{ t('mhAdd') }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <p class="device-note">{{ t('mhDeviceNote') }}</p>
+</section>

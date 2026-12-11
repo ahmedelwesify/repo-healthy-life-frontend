@@ -1,0 +1,119 @@
+<section class="meds-card" id="medications">
+  <div class="card-head">
+    <div>
+      <h2>{{ t('medsTitle') }}</h2>
+      <p>{{ t('medsIntro') }}</p>
+    </div>
+    <span class="card-head-icon" aria-hidden="true"><hl-icon name="clock" [size]="22" /></span>
+  </div>
+
+  <p class="safety-strip" role="note">
+    <span class="safety-icon" aria-hidden="true"><hl-icon name="warning" [size]="16" /></span>
+    <span>{{ t('medsSafety') }}</span>
+  </p>
+
+  <!-- A dose whose time has come, and nothing marked yet. -->
+  <div class="due-banner" *ngIf="dueNow.length" role="status">
+    <span class="due-icon" aria-hidden="true"><hl-icon name="bell" [size]="18" /></span>
+    <div class="due-copy">
+      <strong>{{ t('medsDue') }}</strong>
+      <p>
+        <span *ngFor="let item of dueNow; let last = last">
+          {{ item.medication.name }}<span *ngIf="item.medication.dose"> ({{ item.medication.dose }})</span> · {{ item.time }}<span *ngIf="!last"> — </span>
+        </span>
+      </p>
+    </div>
+    <button type="button" class="taken-button" *ngIf="dueNow.length === 1" (click)="markTaken(dueNow[0].medication, dueNow[0].time)">
+      {{ t('medsTaken') }}
+    </button>
+  </div>
+
+  <!-- Add a medication -->
+  <div class="add-panel">
+    <div class="field">
+      <label for="med-name">{{ t('medsName') }}</label>
+      <input id="med-name" type="text" [(ngModel)]="draftName" [placeholder]="t('medsNamePlaceholder')" />
+    </div>
+
+    <div class="field">
+      <label for="med-dose">{{ t('medsDose') }}</label>
+      <input id="med-dose" type="text" [(ngModel)]="draftDose" [placeholder]="t('medsDosePlaceholder')" />
+    </div>
+
+    <div class="field field-times">
+      <label>{{ t('medsTimes') }}</label>
+      <div class="time-row" *ngFor="let time of draftTimes; let i = index">
+        <input type="time" [ngModel]="time" (ngModelChange)="setTime(i, $event)" [attr.aria-label]="t('medsTimes')" />
+        <button type="button" class="ghost danger" *ngIf="draftTimes.length > 1" (click)="removeTime(i)" [attr.aria-label]="t('medsDelete')">
+          <hl-icon name="trash" [size]="13" />
+        </button>
+      </div>
+      <button type="button" class="ghost add-time" *ngIf="draftTimes.length < 6" (click)="addTime()">
+        <hl-icon name="plus" [size]="13" />
+        <span>{{ t('medsAddTime') }}</span>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="med-note">{{ t('medsNote') }}</label>
+      <input id="med-note" type="text" [(ngModel)]="draftNote" [placeholder]="t('medsNotePlaceholder')" />
+    </div>
+
+    <button type="button" class="primary" [disabled]="!canSave" (click)="add()">
+      <span class="button-icon" aria-hidden="true"><hl-icon name="plus" [size]="15" /></span>
+      {{ t('medsSave') }}
+    </button>
+  </div>
+
+  <p class="empty-note" *ngIf="!meds.length">{{ t('medsEmpty') }}</p>
+
+  <!-- The list -->
+  <ul class="med-list" *ngIf="meds.length">
+    <li *ngFor="let medication of meds">
+      <div class="med-head">
+        <strong class="med-name">{{ medication.name }}</strong>
+        <span class="med-dose" *ngIf="medication.dose">{{ medication.dose }}</span>
+        <span class="med-note" *ngIf="medication.note">{{ medication.note }}</span>
+
+        <label class="switch" [attr.aria-label]="t('medsRemind')">
+          <input type="checkbox" [checked]="medication.remind" (change)="toggleRemind(medication)" />
+          <span>{{ t('medsRemind') }}</span>
+        </label>
+
+        <button type="button" class="ghost danger" (click)="remove(medication.id)" [attr.aria-label]="t('medsDelete')">
+          <hl-icon name="trash" [size]="14" />
+        </button>
+      </div>
+
+      <div class="time-chips">
+        <button
+          type="button"
+          class="time-chip"
+          *ngFor="let time of medication.times"
+          [class.done]="isTaken(medication, time)"
+          (click)="markTaken(medication, time)"
+          [attr.aria-label]="t('medsTaken') + ' ' + time"
+        >
+          <hl-icon *ngIf="isTaken(medication, time)" name="check" [size]="12" />
+          <span>{{ time }}</span>
+        </button>
+      </div>
+    </li>
+  </ul>
+
+  <div class="next-row" *ngIf="nextDose as next">
+    <span class="next-label">{{ t('medsNext') }}</span>
+    <strong>{{ next.medication.name }} · {{ next.time }}</strong>
+    <span class="next-day" *ngIf="next.tomorrow">{{ t('medsTomorrow') }}</span>
+  </div>
+
+  <div class="notify-row" *ngIf="meds.length">
+    <button type="button" class="notify-button" [class.on]="notifyOn" (click)="enableNotifications()">
+      <hl-icon name="bell" [size]="14" />
+      {{ notifyOn ? t('medsNotifyOn') : t('medsEnableNotify') }}
+    </button>
+    <span class="notify-note">{{ t('medsDeviceNote') }}</span>
+  </div>
+
+  <p class="error" *ngIf="errorKey" role="alert">{{ t(errorKey) }}</p>
+</section>

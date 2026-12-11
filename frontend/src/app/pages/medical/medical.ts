@@ -4,6 +4,8 @@ import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
 import { LabResultCard } from '../../components/lab-result-card/lab-result-card';
 import { VitalsCard } from '../../components/vitals-card/vitals-card';
+import { MedicalHistoryCard } from '../../components/medical-history-card/medical-history-card';
+import { MedicationsCard } from '../../components/medications-card/medications-card';
 import { MedicineGuideCard } from '../../components/medicine-guide-card/medicine-guide-card';
 
 /**
@@ -15,7 +17,7 @@ import { MedicineGuideCard } from '../../components/medicine-guide-card/medicine
 @Component({
   selector: 'app-medical',
   standalone: true,
-  imports: [HlIcon, LabResultCard, VitalsCard, MedicineGuideCard],
+  imports: [HlIcon, LabResultCard, VitalsCard, MedicalHistoryCard, MedicationsCard, MedicineGuideCard],
   templateUrl: './medical.html',
   styleUrl: './medical.css',
 })
