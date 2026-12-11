@@ -244,6 +244,9 @@ export const en: Record<string, string> = {
       mainNavigation: 'Main navigation',
       search: 'Search anything...',
       notifications: 'Notifications',
+      notificationsLoading: 'Loading…',
+      notificationsEmpty: 'No notifications yet.',
+      notificationsError: 'Could not load notifications.',
 
       // Dashboard
       welcome: 'YOUR PERSONAL HEALTH SPACE',

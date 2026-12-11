@@ -244,6 +244,9 @@ export const ar: Record<string, string> = {
       mainNavigation: 'القائمة الرئيسية',
       search: 'ابحث عن أي شيء...',
       notifications: 'الإشعارات',
+      notificationsLoading: 'بيحمّل…',
+      notificationsEmpty: 'مفيش إشعارات لسه.',
+      notificationsError: 'مش قادر أجيب الإشعارات.',
 
       // Dashboard
       welcome: 'مساحتك الشخصية للصحة',

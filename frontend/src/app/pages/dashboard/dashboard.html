@@ -11,14 +11,73 @@
     <div class="dashboard-topbar-actions">
       <span class="topbar-date">{{ serverDate }}</span>
 
-      <button
-        class="icon-button notification-button"
-        type="button"
-        aria-label="Notifications"
-      >
-        <hl-icon name="bell" [size]="19" />
-        <span class="notification-indicator"></span>
-      </button>
+      <div class="notifications-wrap">
+        <button
+          class="icon-button notification-button"
+          type="button"
+          aria-haspopup="true"
+          [attr.aria-expanded]="notificationsOpen"
+          [attr.aria-label]="unreadCount > 0 ? t('notifications') + ' (' + unreadCount + ')' : t('notifications')"
+          (click)="toggleNotifications($event)"
+        >
+          <hl-icon name="bell" [size]="19" />
+          @if (unreadCount > 0) {
+            <span class="notification-badge">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+          }
+        </button>
+
+        @if (notificationsOpen) {
+          <div
+            class="notifications-panel"
+            role="region"
+            [attr.aria-label]="t('notifications')"
+          >
+            <div class="notifications-head">
+              <span class="notifications-title">{{ t('notifications') }}</span>
+              @if (unreadCount > 0) {
+                <span class="notifications-count">{{ unreadCount }}</span>
+              }
+            </div>
+
+            @if (notificationsLoading) {
+              <p class="notifications-note">{{ t('notificationsLoading') }}</p>
+            } @else if (notificationsError) {
+              <p class="notifications-note">{{ t('notificationsError') }}</p>
+            } @else if (notifications.length === 0) {
+              <p class="notifications-note">{{ t('notificationsEmpty') }}</p>
+            } @else {
+              <ul class="notifications-list">
+                @for (item of notifications; track item.id) {
+                  <li>
+                    <button
+                      type="button"
+                      class="notification-item"
+                      [class.is-unread]="!item.isRead"
+                      (click)="openNotification(item, $event)"
+                    >
+                      <span class="notification-item-icon" aria-hidden="true">
+                        <hl-icon [name]="notificationIcon(item.type)" [size]="16" />
+                      </span>
+
+                      <span class="notification-item-body">
+                        <span class="notification-item-title" dir="auto">{{ item.title }}</span>
+                        @if (item.message) {
+                          <span class="notification-item-message" dir="auto">{{ item.message }}</span>
+                        }
+                        <span class="notification-item-time">{{ relativeTime(item.createdAt) }}</span>
+                      </span>
+
+                      @if (!item.isRead) {
+                        <span class="notification-item-dot" aria-hidden="true"></span>
+                      }
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </div>
     </div>
   </header>
 

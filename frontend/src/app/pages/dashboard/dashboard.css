@@ -80,13 +80,161 @@
   stroke-width: 1.65;
 }
 
-.notification-indicator {
+.notifications-wrap {
+  position: relative;
+}
+
+/* Unread count on the bell itself: a dot said "something", a number says how
+   much, which is what makes the bell worth clicking. */
+.notification-badge {
   position: absolute;
-  inset-block-start: 9px;
-  inset-inline-end: 10px;
-  width: 6px;
-  height: 6px;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  place-items: center;
   border: 1.5px solid var(--dash-surface);
+  border-radius: 999px;
+  background: var(--dash-activity);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+/* The panel opens under the bell, on the same surface as the cards. */
+.notifications-panel {
+  position: absolute;
+  z-index: 60;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-end: 0;
+  width: 340px;
+  max-width: calc(100vw - 28px);
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--dash-border);
+  border-radius: 16px;
+  background: var(--dash-surface);
+  box-shadow: 0 18px 44px rgb(9 20 32 / 18%);
+}
+
+.notifications-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 10px;
+}
+
+.notifications-title {
+  color: var(--dash-text);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.notifications-count {
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--dash-activity-soft);
+  color: var(--dash-activity);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.notifications-note {
+  margin: 0;
+  padding: 18px 12px 22px;
+  color: var(--dash-muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-item {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--hl-motion-fast, 150ms ease);
+}
+
+.notification-item:hover {
+  background: var(--dash-subtle);
+}
+
+.notification-item-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--dash-primary-soft);
+  color: var(--dash-secondary);
+}
+
+.notification-item.is-unread .notification-item-icon {
+  color: var(--dash-primary-strong);
+}
+
+.notification-item-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notification-item-title {
+  color: var(--dash-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.notification-item.is-unread .notification-item-title {
+  font-weight: 750;
+}
+
+.notification-item-message {
+  overflow-wrap: anywhere;
+  color: var(--dash-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.notification-item-time {
+  color: var(--dash-muted);
+  font-size: 11px;
+}
+
+.notification-item-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-block-start: 6px;
+  margin-inline-start: auto;
   border-radius: 50%;
   background: var(--dash-activity);
 }

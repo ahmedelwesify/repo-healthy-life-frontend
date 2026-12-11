@@ -1,9 +1,14 @@
 import { HlIcon } from '../../shared/hl-icon';
 
-import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, OnInit } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { TranslationService } from '../../services/translation.service';
 import { DashboardData, DashboardService } from '../../services/dashboard.service';
+import {
+  AppNotification,
+  NotificationsService,
+} from '../../services/notifications.service';
 import { CountUpDirective } from '../../shared/count-up.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
 import {
@@ -43,6 +48,10 @@ export class Dashboard implements OnInit, OnDestroy {
   readonly translation = inject(TranslationService);
   private readonly workoutSessions = inject(WorkoutSessionService);
   private readonly dashboard = inject(DashboardService);
+  private readonly notificationsService = inject(NotificationsService);
+  private readonly router = inject(Router);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly doc = inject(DOCUMENT);
   private readonly cdr = inject(ChangeDetectorRef);
 
   t(key: string): string {
@@ -143,6 +152,10 @@ export class Dashboard implements OnInit, OnDestroy {
     this.startRingReveal();
     this.loadWorkoutData();
     void this.loadDashboard();
+    void this.loadUnreadCount();
+
+    this.doc.addEventListener('click', this.onDocumentClick);
+    this.doc.addEventListener('keydown', this.onDocumentKeydown);
   }
 
   ngOnDestroy(): void {
@@ -150,6 +163,153 @@ export class Dashboard implements OnInit, OnDestroy {
       cancelAnimationFrame(this.ringFrame);
       this.ringFrame = 0;
     }
+
+    this.doc.removeEventListener('click', this.onDocumentClick);
+    this.doc.removeEventListener('keydown', this.onDocumentKeydown);
+  }
+
+  // =====================================
+  // Notifications (the bell in the top bar)
+  // =====================================
+
+  /** True while the panel under the bell is open. */
+  notificationsOpen = false;
+
+  notifications: AppNotification[] = [];
+
+  notificationsLoading = false;
+
+  /** True when the last read failed, so the panel says so instead of "empty". */
+  notificationsError = false;
+
+  /** Drives the badge. Read from GET /api/Notifications/unread-count. */
+  unreadCount = 0;
+
+  private notificationsLoaded = false;
+
+  private readonly onDocumentClick = (event: MouseEvent): void => {
+    if (!this.notificationsOpen) {
+      return;
+    }
+
+    const target = event.target as Node | null;
+    if (target && this.host.nativeElement.contains(target)) {
+      return;
+    }
+
+    this.notificationsOpen = false;
+    this.cdr.markForCheck();
+  };
+
+  private readonly onDocumentKeydown = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && this.notificationsOpen) {
+      this.notificationsOpen = false;
+      this.cdr.markForCheck();
+    }
+  };
+
+  toggleNotifications(event: Event): void {
+    event.stopPropagation();
+
+    this.notificationsOpen = !this.notificationsOpen;
+
+    if (this.notificationsOpen && !this.notificationsLoaded) {
+      void this.loadNotifications();
+    }
+  }
+
+  /** Marks the notification read, closes the panel, then follows its link. */
+  async openNotification(item: AppNotification, event: Event): Promise<void> {
+    event.stopPropagation();
+
+    if (!item.isRead) {
+      const marked = await this.notificationsService.markRead(item.id);
+
+      if (marked) {
+        item.isRead = true;
+        this.unreadCount = Math.max(0, this.unreadCount - 1);
+      }
+    }
+
+    this.notificationsOpen = false;
+
+    // Only in-app routes are followed: a notification cannot send the browser
+    // somewhere outside the app.
+    if (item.link && item.link.startsWith('/')) {
+      void this.router.navigateByUrl(item.link);
+    }
+
+    this.cdr.markForCheck();
+  }
+
+  private async loadUnreadCount(): Promise<void> {
+    const count = await this.notificationsService.unreadCount();
+
+    if (count !== null) {
+      this.unreadCount = count;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private async loadNotifications(): Promise<void> {
+    this.notificationsLoading = true;
+    this.notificationsError = false;
+
+    const items = await this.notificationsService.list();
+
+    this.notificationsLoading = false;
+
+    if (!items) {
+      this.notificationsError = true;
+    } else {
+      this.notifications = items;
+      this.notificationsLoaded = true;
+      this.unreadCount = items.filter((item) => !item.isRead).length;
+    }
+
+    this.cdr.markForCheck();
+  }
+
+  /** Which icon a notification type gets. Unknown types fall back to the bell. */
+  notificationIcon(type: string): string {
+    if (type.includes('water')) return 'drop';
+    if (type.includes('sleep')) return 'moon';
+    if (type.includes('cardio') || type.includes('activity')) return 'activity';
+    if (type.includes('meal') || type.includes('food') || type.includes('nutrition')) return 'utensils';
+    if (type.includes('weight')) return 'scale';
+    if (type.includes('workout') || type.includes('exercise')) return 'dumbbell';
+    return 'bell';
+  }
+
+  /** "3 minutes ago", in the page's language, from the server's timestamp. */
+  relativeTime(value: string | null): string {
+    if (!value) {
+      return '';
+    }
+
+    const then = new Date(value).getTime();
+    if (Number.isNaN(then)) {
+      return '';
+    }
+
+    const locale = this.translation.language() === 'ar' ? 'ar-EG' : 'en';
+    const minutes = Math.round((Date.now() - then) / 60000);
+
+    if (Math.abs(minutes) < 60) {
+      return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-minutes, 'minute');
+    }
+
+    const hours = Math.round(minutes / 60);
+    if (Math.abs(hours) < 24) {
+      return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-hours, 'hour');
+    }
+
+    const days = Math.round(hours / 24);
+    if (Math.abs(days) < 30) {
+      return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-days, 'day');
+    }
+
+    return new Date(then).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
   }
 
   /**
