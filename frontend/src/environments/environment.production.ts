@@ -15,4 +15,9 @@ export const environment = {
   production: true,
   apiBase: 'https://healthyplatform-api-mohamed-btawh9crdjbgh6cs.spaincentral-01.azurewebsites.net',
   aiBase: 'https://health-life-ai.bravebush-006e74f2.germanywestcentral.azurecontainerapps.io',
+  // Sent as X-API-Key on every call to the AI service. A browser bundle cannot
+  // keep a key secret, so this is not treated as one: the service's rate limit
+  // is the real protection. The service ignores the header while its own key
+  // check is switched off, so shipping it early changes nothing.
+  aiApiKey: '12e5ne3sr1u045ksDLl3et_Oq6R-d_og1EbM71Uy_Qc',
 };

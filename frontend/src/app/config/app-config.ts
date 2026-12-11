@@ -58,3 +58,13 @@ export const AI_BASE = normalize(savedBase('healthyLifeAiBase') ?? environment.a
  * instead of sending a request that cannot succeed.
  */
 export const AI_BASE_CONFIGURED = /^https?:\/\//i.test(AI_BASE);
+
+/**
+ * The key the AI service expects in the X-API-Key header.
+ *
+ * It lives here, once, and is attached by aiKeyInterceptor to every request
+ * that goes to AI_BASE, so a new AI call cannot forget it. It is readable in
+ * the shipped bundle by anyone who looks, which is why the service also rate
+ * limits; the key keeps casual calls out, it is not a secret.
+ */
+export const AI_API_KEY = environment.aiApiKey.trim();
