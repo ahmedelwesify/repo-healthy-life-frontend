@@ -130,6 +130,35 @@
       <span class="voice-record-state" *ngIf="isUploading" role="status">
         {{ t('voiceRecordUploading') }}
       </span>
+
+      <!-- Nothing is saved until the person confirms what was heard. -->
+      <p class="voice-text-error voice-heard-error" *ngIf="voiceHeardError" role="alert">{{ voiceHeardError }}</p>
+
+      <div class="voice-heard" *ngIf="voiceHeardOpen">
+        <!-- Each run keeps its own direction, or the Arabic sentence and the
+             numbers reorder into something nobody said. -->
+        <p class="voice-text-result" role="status">
+          <span>{{ t('voiceHeardPrefix') }}</span>&nbsp;<bdi dir="auto">{{ voiceHeardText }}</bdi>&nbsp;<span>—</span>&nbsp;<bdi dir="auto">{{ voiceHeardTotals }}.</bdi>&nbsp;<span>{{ t('voiceHeardAsk') }}</span>
+        </p>
+        <div class="voice-heard-actions">
+          <button
+            type="button"
+            class="voice-text-button"
+            [disabled]="isSavingVoice"
+            (click)="confirmVoice()">
+            {{ isSavingVoice ? t('voiceSaving') : t('voiceConfirmSave') }}
+          </button>
+          <button
+            type="button"
+            class="voice-ctl voice-ctl-delete"
+            [disabled]="isSavingVoice"
+            [attr.aria-label]="t('voiceConfirmDiscard')"
+            [attr.title]="t('voiceConfirmDiscard')"
+            (click)="discardVoice()">
+            <hl-icon name="trash" [size]="15" />
+          </button>
+        </div>
+      </div>
     </div>
 
     <div class="voice-text" *ngIf="aiReady">

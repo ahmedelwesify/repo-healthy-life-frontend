@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Subscription, TimeoutError, catchError, finalize, of, timeout } from 'rxjs';
 
-import { AiService, FoodPrediction, FoodSuggestion, FoodSwap, VoiceParsed } from '../../services/ai.service';
+import { AiService, FoodPrediction, FoodSuggestion, FoodSwap, VoiceLogResult, VoiceParsed } from '../../services/ai.service';
 import { API_BASE } from '../../config/app-config';
 import { TranslationService } from '../../services/translation.service';
 import { trackByIdentity } from '../../shared/track-by';
@@ -172,6 +172,24 @@ export class FoodPhotoCard implements OnDestroy {
   }
 
   /** The sentence typed in the card, and what the service made of it. */
+  /** The clip held back until the person confirms what the service heard. */
+  private pendingClip: Blob | null = null;
+
+  /** True while the "I heard: …" line waits for an answer. */
+  voiceHeardOpen = false;
+
+  /** What the service heard, shown on its own so its direction is its own. */
+  voiceHeardText = '';
+
+  /** The numbers it read for that sentence, always left to right. */
+  voiceHeardTotals = '';
+
+  /** What the service said when it heard nothing, shown by the microphone. */
+  voiceHeardError = '';
+
+  /** True while the confirmed clip is being saved. */
+  isSavingVoice = false;
+
   voiceText = '';
   isParsingText = false;
   voiceResult = '';
@@ -469,6 +487,7 @@ export class FoodPhotoCard implements OnDestroy {
 
     this.voiceError = '';
     this.voiceResult = '';
+    this.voiceHeardError = '';
 
     this.ai.voiceStatus().subscribe({
       next: (status) => void this.openMicrophone(status?.available === true),
@@ -703,21 +722,136 @@ export class FoodPhotoCard implements OnDestroy {
     }
 
     this.isUploading = true;
+    this.pendingClip = clip;
+    this.closeHeard();
     this.cdr.markForCheck();
 
     // Whisper on a CPU takes seconds; the service asks clients for 90 s or more.
-    this.ai.logVoice(clip, this.today()).pipe(timeout(120000)).subscribe({
+    // The clip is only read here: nothing is written until the person confirms
+    // that the sentence and the numbers are theirs.
+    this.ai.logVoice(clip, this.today(), true).pipe(timeout(120000)).subscribe({
       next: (result) => {
         this.isUploading = false;
-        this.applyParsedSentence(result.parsed);
+        this.readHeard(result);
         this.cdr.markForCheck();
       },
       error: () => {
         this.isUploading = false;
+        this.pendingClip = null;
         this.voiceError = this.t('voiceRecordFailed');
         this.cdr.markForCheck();
       },
     });
+  }
+
+  /**
+   * Turns the dry run into the line the person answers.
+   *
+   * An empty or unclear clip has no action to save, so the service's own message
+   * is shown and the clip is dropped instead of opening a confirm step.
+   */
+  private readHeard(result: VoiceLogResult | null): void {
+    const parsed = result?.parsed;
+    const text = String(result?.transcription?.text ?? '').trim();
+    const action = String(parsed?.action ?? '').toLowerCase();
+    const understood = action === 'water' || (action === 'meal' && !!parsed?.dish_name);
+
+    if (!text || !understood) {
+      this.pendingClip = null;
+      this.closeHeard();
+      // Said next to the microphone, where the recording happened.
+      this.voiceHeardError = this.serviceMessage(parsed) || this.t('voiceHeardNothing');
+      return;
+    }
+
+    this.voiceHeardError = '';
+
+    this.voiceError = '';
+    this.voiceHeardText = text;
+    this.voiceHeardTotals = this.totalsLine(parsed);
+    this.voiceHeardOpen = true;
+  }
+
+  /** The service writes its own line in both languages; the app's language wins. */
+  private serviceMessage(parsed: VoiceParsed | undefined): string {
+    if (!parsed) {
+      return '';
+    }
+
+    const ar = String(parsed.message_ar ?? '').trim();
+    const en = String(parsed.message_en ?? '').trim();
+
+    return this.translation.language() === 'ar' ? ar || en : en || ar;
+  }
+
+  /** "420 kcal · 30 g protein · …" for a meal, "500 ml" for water. */
+  private totalsLine(parsed: VoiceParsed | undefined): string {
+    const ml = Number(parsed?.ml);
+    if (String(parsed?.action ?? '').toLowerCase() === 'water' && Number.isFinite(ml) && ml > 0) {
+      return `${ml} ml`;
+    }
+
+    const nutrition = parsed?.nutrition;
+    if (!nutrition) {
+      return '';
+    }
+
+    const g = this.t('unitG');
+    const kcal = Math.round(Number(nutrition.kcal) || 0);
+    const protein = this.macro(nutrition.protein_g);
+    const carbs = this.macro(nutrition.carbs_g);
+    const fat = this.macro(nutrition.fat_g);
+
+    const parts = [`${kcal} ${this.t('unitKcal')}`];
+    if (protein !== null) parts.push(`${protein} ${g} ${this.t('nutritionProtein').toLowerCase()}`);
+    if (carbs !== null) parts.push(`${carbs} ${g} ${this.t('nutritionCarbs').toLowerCase()}`);
+    if (fat !== null) parts.push(`${fat} ${g} ${this.t('nutritionFat').toLowerCase()}`);
+
+    return parts.join(' · ');
+  }
+
+  /** Saves the clip that was confirmed: the same upload with the dry run off. */
+  confirmVoice(): void {
+    if (!this.pendingClip || this.isSavingVoice) {
+      return;
+    }
+
+    const clip = this.pendingClip;
+    this.isSavingVoice = true;
+    this.voiceError = '';
+    this.cdr.markForCheck();
+
+    this.ai.logVoice(clip, this.today(), false).pipe(timeout(120000)).subscribe({
+      next: (result) => {
+        this.isSavingVoice = false;
+        this.pendingClip = null;
+        this.closeHeard();
+        // The app keeps its own log: the same handler a photographed meal uses.
+        this.applyParsedSentence(result.parsed);
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isSavingVoice = false;
+        this.voiceError = this.t('voiceSaveFailed');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  /** Throws the held clip away without saving anything. */
+  discardVoice(): void {
+    this.pendingClip = null;
+    this.closeHeard();
+    this.voiceError = '';
+    this.voiceResult = '';
+    this.cdr.markForCheck();
+  }
+
+  private closeHeard(): void {
+    this.voiceHeardOpen = false;
+    this.voiceHeardError = '';
+    this.voiceHeardText = '';
+    this.voiceHeardTotals = '';
   }
 
   private today(): string {

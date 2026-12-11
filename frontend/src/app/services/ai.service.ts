@@ -534,8 +534,13 @@ export class AiService {
     const form = new FormData();
     form.append('audio', clip, `clip.${extension}`);
 
+    // The service files the entry under X-User-Id, which is the signed-in user's
+    // id. Without it the clip is transcribed and then dropped.
+    const userId = this.auth.currentUser()?.userId ?? '';
+
     return this.http.post<VoiceLogResult>(`${this.baseUrl}/v1/log/voice`, form, {
       params: { day, dry_run: String(dryRun) },
+      headers: userId ? { 'X-User-Id': userId } : {},
     });
   }
 

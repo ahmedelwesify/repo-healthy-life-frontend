@@ -578,3 +578,9 @@
   gap: 2px;
   margin-top: 14px;
 }
+
+/* The confirm step under the recorder: what was heard, then save or throw away. */
+.voice-heard { margin-top: 10px; }
+.voice-heard-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.voice-heard-actions .voice-text-button { margin: 0; }
+.voice-heard-error { margin: 10px 0 0; }
