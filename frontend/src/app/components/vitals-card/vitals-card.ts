@@ -5,6 +5,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription, catchError, finalize, of, timeout } from 'rxjs';
 
 import { AiService, VitalsMetric, VitalsRead, VitalsReadingIn } from '../../services/ai.service';
+import { ProfileCacheService } from '../../services/profile-cache.service';
+import { WeightService } from '../../services/weight.service';
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
 import { Chart, buildChart } from './chart';
@@ -44,6 +46,8 @@ const MAX_READINGS = 300;
 })
 export class VitalsCard {
   private readonly ai = inject(AiService);
+  private readonly weights = inject(WeightService);
+  private readonly profileCache = inject(ProfileCacheService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(public translation: TranslationService) {}
@@ -66,7 +70,16 @@ export class VitalsCard {
   isAnalyzing = false;
   errorKey = '';
 
+  /**
+   * How the last weight reading got on: sent to the account, or kept here only.
+   * A weight is the one vital the backend stores, so the card says out loud
+   * whether the number reached the account instead of implying that it did.
+   */
+  weightSync: 'idle' | 'sending' | 'saved' | 'device' = 'idle';
+  weightSyncBmi: number | null = null;
+
   private sub?: Subscription;
+  private weightSub?: Subscription;
 
   /** The service writes both languages; the card shows the app's language. */
   pick(ar: string, en: string): string {
@@ -148,7 +161,44 @@ export class VitalsCard {
     // A new reading makes the old read out of date.
     this.read = null;
     this.errorKey = '';
+
+    // The backend stores weight (POST /api/weight) and nothing else here, so a
+    // weight reading also goes to the account. Pressure and sugar stay local.
+    if (reading.kind === 'weight' && typeof reading.value === 'number') {
+      this.sendWeight(reading.value);
+    } else {
+      this.weightSync = 'idle';
+    }
+
     this.cdr.markForCheck();
+  }
+
+  /**
+   * Sends the weigh-in and keeps the cached profile in step with the goals the
+   * backend recalculates. The reading is already saved in this browser either
+   * way, so a failure changes the note, never the list.
+   */
+  private sendWeight(weightKg: number): void {
+    this.weightSync = 'sending';
+    this.weightSyncBmi = null;
+    this.weightSub?.unsubscribe();
+
+    this.weightSub = this.weights
+      .logWeight(weightKg)
+      .pipe(
+        timeout(REQUEST_TIMEOUT_MS),
+        catchError(() => of(null))
+      )
+      .subscribe((logged) => {
+        if (!logged) {
+          this.weightSync = 'device';
+        } else {
+          this.weightSync = 'saved';
+          this.weightSyncBmi = logged.bmi;
+          this.profileCache.applyWeightLog(logged.weightKg, logged.dailyWaterGoalMl);
+        }
+        this.cdr.markForCheck();
+      });
   }
 
   removeReading(id: string): void {

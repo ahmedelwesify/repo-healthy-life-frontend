@@ -130,6 +130,31 @@ export class ProfileCacheService {
     return true;
   }
 
+  /**
+   * Writes a weigh-in the backend accepted back into the cache.
+   *
+   * POST /api/weight recalculates the water goal from the new weight, so the
+   * cached goal moves with the cached weight: Water and Analytics read both
+   * from here, and a stale goal would show yesterday's litres until the next
+   * refresh. With no cached profile there is nothing to update, and the next
+   * ensure() fills it from the API anyway.
+   */
+  applyWeightLog(weightKg: number, dailyWaterGoalMl: number | null): void {
+    const cached = this.readCache();
+    if (!cached) {
+      return;
+    }
+
+    const waterGoal = dailyWaterGoalMl !== null && dailyWaterGoalMl > 0
+      ? dailyWaterGoalMl / 1000
+      : cached['waterGoal'];
+
+    this.write(ProfileCacheService.PROFILE_KEY, { ...cached, currentWeightKg: weightKg, waterGoal });
+
+    const goals = this.readCache(ProfileCacheService.GOALS_KEY) ?? {};
+    this.write(ProfileCacheService.GOALS_KEY, { ...goals, waterGoal });
+  }
+
   // ---------- Payload helpers ----------
 
   private profileData(response: unknown): Record<string, unknown> | null {

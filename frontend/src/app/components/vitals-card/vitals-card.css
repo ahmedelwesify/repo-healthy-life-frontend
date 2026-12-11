@@ -111,6 +111,10 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 
 .error { margin: 8px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--hl-red-96); color: var(--hl-danger); font-size: 12.5px; }
 
+/* Where a saved weight went: the account, or this browser only. */
+.weight-sync { margin: 10px 0 0; color: var(--hl-text-secondary); font-size: 12.5px; }
+.weight-sync.is-error { color: var(--hl-danger); }
+
 .read-result { margin-top: 18px; padding: 16px; border: 1px solid var(--border, var(--hl-border)); border-radius: 14px; background: var(--hl-surface-subtle); }
 .headline { margin: 0 0 14px; font-size: 14.5px; line-height: 1.75; }
 

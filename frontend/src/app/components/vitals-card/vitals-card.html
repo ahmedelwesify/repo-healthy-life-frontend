@@ -62,6 +62,15 @@
     </button>
   </div>
 
+  <!-- Where a saved weight went: the account, or this browser only. -->
+  <p class="weight-sync" [class.is-error]="weightSync === 'device'" role="status" *ngIf="weightSync !== 'idle'">
+    <ng-container *ngIf="weightSync === 'sending'">{{ t('vitalsWeightSending') }}</ng-container>
+    <ng-container *ngIf="weightSync === 'saved'">
+      {{ t('vitalsWeightSaved') }}<span *ngIf="weightSyncBmi !== null"> · BMI <bdi dir="ltr">{{ weightSyncBmi | number: '1.0-1' }}</bdi></span>
+    </ng-container>
+    <ng-container *ngIf="weightSync === 'device'">{{ t('vitalsWeightDeviceOnly') }}</ng-container>
+  </p>
+
   <!-- Charts -->
   <div class="charts">
     <figure class="chart-box" *ngIf="bpChart as chart">
