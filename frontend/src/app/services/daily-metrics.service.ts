@@ -13,12 +13,16 @@ export interface DailyMetricsSnapshot {
   sleepByDate: Map<string, number | null>;
   /** Local YYYY-MM-DD key to minutes of cardio. */
   cardioByDate: Map<string, number>;
+  /** Local YYYY-MM-DD key to calories the account holds for that day. */
+  nutritionByDate: Map<string, number>;
   /** True when the water endpoints answered, false when the reads failed. */
   loadedWater: boolean;
   /** True when the sleep endpoint answered, false when the read failed. */
   loadedSleep: boolean;
   /** True when the cardio endpoint answered, false when the read failed. */
   loadedCardio: boolean;
+  /** True when the nutrition weekly endpoint answered, false when it failed. */
+  loadedNutrition: boolean;
 }
 
 /**
@@ -63,9 +67,11 @@ export class DailyMetricsService {
         waterByDate: new Map<string, number>(),
         sleepByDate: new Map<string, number | null>(),
         cardioByDate: new Map<string, number>(),
+        nutritionByDate: new Map<string, number>(),
         loadedWater: false,
         loadedSleep: false,
         loadedCardio: false,
+        loadedNutrition: false,
       });
     }
 
@@ -89,11 +95,12 @@ export class DailyMetricsService {
   }
 
   private async fetchAll(): Promise<DailyMetricsSnapshot> {
-    const [waterToday, waterWeek, sleepRecords, cardioWeek] = await Promise.all([
+    const [waterToday, waterWeek, sleepRecords, cardioWeek, nutritionWeek] = await Promise.all([
       this.read(this.http.get<unknown>(`${this.apiBase}/api/Water/today`)),
       this.read(this.http.get<unknown>(`${this.apiBase}/api/Water/weekly`)),
       this.read(this.http.get<unknown>(`${this.apiBase}/api/Sleep`)),
       this.read(this.http.get<unknown>(`${this.apiBase}/api/Cardio/weekly`)),
+      this.read(this.http.get<unknown>(`${this.apiBase}/api/nutrition/weekly`)),
     ]);
 
     const waterByDate = this.parseWater(waterToday, waterWeek);
@@ -103,9 +110,11 @@ export class DailyMetricsService {
       waterByDate,
       sleepByDate,
       cardioByDate: this.parseCardio(cardioWeek),
+      nutritionByDate: this.parseNutrition(nutritionWeek),
       loadedWater: waterToday !== null || waterWeek !== null,
       loadedSleep: sleepRecords !== null,
       loadedCardio: cardioWeek !== null,
+      loadedNutrition: nutritionWeek !== null,
     };
   }
 
@@ -213,6 +222,36 @@ export class DailyMetricsService {
       const minutes = this.numberField(record, 'durationMinutes', 'minutes', 'totalMinutes');
       if (date && minutes !== null && minutes >= 0) {
         byDate.set(date, minutes);
+      }
+    }
+
+    return byDate;
+  }
+
+  // ---------- Nutrition ----------
+
+  /**
+   * Calories per day from GET /api/nutrition/weekly: { days: [{ date, calories }] }.
+   *
+   * A null calories value means the account has no record for that day, so the
+   * day is left out of the map instead of being stored as a confident zero. The
+   * endpoint counts the meal-plan items marked as eaten; food added by hand in
+   * the browser never reaches it, which is why the pages use these numbers only
+   * where they have nothing of their own.
+   */
+  private parseNutrition(week: unknown): Map<string, number> {
+    const byDate = new Map<string, number>();
+    const rows = this.findArray(this.unwrap(week), ['days', 'items', 'records']);
+    if (!rows) return byDate;
+
+    for (const row of rows) {
+      const record = this.asRecord(row);
+      if (!record) continue;
+
+      const date = this.dayKey(this.field(record, 'date', 'day'));
+      const calories = this.numberField(record, 'calories', 'totalCalories', 'kcal');
+      if (date && calories !== null && calories > 0) {
+        byDate.set(date, calories);
       }
     }
 

@@ -16,6 +16,8 @@ class FakeDailyMetrics {
     loadedSleep: true,
     cardioByDate: new Map<string, number>(),
     loadedCardio: false,
+    nutritionByDate: new Map<string, number>(),
+    loadedNutrition: false,
   };
 
   load(): Promise<DailyMetricsSnapshot> {
@@ -30,6 +32,8 @@ class FakeDailyMetrics {
       loadedSleep: this.snapshot.loadedSleep,
       cardioByDate: this.snapshot.cardioByDate,
       loadedCardio: this.snapshot.loadedCardio,
+      nutritionByDate: this.snapshot.nutritionByDate,
+      loadedNutrition: this.snapshot.loadedNutrition,
     };
   }
 }
@@ -87,6 +91,8 @@ describe('Analytics', () => {
       loadedSleep: true,
       cardioByDate: new Map(Object.entries(cardio)),
       loadedCardio: true,
+      nutritionByDate: new Map<string, number>(),
+      loadedNutrition: true,
     };
   }
 
@@ -322,6 +328,8 @@ describe('Analytics', () => {
       loadedSleep: false,
       cardioByDate: new Map<string, number>(),
       loadedCardio: false,
+      nutritionByDate: new Map<string, number>(),
+      loadedNutrition: false,
     };
 
     await create();

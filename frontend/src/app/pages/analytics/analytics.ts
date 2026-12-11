@@ -58,6 +58,8 @@ export interface AnalyticsDay {
   carbs: number;
   fat: number;
   mealsLogged: number;
+  /** True when the calories came from the account because this browser had none. */
+  caloriesFromAccount: boolean;
   waterMl: number;
   waterLogged: boolean;
   sleepHours: number | null;
@@ -152,6 +154,8 @@ export class Analytics implements OnInit, OnDestroy {
 
   /** True when the cardio endpoint answered, so zero means zero. */
   private cardioFromServer = false;
+  /** Calories the account holds per day, from /api/nutrition/weekly. */
+  private nutritionByDate = new Map<string, number>();
   private sleepByDate = new Map<string, number | null>();
   /** True when the water read from the API failed: the page says so instead of showing zero. */
   waterUnavailable = false;
@@ -260,6 +264,7 @@ export class Analytics implements OnInit, OnDestroy {
     this.cardioByDate = snapshot.cardioByDate;
     this.cardioFromServer = snapshot.loadedCardio;
     this.sleepByDate = snapshot.sleepByDate;
+    this.nutritionByDate = snapshot.nutritionByDate;
     this.waterUnavailable = !snapshot.loadedWater;
     this.sleepUnavailable = !snapshot.loadedSleep;
 
@@ -400,6 +405,13 @@ export class Analytics implements OnInit, OnDestroy {
         ? this.cardioByDate.get(key) ?? 0
         : 0;
 
+      // The account counts the meal-plan items marked as eaten; food added by
+      // hand in this browser never reaches it. So the account's number is used
+      // only for a day this browser has nothing for, never to lower a day that
+      // has its own record.
+      const accountCalories = dailyFoods.length === 0 ? this.nutritionByDate.get(key) : undefined;
+      const caloriesFromAccount = accountCalories !== undefined && accountCalories > 0;
+
       const habitsLogged =
         (dailyFoods.length > 0 ? 1 : 0) +
         (waterMl > 0 ? 1 : 0) +
@@ -413,7 +425,8 @@ export class Analytics implements OnInit, OnDestroy {
             ? date.toLocaleDateString(locale, { weekday: 'short' })
             : `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`,
         showAxisLabel: this.rangeDays === 7 || index % 5 === 0 || index === count - 1,
-        calories,
+        calories: caloriesFromAccount ? accountCalories! : calories,
+        caloriesFromAccount,
         protein,
         carbs,
         fat,
@@ -453,7 +466,7 @@ export class Analytics implements OnInit, OnDestroy {
       return { ...EMPTY_SUMMARY };
     }
 
-    const withMeals = days.filter(day => day.mealsLogged > 0);
+    const withMeals = days.filter(day => day.mealsLogged > 0 || day.caloriesFromAccount);
     const caloriesTotal = withMeals.reduce((total, day) => total + day.calories, 0);
 
     const waterTotal = days.reduce((total, day) => total + day.waterMl, 0);
@@ -648,7 +661,7 @@ export class Analytics implements OnInit, OnDestroy {
   // =====================================
 
   private buildCalorieChart(): void {
-    const values = this.days.map(day => (day.mealsLogged > 0 ? day.calories : null));
+    const values = this.days.map(day => (day.mealsLogged > 0 || day.caloriesFromAccount ? day.calories : null));
     const goal = this.daysWithCalorieGoal();
 
     const highest = Math.max(goal ?? 0, ...values.map(value => value ?? 0), 0);

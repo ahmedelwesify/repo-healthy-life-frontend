@@ -1283,3 +1283,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 @media (max-width: 640px) {
   .remove-button { min-width: 38px; min-height: 38px; }
 }
+
+/* Shown only when the four summary cards carry the account's numbers. */
+.summary-source { margin: 8px 2px 0; color: var(--hl-text-secondary); font-size: 12.5px; }

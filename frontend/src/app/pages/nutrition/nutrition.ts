@@ -221,6 +221,14 @@ export class Nutrition implements OnInit, OnDestroy {
   }
 
   // Food search and daily log
+  /**
+   * Today's totals as the account holds them, from /api/nutrition/today-summary.
+   * The endpoint counts only the meal-plan items marked as eaten, because food
+   * added by hand in this browser is never sent anywhere. So it is a fallback
+   * for a browser with no log of its own, never a replacement for one.
+   */
+  private accountToday: { calories: number; protein: number; carbs: number; fat: number } | null = null;
+
   private readonly storageKey = 'healthy-life-nutrition-log-v1';
   private readonly planStorageKey = 'healthy-life-nutrition-plan-v1';
   searchQuery = '';
@@ -322,6 +330,7 @@ export class Nutrition implements OnInit, OnDestroy {
     this.loadLoggedFoods();
     this.loadProfile();
     this.loadPlan();
+    this.loadAccountToday();
     this.loadReminderSettings();
     this.startReminderChecker();
     void this.refreshProfileCache();
@@ -878,7 +887,47 @@ export class Nutrition implements OnInit, OnDestroy {
   get totalFat(): number { return this.total('fat'); }
 
   private total(key: MacroKey): number {
-    return this.todayFoods.reduce((sum, food) => sum + food.nutrients[key], 0);
+    const local = this.todayFoods.reduce((sum, food) => sum + food.nutrients[key], 0);
+
+    // Nothing logged in this browser today: the account may still know about
+    // the plan meals eaten, and a zero would read as "ate nothing".
+    if (this.todayFoods.length > 0 || !this.accountToday) {
+      return local;
+    }
+
+    return this.accountToday[key] > 0 ? this.accountToday[key] : local;
+  }
+
+  /** True when the four summary cards are showing the account's numbers. */
+  get totalsFromAccount(): boolean {
+    return this.todayFoods.length === 0 && this.accountToday !== null && this.accountToday.calories > 0;
+  }
+
+  /**
+   * Reads today's totals from the account once, for a browser with no log.
+   * A failed read leaves the page exactly as it was: its own log is still there.
+   */
+  private loadAccountToday(): void {
+    this.http.get<unknown>(`${this.apiBase}/api/nutrition/today-summary`).subscribe({
+      next: (response) => {
+        try {
+          const data = this.unwrapApi(response) as Record<string, unknown>;
+          const calories = this.readOptionalNumber(data['calories'] ?? data['consumedCalories']);
+          const protein = this.readOptionalNumber(data['proteinConsumed']);
+          const carbs = this.readOptionalNumber(data['carbsConsumed']);
+          const fat = this.readOptionalNumber(data['fatConsumed']);
+          if (calories === null) {
+            return;
+          }
+          this.accountToday = { calories, protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0 };
+        } catch {
+          this.accountToday = null;
+        }
+      },
+      error: () => {
+        this.accountToday = null;
+      },
+    });
   }
 
   private isToday(dateValue: string): boolean {

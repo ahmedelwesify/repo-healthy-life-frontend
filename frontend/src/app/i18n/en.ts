@@ -1082,6 +1082,7 @@ export const en: Record<string, string> = {
       nutritionProtein: 'PROTEIN',
       nutritionCarbs: 'CARBOHYDRATES',
       nutritionFat: 'FAT',
+      nutritionTotalsFromAccount: 'From your account: only the plan meals marked as eaten today are counted here.',
       nutritionKcalConsumed: 'kcal consumed',
       nutritionGramsConsumed: 'g consumed',
       nutritionCaloriesToday: 'Calories logged today',

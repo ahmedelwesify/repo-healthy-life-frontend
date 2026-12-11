@@ -1083,6 +1083,7 @@ export const ar: Record<string, string> = {
       nutritionProtein: 'البروتين',
       nutritionCarbs: 'الكربوهيدرات',
       nutritionFat: 'الدهون',
+      nutritionTotalsFromAccount: 'من حسابك: بيتحسب هنا وجبات الخطة اللي اتعلّمت كمتناولة النهاردة بس.',
       nutritionKcalConsumed: 'سعرة مستهلكة',
       nutritionGramsConsumed: 'جرام مستهلك',
       nutritionCaloriesToday: 'السعرات المسجلة اليوم',
