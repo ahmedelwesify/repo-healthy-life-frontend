@@ -5,6 +5,16 @@ import { firstValueFrom } from 'rxjs';
 import { API_BASE } from '../config/app-config';
 import { AuthService } from './auth.service';
 
+/** One dose the account has recorded as taken. */
+export interface ServerDose {
+  id: number;
+  medicationId: number;
+  /** "yyyy-MM-dd", the day the dose belongs to. */
+  date: string | null;
+  /** "HH:MM", the dose time that was marked. */
+  time: string | null;
+}
+
 /** One medicine on the account, exactly as the backend documents it. */
 export interface ServerMedication {
   id: number;
@@ -13,6 +23,8 @@ export interface ServerMedication {
   times: string[] | null;
   note: string | null;
   remind: boolean;
+  /** The doses the account has recorded as taken. */
+  takenDoses?: ServerDose[] | null;
 }
 
 /** Body of POST /api/medications and PUT /api/medications/{id}. */
@@ -28,8 +40,8 @@ export interface SaveMedication {
  * The reader's medication list on the account.
  *
  * The backend keeps the medicine, the dose, the times and whether reminders are
- * on, and records a dose that was taken. It does not yet answer which doses were
- * taken, so the card keeps that part for the current day itself.
+ * on, and it records and returns the doses that were taken, so the card reads
+ * the taken marks from the account instead of keeping its own.
  */
 @Injectable({ providedIn: 'root' })
 export class MedicationsService {

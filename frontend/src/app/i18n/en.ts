@@ -1626,7 +1626,7 @@ export const en: Record<string, string> = {
       medsLoading: 'Reading your medicines from your account…',
       medsLoadError: 'Could not read your medicines from your account. Try reloading.',
       medsSaveFailed: 'That change did not reach your account. Try again.',
-      medsDeviceNote: 'Medicines are saved on your account. The "taken" marks stay on this device until the backend returns them. A reminder that reaches you with the app closed has to come from the server.',
+      medsDeviceNote: 'Medicines and the doses you mark as taken are saved on your account, so they are there on any device you sign in on. A reminder that reaches you with the app closed still has to come from the server.',
       medTitle: 'Medicine guide',
       medIntro: 'Type a symptom or a need, and see the common options by generic name, what each is used for, and what to watch for.',
       medSafety: 'It guides, it never prescribes. No doses here, and the pharmacist confirms what suits you. Anything needing a prescription is a doctor\'s decision.',

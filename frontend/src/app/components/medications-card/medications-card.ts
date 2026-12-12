@@ -3,7 +3,7 @@ import { Component, ChangeDetectorRef, OnDestroy, OnInit, inject } from '@angula
 import { FormsModule } from '@angular/forms';
 
 import { DoseReminderService } from '../../services/dose-reminder.service';
-import { MedicationsService, SaveMedication } from '../../services/medications.service';
+import { MedicationsService, SaveMedication, ServerDose } from '../../services/medications.service';
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
 
@@ -14,11 +14,10 @@ export interface Medication {
   times: string[];
   note: string;
   remind: boolean;
-  /** Local "YYYY-MM-DD|HH:MM" keys already marked as taken. */
+  /** Today's doses the account has recorded as taken, as "YYYY-MM-DD|id|HH:MM" keys. */
   taken: string[];
 }
 
-const TAKEN_KEY = 'healthy-life-dose-taken-v1';
 const NOTIFIED_KEY = 'healthy-life-dose-notified-v1';
 const CHECK_MS = 60 * 1000;
 /** A dose still counts as due for this long after its time. */
@@ -28,10 +27,10 @@ const DUE_WINDOW_MIN = 120;
  * The reader's own medication list and the times they take it, with a nudge
  * when a dose is due.
  *
- * The card stores what the reader typed and reminds them; it never suggests a
- * medicine, a dose or a schedule, and the safety line says the doctor or the
- * pharmacist sets those. Everything here is in this browser until the backend
- * has a place for it, so a reminder with the app closed has to come from the
+ * The card keeps the list on the account, reads back the doses marked as taken,
+ * and reminds the reader; it never suggests a medicine, a dose or a schedule,
+ * and the safety line says the doctor or the pharmacist sets those. A reminder
+ * that reaches the reader with the app closed still has to come from the
  * server.
  */
 @Component({
@@ -77,7 +76,7 @@ export class MedicationsCard implements OnDestroy, OnInit {
     clearInterval(this.timer);
   }
 
-  /** Reads the medicines from the account and keeps today's marks beside them. */
+  /** Reads the medicines and the doses already taken from the account. */
   async loadAll(): Promise<void> {
     this.state = 'loading';
     this.cdr.markForCheck();
@@ -89,7 +88,6 @@ export class MedicationsCard implements OnDestroy, OnInit {
       return;
     }
 
-    const taken = this.loadTaken();
     this.meds = list.map((row) => ({
       id: String(row.id),
       name: row.name ?? '',
@@ -97,7 +95,7 @@ export class MedicationsCard implements OnDestroy, OnInit {
       times: row.times ?? [],
       note: row.note ?? '',
       remind: row.remind,
-      taken,
+      taken: this.takenKeys(row.takenDoses ?? []),
     }));
     this.state = 'ready';
     this.cdr.markForCheck();
@@ -198,10 +196,15 @@ export class MedicationsCard implements OnDestroy, OnInit {
       return;
     }
 
+    // The account answers with the doses it now holds, so the mark comes from
+    // the record and not from the click.
+    const taken = this.takenKeys(logged.takenDoses ?? []);
+
     this.meds = this.meds.map((item) =>
-      item.id === medication.id ? { ...item, taken: [...item.taken, key].slice(-60) } : item
+      item.id === medication.id
+        ? { ...item, taken: taken.length > 0 ? taken : [...item.taken, key] }
+        : item
     );
-    this.saveTaken();
     this.cdr.markForCheck();
   }
 
@@ -302,6 +305,18 @@ export class MedicationsCard implements OnDestroy, OnInit {
     return `${this.today()}|${medicationId}|${time}`;
   }
 
+  /**
+   * The account's doses as the keys the card compares against, keeping the
+   * ones for today: yesterday's mark says nothing about this morning's dose.
+   */
+  private takenKeys(doses: ServerDose[]): string[] {
+    const today = this.today();
+
+    return doses
+      .filter((dose) => dose && dose.date === today && typeof dose.time === 'string')
+      .map((dose) => `${today}|${dose.medicationId}|${dose.time}`);
+  }
+
   private minutesNow(): number {
     const now = new Date();
     return now.getHours() * 60 + now.getMinutes();
@@ -322,33 +337,6 @@ export class MedicationsCard implements OnDestroy, OnInit {
     return `${now.getFullYear()}-${month}-${day}`;
   }
 
-
-  /**
-   * The doses marked taken today. The backend records a dose but does not yet
-   * answer which ones were taken, so the card keeps today's marks here and
-   * drops yesterday's on load.
-   */
-  private loadTaken(): string[] {
-    try {
-      const raw = localStorage.getItem(TAKEN_KEY);
-      const parsed = raw ? (JSON.parse(raw) as unknown) : null;
-      const today = this.today();
-      return Array.isArray(parsed)
-        ? parsed.filter((key): key is string => typeof key === 'string' && key.startsWith(today))
-        : [];
-    } catch {
-      return [];
-    }
-  }
-
-  private saveTaken(): void {
-    try {
-      const keys = this.meds.flatMap((medication) => medication.taken);
-      localStorage.setItem(TAKEN_KEY, JSON.stringify(keys.slice(-120)));
-    } catch {
-      // A blocked storage must not break the card.
-    }
-  }
 
   private loadNotified(): string[] {
     try {
