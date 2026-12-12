@@ -502,4 +502,26 @@ describe('FoodPhotoCard', () => {
     expect(card.voiceHeardOpen).toBe(false);
   });
 
+  it('asks for the amount instead of saving the service default guess', () => {
+    card.voiceText = 'I drank 3 litres of water';
+    card.parseTypedSentence();
+    httpMock.expectOne(`${aiBase}/v1/voice/parse`).flush({
+      action: 'water', ml: 250, quantity_source: 'default',
+      message_en: 'Logged one glass of water (250 ml). Tell me the amount if it was different.',
+    });
+    httpMock.expectNone((req) => req.url.endsWith('/api/Water'));
+    expect(card.voiceResult).toBe(translation.translate('voiceTextWaterAskAmount'));
+  });
+
+  it('saves a spoken amount the service read', () => {
+    card.voiceText = 'I drank 500 ml of water';
+    card.parseTypedSentence();
+    httpMock.expectOne(`${aiBase}/v1/voice/parse`).flush({
+      action: 'water', ml: 500, quantity_source: 'spoken', message_en: 'Logged 500 ml of water.',
+    });
+    const water = httpMock.expectOne((req) => req.url.endsWith('/api/Water'));
+    expect(water.request.body).toEqual({ amountMl: 500 });
+    water.flush({ succeeded: true, data: null });
+  });
+
 });

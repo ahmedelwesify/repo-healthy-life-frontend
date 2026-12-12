@@ -11,6 +11,7 @@ import { ProfileCacheService } from '../../services/profile-cache.service';
 import { AiService, WaterPrediction, WaterPredictionRequest } from '../../services/ai.service';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { trackByIdentity } from '../../shared/track-by';
+import { ConfirmService } from '../../services/confirm.service';
 
 interface WaterEntry {
   id: number;
@@ -59,6 +60,7 @@ export class WaterTracker implements OnInit, OnDestroy {
   private readonly apiBase = API_BASE;
   private readonly profileCache = inject(ProfileCacheService);
   private readonly ai = inject(AiService);
+  private readonly confirm = inject(ConfirmService);
 
   constructor(
     private translation: TranslationService,
@@ -598,9 +600,9 @@ export class WaterTracker implements OnInit, OnDestroy {
       });
   }
 
-  deleteEntry(id: number): void {
-    // A delete cannot be undone, so it asks first.
-    if (!window.confirm(this.t('waterDeleteConfirm'))) {
+  async deleteEntry(id: number): Promise<void> {
+    // A delete cannot be undone, so it asks first, in the page itself.
+    if (!(await this.confirm.ask(this.t('waterDeleteConfirm')))) {
       return;
     }
 

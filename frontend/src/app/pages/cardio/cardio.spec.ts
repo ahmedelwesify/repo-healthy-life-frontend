@@ -3,6 +3,10 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Cardio } from './cardio';
+import { ConfirmService } from '../../services/confirm.service';
+
+let confirmAnswer = true;
+const asked: string[] = [];
 
 describe('Cardio', () => {
   let component: Cardio;
@@ -22,7 +26,9 @@ describe('Cardio', () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
       imports: [Cardio],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        { provide: ConfirmService, useValue: { ask: (message: string) => { asked.push(message); return Promise.resolve(confirmAnswer); } } },
+provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     localStorage.clear();
@@ -113,7 +119,7 @@ describe('Cardio', () => {
       { id: 11, exerciseName: 'Walking', intensity: 'Moderate', duration: 20, distance: null, calories: null, date: today },
       { id: 12, exerciseName: 'Cycling', intensity: 'Moderate', duration: 15, distance: null, calories: null, date: today },
     ];
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    confirmAnswer = true;
 
     component.deleteTodayActivity();
     await Promise.resolve();
@@ -128,7 +134,6 @@ describe('Cardio', () => {
     await Promise.resolve();
     await fixture.whenStable();
     flushReads({ isDone: false, durationMinutes: null }, { days: [], totalMinutes: 0 }, []);
-    vi.mocked(window.confirm).mockRestore();
   });
 
   it('removes one session from the account and leaves the day\'s others alone', async () => {
@@ -137,7 +142,7 @@ describe('Cardio', () => {
       { id: 21, exerciseName: 'Walking', intensity: 'Moderate', duration: 20, distance: null, calories: null, date: today },
       { id: 22, exerciseName: 'Cycling', intensity: 'Moderate', duration: 15, distance: null, calories: null, date: today },
     ];
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    confirmAnswer = true;
 
     component.deleteActivity(component.recentActivities[0]);
     await Promise.resolve();
@@ -149,7 +154,6 @@ describe('Cardio', () => {
     await Promise.resolve();
     await Promise.resolve();
     flushReads({ isDone: true, durationMinutes: 15 }, { days: [], totalMinutes: 15 }, []);
-    vi.mocked(window.confirm).mockRestore();
 
     expect(component.recentActivities.some(activity => activity.id === 21)).toBe(false);
   });

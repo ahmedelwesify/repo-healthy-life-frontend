@@ -1,5 +1,7 @@
 /* English copy. One key per line, the same keys as ar.ts. */
 export const en: Record<string, string> = {
+      commonCancel: 'Cancel',
+      commonDelete: 'Delete',
       // Auth pages and Dashboard (added)
       authTagline: 'Your journey to a healthier life starts here.',
       authWelcomeBack: 'Welcome Back!',
@@ -1063,6 +1065,7 @@ export const en: Record<string, string> = {
       voiceTextNothingUnderstood: 'I could not tell what that was. Try naming the food or the amount.',
       voiceTextWaterLogged: 'Added to today\'s water log.',
       voiceTextWaterRange: 'Enter 50 to 2,000 ml per entry. Nothing was saved.',
+      voiceTextWaterAskAmount: 'I did not catch the amount, so nothing was saved. Write it like: I drank 500 ml of water.',
       voiceTextWaterFailed: 'I understood the amount but could not save it. Add it on the Water page.',
       voiceTextOffline: 'Could not reach the service. Check your connection and try again.',
       voiceTextBadSentence: 'That sentence could not be read. Try a shorter one.',

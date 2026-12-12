@@ -8,6 +8,7 @@ import { TranslationService } from '../../services/translation.service';
 import { API_BASE } from '../../config/app-config';
 import { CardioService, SaveCardioSession, ServerCardioSession } from '../../services/cardio.service';
 import { trackByIdentity } from '../../shared/track-by';
+import { ConfirmService } from '../../services/confirm.service';
 
 interface CardioExercise {
 id: number;
@@ -83,6 +84,7 @@ readonly translation = inject(TranslationService);
 private readonly http = inject(HttpClient);
 private readonly cdr = inject(ChangeDetectorRef);
   private readonly cardio = inject(CardioService);
+  private readonly confirm = inject(ConfirmService);
 private readonly apiBase = API_BASE;
 private readonly activitiesStorageKey = 'healthyLifeCardioActivities';
 private todayState: TodayCardio | null = null;
@@ -1010,8 +1012,8 @@ async saveActivityEdit(activity: CardioActivity): Promise<void> {
 }
 
 /** Deletes one session from the account, leaving the rest of the day alone. */
-deleteActivity(activity: CardioActivity): void {
-  if (!window.confirm(this.translation.translate('cardioConfirmDeleteSession'))) return;
+async deleteActivity(activity: CardioActivity): Promise<void> {
+  if (!(await this.confirm.ask(this.translation.translate('cardioConfirmDeleteSession')))) return;
 
   this.apiError = '';
   void this.cardio.remove(activity.id).then((removed) => {
@@ -1028,8 +1030,8 @@ deleteActivity(activity: CardioActivity): void {
   });
 }
 
-deleteTodayActivity(): void {
-  if (!window.confirm(this.translation.translate('cardioConfirmDeleteToday'))) return;
+async deleteTodayActivity(): Promise<void> {
+  if (!(await this.confirm.ask(this.translation.translate('cardioConfirmDeleteToday')))) return;
   this.apiError = '';
   const today = this.recentActivities.filter(activity => activity.date === this.getLocalToday());
   if (!today.length) {

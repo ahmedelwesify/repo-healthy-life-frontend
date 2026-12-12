@@ -4,6 +4,10 @@ import { TestBed } from '@angular/core/testing';
 
 import { TranslationService } from '../../services/translation.service';
 import { Nutrition } from './nutrition';
+import { ConfirmService } from '../../services/confirm.service';
+
+let confirmAnswer = true;
+const asked: string[] = [];
 
 describe('Nutrition food log API', () => {
   let component: Nutrition;
@@ -18,7 +22,9 @@ describe('Nutrition food log API', () => {
     localStorage.setItem('healthyLifeAuth', JSON.stringify({ token: 'test-token', userId: 'user-1' }));
     TestBed.configureTestingModule({
       imports: [Nutrition],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        { provide: ConfirmService, useValue: { ask: (message: string) => { asked.push(message); return Promise.resolve(confirmAnswer); } } },
+provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
     translation = TestBed.inject(TranslationService);
@@ -116,14 +122,15 @@ describe('Nutrition food log API', () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    confirmAnswer = true;
     const done = component.deleteFood(component.todayFoods[0].id);
+    await Promise.resolve();
+    await Promise.resolve();
 
     http.expectOne((req) => req.url.endsWith('/api/nutrition/entries/41') && req.method === 'DELETE')
       .flush({ succeeded: true, message: 'ok', error: null, data: 'deleted' });
 
     await done;
-    confirm.mockRestore();
 
     expect(component.todayFoods.length).toBe(0);
   });
@@ -138,8 +145,10 @@ describe('Nutrition food log API', () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    confirmAnswer = true;
     const done = component.deleteFood(component.todayFoods[0].id);
+    await Promise.resolve();
+    await Promise.resolve();
 
     http.expectOne((req) => req.url.endsWith('/api/nutrition/entries/41')).flush(
       { succeeded: false, message: 'no', error: ['bad'], data: null },
@@ -147,7 +156,6 @@ describe('Nutrition food log API', () => {
     );
 
     await done;
-    confirm.mockRestore();
 
     expect(component.todayFoods.length).toBe(1);
     expect(component.storageMessage).toBe(translation.translate('nutritionRemoveFailed'));
@@ -164,12 +172,10 @@ describe('Nutrition food log API', () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    const confirm = vi.spyOn(window, 'confirm');
-    confirm.mockClear();
+    asked.length = 0;
     await component.deleteFood(component.todayFoods[0].id);
 
-    expect(confirm).not.toHaveBeenCalled();
-    confirm.mockRestore();
+    expect(asked).toEqual([]);
     http.expectNone((req) => req.method === 'DELETE');
     expect(component.todayFoods.length).toBe(0);
   });

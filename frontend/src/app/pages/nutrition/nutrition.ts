@@ -12,6 +12,7 @@ import { AuthError, AuthService } from '../../services/auth.service';
 import { NutritionEntriesService, SaveNutritionEntry, ServerNutritionEntry } from '../../services/nutrition-entries.service';
 import { API_BASE } from '../../config/app-config';
 import { trackByIdentity } from '../../shared/track-by';
+import { ConfirmService } from '../../services/confirm.service';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 
@@ -171,6 +172,7 @@ export class Nutrition implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly ai = inject(AiService);
   private readonly entries = inject(NutritionEntriesService);
+  private readonly confirm = inject(ConfirmService);
   private readonly apiBase = API_BASE;
 
   constructor(public translation: TranslationService) {}
@@ -861,7 +863,7 @@ export class Nutrition implements OnInit, OnDestroy {
     // that worked: a row that disappears while the account keeps the food would
     // be a lie about what is stored.
     if (entry.entryId) {
-      if (!window.confirm(this.t('nutritionRemoveConfirm'))) return;
+      if (!(await this.confirm.ask(this.t('nutritionRemoveConfirm')))) return;
 
       const removed = await this.entries.remove(entry.entryId);
       if (!removed) {

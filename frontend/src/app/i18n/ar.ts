@@ -1,5 +1,7 @@
 /* Arabic copy. One key per line, the same keys as en.ts. */
 export const ar: Record<string, string> = {
+      commonCancel: 'إلغاء',
+      commonDelete: 'احذف',
       // Auth pages and Dashboard (added)
       authTagline: 'رحلتك لحياة أكثر صحة تبدأ من هنا.',
       authWelcomeBack: 'أهلاً بعودتك!',
@@ -1064,6 +1066,7 @@ export const ar: Record<string, string> = {
       voiceTextNothingUnderstood: 'مش فاهم الجملة. جرّب تكتب اسم الأكل أو الكمية.',
       voiceTextWaterLogged: 'اتضاف لسجل المية النهارده.',
       voiceTextWaterRange: 'اكتب من 50 إلى 2000 مل في التسجيل الواحد. مفيش حاجة اتحفظت.',
+      voiceTextWaterAskAmount: 'مس معايا الكمية، فمفيش حاجة اتحفظت. اكتبها كده: شربت 500 مل مية.',
       voiceTextWaterFailed: 'فهمت الكمية بس مش قادر أحفظها. ضيفها من صفحة المية.',
       voiceTextOffline: 'مش قادر أوصل للخدمة. اتأكد من الاتصال وجرّب تاني.',
       voiceTextBadSentence: 'الجملة مش مفهومة. جرّب جملة أقصر.',

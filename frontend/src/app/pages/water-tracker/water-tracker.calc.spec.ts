@@ -3,12 +3,15 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { TranslationService } from '../../services/translation.service';
+import { ConfirmService } from '../../services/confirm.service';
 import { WaterTracker } from './water-tracker';
 
 describe('WaterTracker calculations and API integration', () => {
   let translation: TranslationService;
   let httpTesting: HttpTestingController;
   const baseUrl = 'https://healthyplatform-api-mohamed-btawh9crdjbgh6cs.spaincentral-01.azurewebsites.net';
+  let confirmAnswer = true;
+  const asked: string[] = [];
 
   async function create(today: object = [], weekly: object = []): Promise<WaterTracker> {
     const component = TestBed.createComponent(WaterTracker).componentInstance;
@@ -20,10 +23,14 @@ describe('WaterTracker calculations and API integration', () => {
 
   beforeEach(() => {
     TestBed.resetTestingModule();
+    confirmAnswer = true;
+    asked.length = 0;
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [WaterTracker],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        { provide: ConfirmService, useValue: { ask: (message: string) => { asked.push(message); return Promise.resolve(confirmAnswer); } } },
+provideHttpClient(), provideHttpClientTesting()],
     });
     translation = TestBed.inject(TranslationService);
     httpTesting = TestBed.inject(HttpTestingController);
@@ -152,10 +159,9 @@ describe('WaterTracker calculations and API integration', () => {
 
   it('deletes a backend entry by id', async () => {
     const component = await create([{ id: 17, amountMl: 250, createdAt: '2026-12-06T10:00:00Z' }], []);
-    // The delete asks for confirmation first.
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
-    component.deleteEntry(17);
-    expect(confirm).toHaveBeenCalled();
+    // The delete asks for confirmation first, in the page itself.
+    await component.deleteEntry(17);
+    expect(asked).toContain(translation.translate('waterDeleteConfirm'));
     const request = httpTesting.expectOne(`${baseUrl}/api/Water/17`);
     expect(request.request.method).toBe('DELETE');
     request.flush({ succeeded: true, data: null });

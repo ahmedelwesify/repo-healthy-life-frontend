@@ -902,6 +902,13 @@ export class FoodPhotoCard implements OnDestroy {
         this.voiceResult = this.t('voiceTextWaterRange');
         return;
       }
+      // The service falls back to "one glass" when it cannot read an amount, for
+      // example "3 litres" with a plural unit it does not know. Saving that would
+      // store a number the reader never said, so the page asks for it instead.
+      if (parsed?.quantity_source === 'default') {
+        this.voiceResult = this.t('voiceTextWaterAskAmount');
+        return;
+      }
       this.logWater(ml, parsed);
       return;
     }

@@ -13,6 +13,7 @@ import { WeightService } from '../../services/weight.service';
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
 import { Chart, buildChart } from './chart';
+import { ConfirmService } from '../../services/confirm.service';
 
 export type VitalsKind = 'blood_pressure' | 'blood_sugar' | 'weight';
 
@@ -61,6 +62,7 @@ export class VitalsCard implements OnDestroy, OnInit {
   private readonly reminder = inject(VitalsReminderService);
   private readonly store = inject(VitalsService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly confirm = inject(ConfirmService);
 
   constructor(public translation: TranslationService) {
     this.reminderTimer = setInterval(() => this.remind(), REMINDER_CHECK_MS);
@@ -546,7 +548,8 @@ export class VitalsCard implements OnDestroy, OnInit {
   async removeReading(id: string): Promise<void> {
     const reading = this.readings.find(row => row.id === id);
     const weightId = reading ? this.serverWeightId(reading) : null;
-    if (weightId === null || this.weightMutationBusy || !window.confirm(this.t('vitalsWeightDeleteConfirm'))) return;
+    if (weightId === null || this.weightMutationBusy) return;
+    if (!(await this.confirm.ask(this.t('vitalsWeightDeleteConfirm')))) return;
     this.weightMutationBusy = true;
     this.weightMutationError = '';
     if (await this.store.removeWeight(weightId)) {

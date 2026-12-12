@@ -7,6 +7,7 @@ import { HttpClient } from '@angular/common/http';
 import { API_BASE } from '../../config/app-config';
 import { TranslationService } from '../../services/translation.service';
 import { trackByIdentity } from '../../shared/track-by';
+import { ConfirmService } from '../../services/confirm.service';
 
 interface SleepRecord {
   id: number;
@@ -68,6 +69,7 @@ export class Sleep implements OnInit {
   private readonly validQualities = ['Excellent', 'Good', 'Average', 'Poor'];
   private readonly apiBase = API_BASE;
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly confirm = inject(ConfirmService);
   private serverSummary: SleepSummary = {};
   private serverWeekly: SleepWeekly | null = null;
   private readonly http: HttpClient;
@@ -542,7 +544,7 @@ export class Sleep implements OnInit {
       recordedDays.length;
   }
 
-  saveSleep(): void {
+  async saveSleep(): Promise<void> {
     this.formError = '';
     this.formMessage = '';
 
@@ -582,7 +584,7 @@ export class Sleep implements OnInit {
     let recordId = this.editingId;
 
     if (existing && existing.id !== recordId) {
-      if (!window.confirm(this.t('sleepConfirmReplace'))) {
+      if (!(await this.confirm.ask(this.t('sleepConfirmReplace')))) {
         return;
       }
       recordId = existing.id;
@@ -636,8 +638,8 @@ export class Sleep implements OnInit {
     this.sleepQuality = 'Good';
   }
 
-  deleteRecord(id: number): void {
-    if (!window.confirm(this.t('sleepConfirmDelete'))) return;
+  async deleteRecord(id: number): Promise<void> {
+    if (!(await this.confirm.ask(this.t('sleepConfirmDelete')))) return;
 
     this.removeFromApi(id);
   }

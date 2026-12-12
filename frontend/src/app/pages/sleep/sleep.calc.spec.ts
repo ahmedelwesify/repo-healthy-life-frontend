@@ -3,11 +3,14 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { TranslationService } from '../../services/translation.service';
+import { ConfirmService } from '../../services/confirm.service';
 import { Sleep } from './sleep';
 
 describe('Sleep calculations', () => {
   let translation: TranslationService;
   let http: HttpTestingController;
+  let confirmAnswer = true;
+  const asked: string[] = [];
 
   function create(load = true): Sleep {
     const component = TestBed.createComponent(Sleep).componentInstance;
@@ -30,10 +33,14 @@ describe('Sleep calculations', () => {
 
   beforeEach(() => {
     TestBed.resetTestingModule();
+    confirmAnswer = true;
+    asked.length = 0;
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [Sleep],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        { provide: ConfirmService, useValue: { ask: (message: string) => { asked.push(message); return Promise.resolve(confirmAnswer); } } },
+provideHttpClient(), provideHttpClientTesting()],
     });
     translation = TestBed.inject(TranslationService);
     http = TestBed.inject(HttpTestingController);
@@ -181,28 +188,29 @@ describe('Sleep calculations', () => {
     expect(component.totalRecords).toBe(0);
   });
 
-  it('asks before replacing a day that already has a record, and adds nothing when declined', () => {
+  it('asks before replacing a day that already has a record, and adds nothing when declined', async () => {
     const component = create();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    confirmAnswer = false;
     component.records = [{ id: 9, date: isoDaysAgo(0), sleepTime: '23:00', wakeTime: '07:00', duration: 8, quality: 'Good' }];
     component.sleepDate = isoDaysAgo(0);
     component.sleepTime = '22:00';
-    component.saveSleep();
+    await component.saveSleep();
 
-    expect(confirm).toHaveBeenCalledTimes(1);
-    expect(confirm.mock.calls[0][0]).toBe(translation.translate('sleepConfirmReplace'));
+    expect(asked).toEqual([translation.translate('sleepConfirmReplace')]);
     http.expectNone(request => request.method === 'POST');
     http.expectNone(request => request.method === 'PUT');
     expect(component.totalRecords).toBe(0);
   });
 
-  it('replaces the saved record for that day once confirmed', () => {
+  it('replaces the saved record for that day once confirmed', async () => {
     const component = create();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    confirmAnswer = true;
     component.records = [{ id: 9, date: isoDaysAgo(0), sleepTime: '23:00', wakeTime: '07:00', duration: 8, quality: 'Good' }];
     component.sleepDate = isoDaysAgo(0);
     component.sleepTime = '22:00';
-    component.saveSleep();
+    void component.saveSleep();
+    await Promise.resolve();
+    await Promise.resolve();
 
     const put = http.expectOne(request => request.method === 'PUT');
     expect(put.request.url).toContain('/api/Sleep/9');
@@ -274,11 +282,13 @@ describe('Sleep calculations', () => {
     expect(component.weeklyData.find(day => day.date === '2026-12-05')?.hours).toBe(8);
   });
 
-  it('deletes a record by API id', () => {
+  it('deletes a record by API id', async () => {
     const component = create(false);
     component.records = [{ id: 42, date: isoDaysAgo(1), sleepTime: '23:00', wakeTime: '07:00', duration: 8, quality: 'Good' }];
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    component.deleteRecord(42);
+    confirmAnswer = true;
+    void component.deleteRecord(42);
+    await Promise.resolve();
+    await Promise.resolve();
     const request = http.expectOne(request => request.url.endsWith('/api/Sleep/42'));
     expect(request.request.method).toBe('DELETE');
     request.flush({ succeeded: true, data: null });

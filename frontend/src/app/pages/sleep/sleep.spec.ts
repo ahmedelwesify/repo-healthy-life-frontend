@@ -3,6 +3,10 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Sleep } from './sleep';
+import { ConfirmService } from '../../services/confirm.service';
+
+let confirmAnswer = true;
+const asked: string[] = [];
 
 describe('Sleep', () => {
   let component: Sleep;
@@ -12,7 +16,9 @@ describe('Sleep', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Sleep],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        { provide: ConfirmService, useValue: { ask: (message: string) => { asked.push(message); return Promise.resolve(confirmAnswer); } } },
+provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Sleep);
@@ -29,28 +35,32 @@ describe('Sleep', () => {
     expect(component).toBeTruthy();
   });
 
-  it('asks before replacing a night that already has a record', () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  it('asks before replacing a night that already has a record', async () => {
+    confirmAnswer = false;
+    asked.length = 0;
     component.records = [
       { id: 7, date: component.sleepDate, sleepTime: '23:00', wakeTime: '07:00', duration: 8, quality: 'Good' },
     ];
     component.editingId = null;
 
-    component.saveSleep();
+    await component.saveSleep();
 
-    expect(confirm).toHaveBeenCalledTimes(1);
-    expect(confirm.mock.calls[0][0]).toContain('already has a sleep record');
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toContain('already has a sleep record');
     http.expectNone(request => request.method === 'POST' || request.method === 'PUT');
   });
 
-  it('saves once the replacement is confirmed', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+  it('saves once the replacement is confirmed', async () => {
+    confirmAnswer = true;
+    asked.length = 0;
     component.records = [
       { id: 7, date: component.sleepDate, sleepTime: '23:00', wakeTime: '07:00', duration: 8, quality: 'Good' },
     ];
     component.editingId = null;
 
-    component.saveSleep();
+    void component.saveSleep();
+    await Promise.resolve();
+    await Promise.resolve();
 
     const put = http.expectOne(request => request.method === 'PUT');
     put.flush({ succeeded: true, data: { id: 7 } });
