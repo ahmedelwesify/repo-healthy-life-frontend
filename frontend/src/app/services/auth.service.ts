@@ -517,15 +517,18 @@ export class AuthService {
         return null;
       }
 
-      // A token that has already expired cannot be renewed, so treat it as no
-      // session at all and let the user sign in again.
-      if (this.isExpired(token)) {
+      const refreshToken = pickString(parsed, 'refreshToken') || undefined;
+
+      // An expired token is only the end of the session when there is nothing
+      // to renew it with: with a refresh token the guard renews it first.
+      if (this.isExpired(token) && !refreshToken) {
         localStorage.removeItem(AuthService.STORAGE_KEY);
         return null;
       }
 
       return {
         token,
+        refreshToken,
         userId: pickString(parsed, 'userId'),
         userName: pickString(parsed, 'userName'),
         email: pickString(parsed, 'email'),
