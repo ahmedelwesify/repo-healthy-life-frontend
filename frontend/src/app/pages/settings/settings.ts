@@ -1,5 +1,5 @@
 import { HlIcon } from '../../shared/hl-icon';
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -7,7 +7,6 @@ import {
   TranslationService,
   Language,
 } from '../../services/translation.service';
-import { AuthService } from '../../services/auth.service';
 
 type Theme = 'light' | 'dark';
 
@@ -35,30 +34,12 @@ export class Settings implements OnDestroy {
   /** Off means the microphone in Nutrition refuses to start. */
   voiceLogging = true;
 
-  /** Which password fields are shown in clear text. */
-  showPassword: Record<string, boolean> = {};
-
-  togglePasswordVisibility(field: string): void {
-    this.showPassword[field] = !this.showPassword[field];
-    this.cdr.markForCheck();
-  }
-
   /** The person's own name in Arabic, used by the Arabic coach welcome. */
   nameAr = '';
 
   saveMessage = '';
 
-  /** The change-password form. */
-  currentPassword = '';
-  newPassword = '';
-  confirmPassword = '';
-  changingPassword = false;
-  passwordMessage = '';
-  passwordState: 'idle' | 'error' | 'done' = 'idle';
-
   private saveMessageTimeout?: number;
-  private readonly auth = inject(AuthService);
-  private readonly cdr = inject(ChangeDetectorRef);
   showResetConfirmation = false;
 
   constructor() {
@@ -235,71 +216,5 @@ export class Settings implements OnDestroy {
 
   confirmReset(): void {
     this.resetSettings();
-  }
-
-  /** True when the form has everything it needs and the two new passwords match. */
-  get canChangePassword(): boolean {
-    return (
-      this.currentPassword.length > 0 &&
-      this.newPassword.length >= 8 &&
-      this.newPassword === this.confirmPassword
-    );
-  }
-
-  /** The line under the form: what is missing, or what went wrong. */
-  get passwordHint(): string {
-    const ar = this.language === 'ar';
-    // What is wrong with the form right now comes before what the last attempt
-    // said: an old refusal must not hide the field the reader is fixing.
-    if (this.newPassword && this.newPassword.length < 8) {
-      return ar ? 'كلمة المرور الجديدة لازم 8 حروف على الأقل.' : 'The new password needs at least 8 characters.';
-    }
-    if (this.confirmPassword && this.newPassword !== this.confirmPassword) {
-      return ar ? 'كلمتا المرور مش زي بعض.' : 'The two passwords do not match.';
-    }
-    if (this.passwordState === 'done') {
-      return ar ? 'تم تغيير كلمة المرور.' : 'Your password has been changed.';
-    }
-    if (this.passwordState === 'error') {
-      return ar
-        ? 'مقدرناش نغيّر كلمة المرور. اتأكد من كلمة المرور الحالية وجرب تاني.'
-        : 'Could not change the password. Check the current password and try again.';
-    }
-    return '';
-  }
-
-  /** A new attempt clears what the last one said. */
-  onPasswordInput(): void {
-    if (this.passwordState !== 'idle') {
-      this.passwordState = 'idle';
-      this.cdr.markForCheck();
-    }
-  }
-
-  async changePassword(): Promise<void> {
-    if (!this.canChangePassword || this.changingPassword) {
-      return;
-    }
-
-    this.changingPassword = true;
-    this.passwordState = 'idle';
-    this.cdr.markForCheck();
-
-    const changed = await this.auth.changePassword(
-      this.currentPassword,
-      this.newPassword,
-      this.confirmPassword,
-    );
-
-    this.changingPassword = false;
-    this.passwordState = changed ? 'done' : 'error';
-
-    if (changed) {
-      this.currentPassword = '';
-      this.newPassword = '';
-      this.confirmPassword = '';
-    }
-
-    this.cdr.markForCheck();
   }
 }

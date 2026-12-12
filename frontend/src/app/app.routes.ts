@@ -186,6 +186,17 @@ children: [
       import('./pages/settings/settings').then((m) => m.Settings),
   },
 
+  // The password form lives behind its own route so it is not open on the
+  // Settings page for anyone who walks past it.
+  {
+    path: 'settings/change-password',
+    title: 'Change Password · Healthy Life',
+    loadComponent: () =>
+      import('./pages/change-password/change-password').then(
+        (m) => m.ChangePassword
+      ),
+  },
+
 ],
 
 

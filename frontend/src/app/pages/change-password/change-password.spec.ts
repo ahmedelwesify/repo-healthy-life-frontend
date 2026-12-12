@@ -1,25 +1,26 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { Settings } from './settings';
+import { ChangePassword } from './change-password';
 import { AuthService } from '../../services/auth.service';
 import { TranslationService } from '../../services/translation.service';
 
 /**
- * The password form's four cases. The page must not ask the server for a change
- * it can already tell is wrong, and it must not report success when the server
- * refused the current password.
+ * The change-password form's cases, moved here with the form when it left the
+ * Settings card. The page must not ask the server for a change it can already
+ * tell is wrong, and it must not report success when the server refused the
+ * current password.
  */
-describe('Settings password change', () => {
+describe('Change password page', () => {
   let calls: Array<[string, string, string]>;
   let serverAccepts: boolean;
 
-  function create(): Settings {
+  function create(): ChangePassword {
     calls = [];
     localStorage.clear();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      imports: [Settings],
+      imports: [ChangePassword],
       providers: [
         provideRouter([]),
         {
@@ -35,7 +36,7 @@ describe('Settings password change', () => {
     });
 
     TestBed.inject(TranslationService).setLanguage('en');
-    const fixture = TestBed.createComponent(Settings);
+    const fixture = TestBed.createComponent(ChangePassword);
     fixture.detectChanges();
 
     return fixture.componentInstance;

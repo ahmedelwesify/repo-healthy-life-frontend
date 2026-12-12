@@ -1327,119 +1327,30 @@ padding: 24px 20px;
   .settings-page .setting-select { min-height: 38px; }
 }
 
-/* Change password: the one security row that is a form, not a switch. */
-.settings-page .password-block {
-  padding: 4px 0 0;
-}
-
-.settings-page .password-form {
-  display: grid;
-  /* One field per row: a password form read top to bottom, not three boxes
-     squeezed across the card. */
-  grid-template-columns: minmax(0, 420px);
-  gap: 12px;
-  padding: 14px 16px 16px;
-  margin-top: 10px;
-  border: 1px solid var(--hl-border);
-  border-radius: var(--hl-radius-md);
-  background: var(--hl-surface-subtle);
-}
-
-.settings-page .password-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.settings-page .password-field span {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--hl-text-secondary);
-}
-
-.settings-page .password-field input {
-  width: 100%;
-  padding: 9px 11px;
+/* Account & Security: the password row leads to its own page, so this is a
+   button-shaped link in the row, not a form. */
+.settings-page .password-open {
+  flex-shrink: 0;
+  padding: 10px 16px;
   border: 1px solid var(--hl-border-strong);
   border-radius: 10px;
   background: var(--hl-surface);
   color: var(--hl-text);
-  font: inherit;
-  font-size: 13.5px;
-}
-
-.settings-page .password-field input:focus {
-  outline: 2px solid var(--hl-primary-soft);
-  border-color: var(--hl-primary);
-}
-
-.settings-page .password-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.settings-page .password-button {
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--hl-primary);
-  color: var(--hl-neutral-100);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.settings-page .password-button:disabled {
-  opacity: .55;
-  cursor: not-allowed;
-}
-
-.settings-page .password-rule {
-  font-size: 11.5px;
-  color: var(--hl-text-muted);
-}
-
-.settings-page .password-hint {
   font-size: 12px;
-  color: var(--hl-text-muted);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.settings-page .password-hint.is-error { color: var(--hl-danger); }
-.settings-page .password-hint.is-ok { color: var(--hl-success); }
-
-/* The field and its show/hide control sit on one line, the way a password form
-   is expected to read. */
-.settings-page .password-input-wrap {
-  position: relative;
-  display: block;
-}
-
-.settings-page .password-input-wrap input {
-  padding-inline-end: 40px;
-}
-
-.settings-page .password-eye {
-  position: absolute;
-  inset-inline-end: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--hl-text-secondary);
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.settings-page .password-eye:hover {
+.settings-page .password-open:hover {
   background: var(--hl-surface-subtle);
+  border-color: var(--hl-primary);
+  color: var(--hl-primary);
+}
+
+@media (max-width: 640px) {
+  .settings-page .password-open {
+    width: 100%;
+    text-align: center;
+  }
 }
