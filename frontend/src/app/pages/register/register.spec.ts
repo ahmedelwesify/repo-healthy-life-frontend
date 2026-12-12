@@ -2,16 +2,24 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { Register } from './register';
+import { TranslationService } from '../../services/translation.service';
 
 describe('Register', () => {
   let component: Register;
   let fixture: ComponentFixture<Register>;
 
   beforeEach(async () => {
+    // The page follows the app's language, which the test runner shares across
+    // files: a spec that left Arabic behind made this one look for English
+    // text in an Arabic page. Start every case from a known state.
+    localStorage.clear();
+
     await TestBed.configureTestingModule({
       imports: [Register],
       providers: [provideRouter([])],
     }).compileComponents();
+
+    TestBed.inject(TranslationService).setLanguage('en');
 
     fixture = TestBed.createComponent(Register);
     component = fixture.componentInstance;
