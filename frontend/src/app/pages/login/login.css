@@ -898,3 +898,30 @@
   height: 100% !important;
   border: 0;
 }
+
+
+/* Language before sign-in: a quiet pill in the card's top corner, so a first-time
+   reader is never stuck in the other language. */
+.auth-card {
+  position: relative;
+}
+
+.auth-language {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+  padding: 6px 12px;
+  border: 1px solid var(--hl-border-strong);
+  border-radius: 999px;
+  background: var(--hl-surface);
+  color: var(--hl-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-language:hover {
+  border-color: var(--hl-primary);
+  color: var(--hl-primary);
+}

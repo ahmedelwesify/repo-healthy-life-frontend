@@ -22,7 +22,7 @@ import { TranslationService } from '../../services/translation.service';
   styleUrl: './verify-email.css',
 })
 export class VerifyEmail implements OnDestroy {
-  private readonly translation = inject(TranslationService);
+  readonly translation = inject(TranslationService);
   private readonly auth = inject(AuthService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly router = inject(Router);

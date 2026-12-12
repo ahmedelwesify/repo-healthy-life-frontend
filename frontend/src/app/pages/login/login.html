@@ -1,6 +1,11 @@
 <div class="auth-container">
   <div class="auth-card">
 
+    <!-- Language, before there is an account to have a preference for -->
+    <button type="button" class="auth-language" (click)="translation.toggleLanguage()">
+      {{ translation.language() === 'ar' ? 'English' : 'العربية' }}
+    </button>
+
     <!-- Brand -->
     <div class="brand">
       <div class="brand-icon"><hl-icon name="plus" [size]="16" /></div>

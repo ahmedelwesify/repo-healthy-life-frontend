@@ -69,7 +69,7 @@ const notFutureDateValidator: ValidatorFn = (
   styleUrl: './register.css',
 })
 export class Register {
-  private readonly translation = inject(TranslationService);
+  readonly translation = inject(TranslationService);
   private readonly auth = inject(AuthService);
   private readonly credentials = inject(RegistrationCredentials);
 

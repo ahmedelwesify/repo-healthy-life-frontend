@@ -18,7 +18,7 @@ import { TranslationService } from '../../services/translation.service';
   styleUrl: './login.css',
 })
 export class Login implements AfterViewInit {
-  private readonly translation = inject(TranslationService);
+  readonly translation = inject(TranslationService);
   private readonly auth = inject(AuthService);
   private readonly googleSignIn = inject(GoogleSignInService);
   private readonly router = inject(Router);
