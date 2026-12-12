@@ -650,6 +650,11 @@ export class Sleep implements OnInit {
     this.removeFromApi(id);
   }
 
+  /** A dash where there is no sleep, the way every other card says it. */
+  durationText(hours: number): string {
+    return hours > 0 ? this.formatDuration(hours) : '—';
+  }
+
   formatDuration(hours: number): string {
     const totalMinutes = Math.round(hours * 60);
     const h = Math.floor(totalMinutes / 60);

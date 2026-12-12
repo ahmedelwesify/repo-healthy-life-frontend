@@ -17,7 +17,7 @@
         <div class="summary-icon"><hl-icon name="moon" [size]="16" /></div>
         <div>
           <p>{{ t('sleepAverage') }}</p>
-          <h2>{{ formatDuration(averageDuration) }}</h2>
+          <h2>{{ durationText(averageDuration) }}</h2>
           <span>{{ t('sleepAverageRecorded') }}</span>
         </div>
       </article>
@@ -125,7 +125,7 @@
 
       <div class="weekly-average">
         <span>{{ t('sleepWeeklyAverage') }}</span>
-        <strong>{{ formatDuration(weeklyAverage) }}</strong>
+        <strong>{{ durationText(weeklyAverage) }}</strong>
       </div>
 
       <div class="chart-container">

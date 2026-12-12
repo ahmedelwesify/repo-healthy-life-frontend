@@ -870,6 +870,13 @@
   font-size: 20px;
 }
 
+/* The spacing is for the digits; the placeholder is a sentence and must read as
+   one, not as "E n t e r   y o u r   c o d e". */
+.code-input::placeholder {
+  letter-spacing: normal;
+  font-size: 14px;
+}
+
 .form-success {
   margin: 16px 0 0;
   padding: 12px 12px;
