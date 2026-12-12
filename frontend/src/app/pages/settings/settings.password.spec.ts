@@ -1,0 +1,99 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { Settings } from './settings';
+import { AuthService } from '../../services/auth.service';
+
+/**
+ * The password form's four cases. The page must not ask the server for a change
+ * it can already tell is wrong, and it must not report success when the server
+ * refused the current password.
+ */
+describe('Settings password change', () => {
+  let calls: Array<[string, string, string]>;
+  let serverAccepts: boolean;
+
+  function create(): Settings {
+    calls = [];
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [Settings],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            changePassword: (current: string, next: string, confirm: string) => {
+              calls.push([current, next, confirm]);
+              return Promise.resolve(serverAccepts);
+            },
+          },
+        },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(Settings);
+    fixture.detectChanges();
+
+    return fixture.componentInstance;
+  }
+
+  it('refuses a new password shorter than eight characters without asking the server', async () => {
+    serverAccepts = true;
+    const page = create();
+    page.currentPassword = 'OldPassword1';
+    page.newPassword = 'short';
+    page.confirmPassword = 'short';
+
+    expect(page.canChangePassword).toBe(false);
+    expect(page.passwordHint).toContain('at least 8 characters');
+
+    await page.changePassword();
+    expect(calls).toEqual([]);
+  });
+
+  it('refuses a confirmation that does not match, without asking the server', async () => {
+    serverAccepts = true;
+    const page = create();
+    page.currentPassword = 'OldPassword1';
+    page.newPassword = 'NewPassword1';
+    page.confirmPassword = 'NewPassword2';
+
+    expect(page.canChangePassword).toBe(false);
+    expect(page.passwordHint).toContain('do not match');
+
+    await page.changePassword();
+    expect(calls).toEqual([]);
+  });
+
+  it('reports a refusal when the current password is wrong, and keeps the fields', async () => {
+    serverAccepts = false;
+    const page = create();
+    page.currentPassword = 'NotMyPassword';
+    page.newPassword = 'NewPassword1';
+    page.confirmPassword = 'NewPassword1';
+
+    await page.changePassword();
+
+    expect(calls).toEqual([['NotMyPassword', 'NewPassword1', 'NewPassword1']]);
+    expect(page.passwordState).toBe('error');
+    expect(page.passwordHint).toContain('Check the current password');
+    expect(page.currentPassword).toBe('NotMyPassword');
+  });
+
+  it('clears the form only when the server accepted the change', async () => {
+    serverAccepts = true;
+    const page = create();
+    page.currentPassword = 'OldPassword1';
+    page.newPassword = 'NewPassword1';
+    page.confirmPassword = 'NewPassword1';
+
+    await page.changePassword();
+
+    expect(page.passwordState).toBe('done');
+    expect(page.passwordHint).toContain('has been changed');
+    expect(page.currentPassword).toBe('');
+    expect(page.newPassword).toBe('');
+    expect(page.confirmPassword).toBe('');
+  });
+});
