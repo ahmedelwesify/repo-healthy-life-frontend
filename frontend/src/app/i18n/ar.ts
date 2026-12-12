@@ -1140,6 +1140,8 @@ export const ar: Record<string, string> = {
       nutritionEaten: 'تم تناوله',
       nutritionMeal: 'الوجبة',
       nutritionTime: 'الوقت',
+      nutritionTimeAm: 'ص',
+      nutritionTimePm: 'م',
       nutritionFood: 'الطعام',
       nutritionQuantity: 'الكمية',
       nutritionMark: 'تحديد ',

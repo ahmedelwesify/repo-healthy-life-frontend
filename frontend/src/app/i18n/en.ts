@@ -1139,6 +1139,8 @@ export const en: Record<string, string> = {
       nutritionEaten: 'Eaten',
       nutritionMeal: 'Meal',
       nutritionTime: 'Time',
+      nutritionTimeAm: 'AM',
+      nutritionTimePm: 'PM',
       nutritionFood: 'Food',
       nutritionQuantity: 'Quantity',
       nutritionMark: 'Mark ',

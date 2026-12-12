@@ -284,6 +284,10 @@
 
 .meal-plan-table input[type="checkbox"] { accent-color:var(--green); }
 
+.meal-plan-table .plan-meal-row th { background:var(--light-green); color:var(--dark-green); font-size:12px; font-weight:800; padding-top:10px; padding-bottom:10px; }
+
+.meal-plan-table .plan-meal-row .plan-meal-time { margin-inline-start:10px; font-weight:600; color:var(--muted); }
+
 .meal-plan-table .food-input { min-width:150px; padding: 8px; }
 
 .meal-plan-table .quantity-input { min-width:80px; padding: 8px; }

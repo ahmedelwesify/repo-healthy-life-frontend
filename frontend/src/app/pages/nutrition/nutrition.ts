@@ -198,10 +198,12 @@ export class Nutrition implements OnInit, OnDestroy {
     return value.toLocaleString('en-US', { maximumFractionDigits: 1 });
   }
 
-  /** Sum of the rows on screen, so editing a quantity moves the summary line too. */
+  /**
+   * The sum of the numbers the table prints, rounded the same way, so the line
+   * under the plan can never disagree with the rows above it.
+   */
   get planTotalCalories(): number {
-    const total = this.plan.reduce((sum, item) => sum + (Number.isFinite(item.calories) ? item.calories : 0), 0);
-    return Math.round(total * 10) / 10;
+    return this.plan.reduce((sum, item) => sum + (Number.isFinite(item.calories) ? Math.round(item.calories) : 0), 0);
   }
 
   /**
@@ -259,7 +261,7 @@ export class Nutrition implements OnInit, OnDestroy {
   private accountSave: 'idle' | 'saving' | 'saved' | 'local' = 'idle';
   private requestId = 0;
 
-  readonly meals: MealType[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
+  readonly meals: MealType[] = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
   readonly quickQuantities = [50, 100, 150, 200];
 
   // Meal plan and profile
@@ -1021,9 +1023,15 @@ export class Nutrition implements OnInit, OnDestroy {
       }));
 
       const heldByAccount = new Set(rows.map(row => row.id));
+      // The account's row for a food is the one that counts. A plan item marked
+      // eaten is written to the account as an entry, and the page keeps its own
+      // mirror row for instant feedback; without this the day counted the same
+      // food twice after a reload.
+      const accountRowKeys = new Set(accountRows.map(row => this.foodRowKey(row)));
       const keptLocal = this.loggedFoods.filter((food) => {
         if (!this.isToday(food.loggedAt)) return true;
         if (food.entryId && heldByAccount.has(food.entryId)) return false;
+        if (!food.entryId && accountRowKeys.has(this.foodRowKey(food))) return false;
         return true;
       });
 
@@ -1032,6 +1040,15 @@ export class Nutrition implements OnInit, OnDestroy {
       this.saveLoggedFoods();
       this.cdr.markForCheck();
     });
+  }
+
+  /** The same food, meal and portion: how a local row and an account row match. */
+  private rowKey(name: string, meal: string, grams: number): string {
+    return `${(name ?? '').trim().toLowerCase()}|${(meal ?? '').toLowerCase()}|${Math.round(Number(grams))}`;
+  }
+
+  private foodRowKey(food: LoggedFood): string {
+    return this.rowKey(food.name, food.meal, food.quantity);
   }
 
   /** The account's meal word as this page's meal. */
@@ -1853,6 +1870,12 @@ export class Nutrition implements OnInit, OnDestroy {
         catch { this.plan = this.plan.map(meal => meal.id === id ? { ...meal, eaten: previous } : meal); this.recomputeGroupedPlan(); this.planError = this.t('nutritionApiError'); }
         this.applyEatenSideEffects(target, checked);
         this.savePlan();
+        // The account holds the entry for a meal eaten, so read the day back and
+        // let its rows replace the local mirror. Un-marking has to take the
+        // entry with it: the account kept counting a meal the plan no longer
+        // says was eaten.
+        void (checked ? Promise.resolve(true) : this.removeEntryFor(target))
+          .then(() => this.syncAccountEntries());
         this.cdr.markForCheck();
       },
       error: error => {
@@ -1862,6 +1885,20 @@ export class Nutrition implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  /**
+   * Deletes the entry the account holds for this plan meal, matched on the same
+   * food, meal and portion the item carries. The account gives an entry no plan
+   * item id, so those three are what identifies it.
+   */
+  private async removeEntryFor(meal: PlannedMeal): Promise<boolean> {
+    const rows = await this.entries.forDay(new Date());
+    if (!rows) return false;
+    const key = this.rowKey(meal.food, meal.meal, meal.quantity);
+    const match = rows.find(row => this.rowKey(row.foodName ?? '', this.mealFromApi(row.mealType), row.grams) === key);
+    if (!match) return false;
+    return this.entries.remove(match.id);
   }
 
   private applyEatenSideEffects(target: PlannedMeal, checked: boolean): void {
@@ -1902,67 +1939,19 @@ export class Nutrition implements OnInit, OnDestroy {
     this.saveLoggedFoods();
   }
 
-  updateFood(id: number, foodName: string): void {
-    const food = this.availableFoods.find((item) => item.name === foodName);
-    if (!food) {
-      // A dish the backend planned but the local food list does not know: the
-      // macros cannot be recomputed, so say so instead of changing nothing.
-      this.planError = this.t('nutFoodUnknown');
-      this.cdr.markForCheck();
-      return;
-    }
-    this.planError = '';
-    this.plan = this.plan.map((meal) => {
-      if (meal.id !== id) return meal;
-      const factor = Number(meal.quantity) / 100;
-      return {
-        ...meal,
-        food: food.name,
-        calories: Math.round(food.calories * factor),
-        protein: Math.round(food.protein * factor * 10) / 10,
-        carbs: Math.round(food.carbs * factor * 10) / 10,
-        fat: Math.round(food.fat * factor * 10) / 10,
-      };
-    });
-    const updated = this.plan.find((meal) => meal.id === id);
-    if (updated?.eaten) this.syncPlannedMealToLog(updated);
-    this.savePlan();
-  }
-
-  updateQuantity(id: number, quantityValue: number): void {
-    const quantity = Number(quantityValue);
-    if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 3000) return;
-    let foodMissing = false;
-    this.plan = this.plan.map((meal) => {
-      if (meal.id !== id) return meal;
-      const food = this.availableFoods.find((item) => item.name === meal.food);
-      if (!food) {
-        // Keep the new quantity, but the macros stay on the old portion.
-        foodMissing = true;
-        return { ...meal, quantity };
-      }
-      const factor = quantity / 100;
-      return {
-        ...meal,
-        quantity,
-        calories: Math.round(food.calories * factor),
-        protein: Math.round(food.protein * factor * 10) / 10,
-        carbs: Math.round(food.carbs * factor * 10) / 10,
-        fat: Math.round(food.fat * factor * 10) / 10,
-      };
-    });
-    const updated = this.plan.find((meal) => meal.id === id);
-    if (updated?.eaten) this.syncPlannedMealToLog(updated);
-    this.planError = foodMissing ? this.t('nutMacrosNotUpdated') : '';
-    this.savePlan();
-  }
-
-  updateTime(id: number, time: string): void {
-    this.plan = this.plan.map((meal) =>
-      meal.id === id ? { ...meal, time } : meal
-    );
-    this.saveReminderSettings();
-    this.savePlan();
+  /**
+   * The plan's meal time as the table prints it. The account holds one time per
+   * meal, so it belongs on the meal's heading, not on every row.
+   */
+  mealTimeLabel(time: string): string {
+    const match = /^(\d{1,2}):(\d{2})/.exec((time ?? '').trim());
+    if (!match) return '';
+    const hour = Number(match[1]);
+    const minute = match[2];
+    if (!Number.isFinite(hour) || hour > 23) return '';
+    const isPm = hour >= 12;
+    const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+    return `${hour12}:${minute} ${this.t(isPm ? 'nutritionTimePm' : 'nutritionTimeAm')}`;
   }
 
   private loadReminderSettings(): void {

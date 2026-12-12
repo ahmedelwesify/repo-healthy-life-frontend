@@ -270,4 +270,111 @@ describe('Nutrition food log API', () => {
     http.expectNone((req) => req.url.endsWith('/api/nutrition/entries'));
     expect(component.todayFoods.length).toBe(1);
   });
+
+  it('counts a meal marked eaten once, even when the page kept its own copy of it', async () => {
+    // The page mirrors a plan meal it marked eaten as plan-5; the account holds
+    // the entry that same tap created. After a reload both used to be in the
+    // day, so the food counted twice.
+    const today = new Date().toISOString();
+    localStorage.setItem('healthy-life-nutrition-log-v1', JSON.stringify([{
+      id: 'plan-5',
+      foodId: 'plan-5',
+      name: 'Rice',
+      brand: '',
+      image: null,
+      quantity: 150,
+      meal: 'Lunch',
+      nutrients: { calories: 195, protein: 4, carbs: 42, fat: 0.5, fiber: null, sugar: null },
+      loggedAt: today,
+    }]));
+
+    fixture.detectChanges();
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/meal-plan'))
+      .flush({ message: 'not found' }, { status: 404, statusText: 'Not Found' });
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/today-summary'))
+      .flush({ succeeded: true, message: 'ok', error: null, data: { consumedCalories: 0 } });
+    http.match((req) => req.url.endsWith('/api/Profile'))
+      .forEach((request) => request.flush({ succeeded: true, message: 'ok', error: null, data: null }));
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries')).flush({
+      succeeded: true, message: 'ok', error: null,
+      data: [{
+        id: 88, foodId: 3, foodName: 'Rice', foodNameAr: null, mealType: 'lunch', mealTypeId: 2,
+        grams: 150, calories: 195, protein: 4, carbs: 42, fat: 0.5,
+        date: today.slice(0, 10), eatenAt: today,
+      }],
+    });
+
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    expect(component.todayFoods.length).toBe(1);
+    expect(component.todayFoods[0].id).toBe('entry-88');
+    expect(component.totalCalories).toBe(195);
+  });
+
+  it('prints a plan total that is the sum of the rows it shows', async () => {
+    openPage();
+
+    component.plan = [
+      { id: 1, food: 'Eggs', quantity: 244, meal: 'Breakfast', calories: 378.2, protein: 31.7, carbs: 2.7, fat: 26.8, eaten: false },
+      { id: 2, food: 'Apple', quantity: 291, meal: 'Snack', calories: 151.32, protein: 0.9, carbs: 40.7, fat: 0.6, eaten: false },
+    ] as never;
+
+    component.generated = true;
+    component.planSummary.targetCalories = 1000;
+
+    // The rows print 378 and 151, so the line under them says 529, not 529.5.
+    expect(component.planTotalCalories).toBe(529);
+    expect(component.planSummaryLine).toContain('529');
+    expect(component.planSummaryLine).toContain('471');
+  });
+
+  it('puts each meal time on the meal, not on every row', async () => {
+    openPage();
+
+    expect(component.mealTimeLabel('17:00')).toBe('5:00 PM');
+    expect(component.mealTimeLabel('08:00')).toBe('8:00 AM');
+    expect(component.mealTimeLabel('00:30')).toBe('12:30 AM');
+    expect(component.mealTimeLabel('')).toBe('');
+  });
+
+  it('takes the entry with it when a plan meal is un-marked', async () => {
+    openPage();
+    component.plan = [{
+      id: 5, food: 'Rice', quantity: 150, meal: 'Lunch',
+      calories: 195, protein: 4, carbs: 42, fat: 0.5, eaten: true,
+    } as never];
+
+    component.toggleEaten(5, false);
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/meal-plan/items/5/eaten'))
+      .flush({ succeeded: true, message: 'ok', error: null, data: null });
+    await Promise.resolve();
+
+    // The account kept counting the meal after the box was cleared, so the page
+    // deletes the entry that same tap had created.
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries') && req.method === 'GET').flush({
+      succeeded: true, message: 'ok', error: null,
+      data: [{
+        id: 88, foodId: 3, foodName: 'Rice', foodNameAr: null, mealType: 'lunch', mealTypeId: 2,
+        grams: 150, calories: 195, protein: 4, carbs: 42, fat: 0.5,
+        date: new Date().toISOString().slice(0, 10), eatenAt: new Date().toISOString(),
+      }],
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries/88') && req.method === 'DELETE')
+      .flush({ succeeded: true, message: 'ok', error: null, data: null });
+    await new Promise((resolve) => setTimeout(resolve));
+    await new Promise((resolve) => setTimeout(resolve));
+
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries') && req.method === 'GET')
+      .flush({ succeeded: true, message: 'ok', error: null, data: [] });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(component.plan[0].eaten).toBe(false);
+    expect(component.todayFoods.length).toBe(0);
+  });
 });

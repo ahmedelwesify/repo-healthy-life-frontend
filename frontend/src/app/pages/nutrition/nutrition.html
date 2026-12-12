@@ -336,7 +336,7 @@
           <div class="form-group">
             <label for="mealType">{{ t('nutritionAddToMeal') }}</label>
             <select id="mealType" name="mealType" [(ngModel)]="selectedMeal">
-              <option *ngFor="let meal of meals; trackBy: trackByIdentity" [ngValue]="meal">{{ meal }}</option>
+              <option *ngFor="let meal of meals; trackBy: trackByIdentity" [ngValue]="meal">{{ mealLabel(meal) }}</option>
             </select>
             <p class="portion-label">{{ t('nutritionCalculatedFor') }} <strong><bdi dir="auto">{{ validQuantity ? quantity : 0 }} {{ t('unitG') }}</bdi></strong>.</p>
           </div>
@@ -464,22 +464,21 @@
         <table class="meal-plan-table">
           <thead>
             <tr>
-              <th>{{ t('nutritionEaten') }}</th><th>{{ t('nutritionMeal') }}</th><th>{{ t('nutritionTime') }}</th><th>{{ t('nutritionFood') }}</th><th>{{ t('nutritionQuantity') }}</th><th>{{ t('nutritionCalories') }}</th><th>{{ t('nutritionProtein') }}</th><th>{{ t('nutritionCarbs') }}</th><th>{{ t('nutritionFat') }}</th>
+              <th>{{ t('nutritionEaten') }}</th><th>{{ t('nutritionFood') }}</th><th>{{ t('nutritionQuantity') }}</th><th>{{ t('nutritionCalories') }}</th><th>{{ t('nutritionProtein') }}</th><th>{{ t('nutritionCarbs') }}</th><th>{{ t('nutritionFat') }}</th>
             </tr>
           </thead>
           <tbody>
             <ng-container *ngFor="let group of groupedPlan; trackBy: trackByIdentity">
+              <tr class="plan-meal-row">
+                <th colspan="7" scope="rowgroup">
+                  <span class="plan-meal-name">{{ mealLabel(group.meal) }}</span>
+                  <span class="plan-meal-time" *ngIf="group.items[0] && mealTimeLabel(group.items[0].time)"><bdi dir="auto">{{ mealTimeLabel(group.items[0].time) }}</bdi></span>
+                </th>
+              </tr>
               <tr *ngFor="let meal of group.items; trackBy: trackByIdentity">
                 <td><input type="checkbox" [checked]="meal.eaten" (change)="toggleEaten(meal.id, $any($event.target).checked)" [attr.aria-label]="t('nutritionMark') + foodLabel(meal.food) + t('nutritionAsEaten')"></td>
-                <td>{{ mealLabel(group.meal) }}</td>
-                <td><input class="time-input" type="time" [ngModel]="meal.time" (ngModelChange)="updateTime(meal.id, $event)" [attr.aria-label]="t('nutritionTimeFor') + mealLabel(group.meal)"></td>
-                <td>
-                  <select class="food-input" [ngModel]="meal.food" (ngModelChange)="updateFood(meal.id, $event)" [attr.aria-label]="t('nutritionChooseFoodFor') + mealLabel(group.meal)">
-                    <option *ngIf="!availableFoods.some(food => food.name === meal.food)" [value]="meal.food">{{ foodLabel(meal.food) }}</option>
-                    <option *ngFor="let food of availableFoods; trackBy: trackByIdentity" [value]="food.name">{{ foodLabel(food.name) }}</option>
-                  </select>
-                </td>
-                <td><input class="quantity-input" type="number" min="1" max="3000" [ngModel]="meal.quantity" (ngModelChange)="updateQuantity(meal.id, $event)" [attr.aria-label]="t('nutritionQuantityFor') + foodLabel(meal.food)"> {{ t('unitG') }}</td>
+                <td>{{ foodLabel(meal.food) }}</td>
+                <td><bdi dir="auto">{{ meal.quantity | number:'1.0-0' }} {{ t('unitG') }}</bdi></td>
                 <td><bdi dir="auto">{{ meal.calories | number:'1.0-0' }} {{ t('unitKcal') }}</bdi></td>
                 <td><bdi dir="auto">{{ meal.protein | number:'1.0-1' }} {{ t('unitG') }}</bdi></td>
                 <td><bdi dir="auto">{{ meal.carbs | number:'1.0-1' }} {{ t('unitG') }}</bdi></td>
