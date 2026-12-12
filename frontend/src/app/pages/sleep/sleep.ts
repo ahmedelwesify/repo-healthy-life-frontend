@@ -37,19 +37,20 @@ interface SleepWeekly {
   days: Array<{ date: string; durationMinutes: number | null }>;
 }
 
-// Assumption pending enum documentation: 1 = best quality, 4 = worst quality.
-// Keep the mapping in one place so it can be inverted if the backend defines it oppositely.
+// The backend's enum, as its own documentation gives it: 1 = Poor, 2 = Average,
+// 3 = Good, 4 = Excellent. The label the reader picks is sent as the value the
+// backend means by it, so "Excellent" is 4 and never 1.
 const QUALITY_TO_API: Record<string, number> = {
-  Excellent: 1,
-  Good: 2,
-  Average: 3,
-  Poor: 4,
+  Poor: 1,
+  Average: 2,
+  Good: 3,
+  Excellent: 4,
 };
 const API_TO_QUALITY: Record<number, string> = {
-  1: 'Excellent',
-  2: 'Good',
-  3: 'Average',
-  4: 'Poor',
+  1: 'Poor',
+  2: 'Average',
+  3: 'Good',
+  4: 'Excellent',
 };
 
 @Component({

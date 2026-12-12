@@ -88,12 +88,44 @@ describe('Sleep calculations', () => {
     component.saveSleep();
     const request = http.expectOne(request => request.url.endsWith('/api/Sleep'));
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ sleepDate: `${isoDaysAgo(0)}T00:00:00`, bedtime: '23:00:00', wakeTime: '07:00:00', quality: 2 });
+    // The backend reads 1 = Poor, 2 = Average, 3 = Good, 4 = Excellent.
+    expect(request.request.body).toEqual({ sleepDate: `${isoDaysAgo(0)}T00:00:00`, bedtime: '23:00:00', wakeTime: '07:00:00', quality: 3 });
     request.flush({ succeeded: true, data: null });
     http.expectOne(request => request.url.endsWith('/api/Sleep')).flush({ succeeded: true, data: [] });
     http.expectOne(request => request.url.endsWith('/api/Sleep/summary')).flush({ succeeded: true, data: { averageSleepMinutes: 0, dailySleepGoalMinutes: 480, recordsCount: 0, goalPercent: 0, status: 'NoData' } });
     http.expectOne(request => request.url.endsWith('/api/Sleep/weekly')).flush({ succeeded: true, data: { averageMinutes: null, days: [] } });
     expect(component.formError).toBe('');
+  });
+
+  it('sends Excellent as 4, the value the backend means by it', () => {
+    const component = create();
+    component.sleepDate = isoDaysAgo(0);
+    component.sleepTime = '23:00';
+    component.wakeTime = '07:00';
+    component.sleepQuality = 'Excellent';
+
+    component.saveSleep();
+    const request = http.expectOne(request => request.url.endsWith('/api/Sleep'));
+    expect(request.request.body.quality).toBe(4);
+    request.flush({ succeeded: true, data: null });
+    http.expectOne(request => request.url.endsWith('/api/Sleep')).flush({ succeeded: true, data: [] });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/summary')).flush({ succeeded: true, data: { averageSleepMinutes: 0, dailySleepGoalMinutes: 480, recordsCount: 0, goalPercent: 0, status: 'NoData' } });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/weekly')).flush({ succeeded: true, data: { averageMinutes: null, days: [] } });
+  });
+
+  it('reads the backend\'s own numbering back as the right label', () => {
+    const component = create(false);
+    component.ngOnInit();
+    http.expectOne(request => request.url.endsWith('/api/Sleep')).flush({ succeeded: true, message: 'ok', error: null, data: [
+      { id: 8, sleepDate: '2026-12-05T00:00:00', bedtime: '23:00:00', wakeTime: '07:00:00', quality: 1, durationMinutes: 480 },
+      { id: 9, sleepDate: '2026-12-04T00:00:00', bedtime: '23:00:00', wakeTime: '07:00:00', quality: 4, durationMinutes: 480 },
+    ] });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/summary')).flush({ succeeded: true, data: { averageSleepMinutes: 480, dailySleepGoalMinutes: 480, recordsCount: 2, goalPercent: 100, status: 'WithinRange' } });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/weekly')).flush({ succeeded: true, data: { averageMinutes: 480, days: [] } });
+
+    const byId = (id: number) => component.records.find(record => record.id === id)?.quality;
+    expect(byId(8)).toBe('Poor');
+    expect(byId(9)).toBe('Excellent');
   });
 
   it('refuses a future date', () => {
@@ -174,7 +206,7 @@ describe('Sleep calculations', () => {
     const component = create(false);
     component.ngOnInit();
     http.expectOne(request => request.url.endsWith('/api/Sleep')).flush({ succeeded: true, message: 'ok', error: null, data: [
-      { id: 6, sleepDate: '2026-12-05T00:00:00', bedtime: '23:00:00', wakeTime: '07:00:00', quality: 2, durationMinutes: 480, otherField: 'ignored' },
+      { id: 6, sleepDate: '2026-12-05T00:00:00', bedtime: '23:00:00', wakeTime: '07:00:00', quality: 3, durationMinutes: 480, otherField: 'ignored' },
     ] });
     http.expectOne(request => request.url.endsWith('/api/Sleep/summary')).flush({ succeeded: true, message: 'ok', error: null, data: {
       averageSleepMinutes: 480, dailySleepGoalMinutes: 480, recordsCount: 1, goalPercent: 100, status: 'WithinRange',

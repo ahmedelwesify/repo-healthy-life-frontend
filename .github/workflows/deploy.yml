@@ -95,6 +95,38 @@ jobs:
             --no-progress \
             --output table
 
+      # A path with no blob behind it is answered with the static website's
+      # error document, which is index.html: the app loads, but the answer is a
+      # 404, so a refresh on an inner page looks like a missing page to anything
+      # reading the status. Publishing each route as a copy of the app shell
+      # gives the request a real blob to find, so a direct load or a refresh
+      # answers 200. The router still decides what to show, so page order and
+      # routes are untouched. The list mirrors the static paths in
+      # frontend/src/app/app.routes.ts; add a route here when one is added there.
+      - name: Publish the inner routes so a refresh answers 200
+        env:
+          AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+        run: |
+          set -euo pipefail
+          routes="analytics anterior-posterior arnold-split bro-split cardio complete-profile dashboard forgot-password login medical nutrition profile push-pull-legs register settings sleep upper-lower verify-email water-tracker workouts"
+          for route in $routes; do
+            for name in "$route" "$route/index.html"; do
+              az storage blob upload \
+                --account-name "$STORAGE_ACCOUNT" \
+                --auth-mode key \
+                --account-key "$AZURE_STORAGE_KEY" \
+                --container-name '$web' \
+                --name "$name" \
+                --file "$BUILD_DIR/index.html" \
+                --content-type 'text/html; charset=utf-8' \
+                --content-cache-control 'no-cache, must-revalidate' \
+                --overwrite true \
+                --no-progress \
+                --output none
+            done
+          done
+          echo "Published $(echo $routes | wc -w) inner routes from index.html."
+
       # upload-batch writes index.html without a Cache-Control header, so a
       # browser may reuse an old index.html from a previous build and keep
       # loading the old bundles. Make the HTML revalidate on every load. The
