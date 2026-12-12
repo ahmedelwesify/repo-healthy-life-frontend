@@ -118,7 +118,8 @@ export class Profile implements OnInit {
           this.applyApiProfile(payload);
           this.saveOriginalData();
         } catch {
-          this.setMessage(this.t('profileErrorLoad'), 'error');
+          // The request itself answered, so this is not a load failure: a field
+          // the page cannot read stays empty and the rest of the profile shows.
         }
         this.isLoading = false;
         this.cdr.markForCheck();
@@ -148,11 +149,6 @@ export class Profile implements OnInit {
   }
 
   private applyApiProfile(data: Record<string, unknown>): void {
-    const requiredNumber = (key: string): number => {
-      const value = Number(data[key]);
-      if (!Number.isFinite(value)) throw new Error(`Invalid profile ${key}`);
-      return value;
-    };
     const genderMap: Record<string, number> = { Male: 1, Female: 2 };
     const activityMap: Record<string, number> = {
       Sedentary: 1,
@@ -174,22 +170,34 @@ export class Profile implements OnInit {
     const gender = enumValue(data['gender'], genderMap);
     const activityLevel = enumValue(data['activityLevel'], activityMap);
     const goal = enumValue(data['goal'], goalMap);
-    if (!gender || !activityLevel || !goal) throw new Error('Invalid profile enum value');
-    const currentWeight = data['currentWeightKg'];
     const waterGoalMl = Number(data['dailyWaterGoalMl']);
     this.serverWaterGoalLiters =
       Number.isFinite(waterGoalMl) && waterGoalMl > 0 ? waterGoalMl / 1000 : null;
+    const heightCm = this.numberOrNull(data['heightCm']);
+    const currentWeightKg = this.numberOrNull(data['currentWeightKg']);
+    const targetWeightKg = this.numberOrNull(data['targetWeightKg']);
+    const dateOfBirth =
+      this.readDateOfBirth(data['birthDate']) || this.readDateOfBirth(data['dateOfBirth']);
+    // Every field stands on its own: a brand-new account answers 0 for the
+    // enums and 0.0 for the numbers, and one unset field must not blank the
+    // whole page. Whatever the server could not give keeps the value already
+    // on the page.
     this.profile = {
       ...this.profile,
-      heightCm: requiredNumber('heightCm'),
+      heightCm: heightCm !== null && heightCm > 0 ? heightCm : this.profile.heightCm,
       currentWeightKg:
-        currentWeight === null || currentWeight === undefined ? null : Number(currentWeight),
-      targetWeightKg: requiredNumber('targetWeightKg'),
-      gender,
-      activityLevel,
-      goal,
+        currentWeightKg !== null && currentWeightKg > 0
+          ? currentWeightKg
+          : this.profile.currentWeightKg,
+      targetWeightKg:
+        targetWeightKg !== null && targetWeightKg > 0
+          ? targetWeightKg
+          : this.profile.targetWeightKg,
+      gender: gender ?? this.profile.gender,
+      activityLevel: activityLevel ?? this.profile.activityLevel,
+      goal: goal ?? this.profile.goal,
       waterGoal: this.serverWaterGoalLiters ?? this.profile.waterGoal,
-      dateOfBirth: this.asString(data['birthDate']).slice(0, 10) || this.profile.dateOfBirth,
+      dateOfBirth: dateOfBirth || this.profile.dateOfBirth,
     };
     // The API exposes a combined fullName; edits remain local because PUT has no name fields.
     const fullName = this.asString(data['fullName']);
@@ -212,6 +220,20 @@ export class Profile implements OnInit {
         }),
       );
     }
+  }
+
+  /** A number the server sent, or null when it is missing or not a number. */
+  private numberOrNull(value: unknown): number | null {
+    if (value === null || value === undefined || value === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  /** The server's date as yyyy-MM-dd, or '' when it is missing or will not parse. */
+  private readDateOfBirth(value: unknown): string {
+    const day = this.asString(value).slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return '';
+    return Number.isFinite(Date.parse(day)) ? day : '';
   }
 
   private asString(value: unknown): string {
