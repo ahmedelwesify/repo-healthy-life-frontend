@@ -907,3 +907,24 @@
 .auth-form .form-error {
   margin: 16px 0 16px;
 }
+
+/* The resend control is a plain text action, beside the way back to Register. */
+.resend-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--hl-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resend-link:disabled {
+  color: var(--hl-text-muted);
+  cursor: default;
+}
+
+.switch-sep {
+  margin: 0 6px;
+  color: var(--hl-text-muted);
+}

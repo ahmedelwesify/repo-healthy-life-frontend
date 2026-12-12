@@ -38,6 +38,10 @@ export class VerifyEmail implements OnDestroy {
   readonly submitting = signal(false);
   readonly verified = signal(false);
 
+  /** A new code was asked for, and the backend answered. */
+  readonly resent = signal(false);
+  readonly resending = signal(false);
+
   /** Why the automatic sign-in after verification did not happen. */
   readonly signInMessage = signal('');
   readonly errorMessage = signal(this.email ? '' : this.t('verNoEmail'));
@@ -45,6 +49,27 @@ export class VerifyEmail implements OnDestroy {
   readonly codeForm = this.formBuilder.nonNullable.group({
     otp: ['', [Validators.required]],
   });
+
+  /** Asks for a fresh code on the same address; the page says so either way. */
+  resend(): void {
+    if (this.resending() || !this.email) {
+      return;
+    }
+
+    this.resending.set(true);
+    this.errorMessage.set('');
+    this.resent.set(false);
+
+    void this.auth.resendRegistrationOtp(this.email).then((sent) => {
+      this.resending.set(false);
+
+      if (sent) {
+        this.resent.set(true);
+      } else {
+        this.errorMessage.set(this.t('verResendFailed'));
+      }
+    });
+  }
 
   onSubmit(): void {
     if (this.submitting() || !this.email) {

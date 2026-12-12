@@ -61,7 +61,15 @@
         </button>
       </form>
 
+      @if (resent()) {
+        <p class="form-success" role="status">{{ t('verResendSent') }}</p>
+      }
+
       <p class="switch-text">
+        <button type="button" class="resend-link" [disabled]="resending() || !email" (click)="resend()">
+          {{ resending() ? t('fpPleaseWait') : t('verResendCode') }}
+        </button>
+        <span class="switch-sep">·</span>
         <a routerLink="/register">{{ t('verBackRegister') }}</a>
       </p>
     }

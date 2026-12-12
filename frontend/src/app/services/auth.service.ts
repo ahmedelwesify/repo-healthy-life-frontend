@@ -154,6 +154,25 @@ export class AuthService {
    * envelope, so a wrong current password comes back as a failed call rather
    * than a thrown validation error. True means the password really changed.
    */
+  /**
+   * Asks the backend to send a new registration code to the same address.
+   *
+   * The endpoint takes only the email, and it answers 200 with a message either
+   * way, so the page can say "sent" without learning whether the address exists.
+   */
+  async resendRegistrationOtp(email: string): Promise<boolean> {
+    try {
+      const response = await firstValueFrom(
+        this.http.post<unknown>(`${this.baseUrl}/api/Auth/resend-registration-otp`, { email }),
+      );
+      const envelope = response as { succeeded?: boolean } | null;
+
+      return envelope?.succeeded !== false;
+    } catch {
+      return false;
+    }
+  }
+
   async changePassword(
     currentPassword: string,
     newPassword: string,
