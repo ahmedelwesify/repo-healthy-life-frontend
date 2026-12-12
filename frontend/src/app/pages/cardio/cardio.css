@@ -1024,6 +1024,12 @@ grid-template-columns: 1fr;
   gap: 16px;
 }
 
+/* The note under the cards belongs to them, so it sits closer to them than to
+   the section that follows. */
+.activity-stats-grid + .activity-local-note {
+  margin-top: 12px;
+}
+
 .activity-stat-card {
   position: relative;
   display: flex;

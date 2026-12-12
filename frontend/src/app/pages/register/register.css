@@ -469,18 +469,14 @@
   justify-content: center;
 
   width: 100%;
-  min-height: 49px;
+  min-height: 50px;
 
   padding: 12px 16px;
 
-  border: none;
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
 
-  background: linear-gradient(
-    135deg,
-    var(--hl-blue-31-b) 0%,
-    var(--hl-primary-strong) 100%
-  );
+  background: var(--hl-primary-strong);
 
   color: var(--hl-on-dark);
 

@@ -246,6 +246,16 @@ button.nav-item {
    MAIN CONTENT
    ========================================== */
 
+/* The plan button floats at mid-height on the end edge, so on wide screens the
+   page keeps a column free for it. Without this a control that reaches the end
+   edge, like Cardio's "Delete today's cardio", ends up under the button. On
+   phones both buttons sit in the bottom corner and this column is not needed. */
+@media (min-width: 881px) {
+  .main-content {
+    padding-inline-end: 84px;
+  }
+}
+
 .main-content {
   min-width: 0;
   min-height: 100vh;
