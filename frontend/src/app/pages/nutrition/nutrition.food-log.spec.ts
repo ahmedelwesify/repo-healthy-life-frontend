@@ -191,9 +191,8 @@ describe('Nutrition food log API', () => {
 
   it('shows the account\'s own entries for today', async () => {
     openPage();
-    http.expectNone((req) => req.url.endsWith('/api/nutrition/entries') && req.method === 'GET');
-    // The page asked once on init; the answer is what the merge test needs.
-    component['loadAccountEntries']();
+    // The page asked once on init; this second read is what the test answers.
+    component['syncAccountEntries']();
     http.expectOne((req) => req.url.endsWith('/api/nutrition/entries') && req.method === 'GET').flush({
       succeeded: true, message: 'ok', error: null,
       data: [{ id: 77, foodId: 12, foodName: 'Bananas', mealType: 'breakfast', grams: 100, calories: 89, protein: 1.1, carbs: 22.8, fat: 0.3, date: '2026-12-12', eatenAt: null }],
@@ -204,6 +203,27 @@ describe('Nutrition food log API', () => {
 
     expect(component.todayFoods.some((food) => food.entryId === 77)).toBe(true);
     expect(component.totalCalories).toBeGreaterThan(0);
+  });
+
+  it('shows one row when the account holds one entry for two identical adds', async () => {
+    openPage();
+    const today = new Date().toISOString();
+    component.loggedFoods = [
+      { id: 'a', foodId: '12', name: 'Bananas', brand: '', image: null, quantity: 100, meal: 'Breakfast', nutrients: { calories: 89, protein: 1.1, carbs: 22.8, fat: 0.3, fiber: null, sugar: null }, loggedAt: today, entryId: 61 },
+      { id: 'b', foodId: '12', name: 'Bananas', brand: '', image: null, quantity: 100, meal: 'Breakfast', nutrients: { calories: 89, protein: 1.1, carbs: 22.8, fat: 0.3, fiber: null, sugar: null }, loggedAt: today, entryId: 61 },
+    ];
+    component['recomputeLoggedFoods']();
+
+    component['syncAccountEntries']();
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries') && req.method === 'GET').flush({
+      succeeded: true, message: 'ok', error: null,
+      data: [{ id: 61, foodId: 12, foodName: 'Bananas', mealType: 'breakfast', grams: 100, calories: 89, protein: 1.1, carbs: 22.8, fat: 0.3, date: '2026-12-12', eatenAt: null }],
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(component.todayFoods.length).toBe(1);
+    expect(component.totalCalories).toBe(89);
   });
 
   it('does not send a plan meal, which the account already counts', async () => {

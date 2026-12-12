@@ -345,7 +345,7 @@ export class Nutrition implements OnInit, OnDestroy {
     this.loadProfile();
     this.loadPlan();
     this.loadAccountToday();
-    this.loadAccountEntries();
+    this.syncAccountEntries();
     this.loadReminderSettings();
     this.startReminderChecker();
     void this.refreshProfileCache();
@@ -948,24 +948,20 @@ export class Nutrition implements OnInit, OnDestroy {
    * A failed read leaves the page exactly as it was: its own log is still there.
    */
   /**
-   * The account's entries for today, added to the log as rows of their own.
+   * Rebuilds today's rows from the account, which is the store the dashboard and
+   * the summaries count.
    *
-   * The account is the store the dashboard and the summaries count, so a food
-   * logged on another device belongs here too. A row already in this browser's
-   * log is not added twice: it is the same entry, matched by its id.
+   * The account answers with the entries it holds, so a row the account has is
+   * shown once from there and the local copy of it is dropped - the backend
+   * decides what a day contains, including when two identical adds become one
+   * entry. A row the account cannot hold (a photo estimate, a barcode lookup, a
+   * meal-plan item) or one whose save has not landed yet stays here.
    */
-  private loadAccountEntries(): void {
+  private syncAccountEntries(): void {
     void this.entries.forDay(new Date()).then((rows) => {
       if (!rows) return;
 
-      const known = new Set(this.loggedFoods.map(food => food.entryId).filter((id): id is number => typeof id === 'number'));
-      const missing = rows.filter(row => !known.has(row.id));
-      if (!missing.length) {
-        this.cdr.markForCheck();
-        return;
-      }
-
-      const fromAccount: LoggedFood[] = missing.map((row) => ({
+      const accountRows: LoggedFood[] = rows.map((row) => ({
         id: `entry-${row.id}`,
         foodId: String(row.foodId),
         name: row.foodName ?? this.t('nutritionEntryFallbackName'),
@@ -985,7 +981,14 @@ export class Nutrition implements OnInit, OnDestroy {
         entryId: row.id,
       }));
 
-      this.loggedFoods = [...fromAccount, ...this.loggedFoods];
+      const heldByAccount = new Set(rows.map(row => row.id));
+      const keptLocal = this.loggedFoods.filter((food) => {
+        if (!this.isToday(food.loggedAt)) return true;
+        if (food.entryId && heldByAccount.has(food.entryId)) return false;
+        return true;
+      });
+
+      this.loggedFoods = [...accountRows, ...keptLocal];
       this.recomputeLoggedFoods();
       this.saveLoggedFoods();
       this.cdr.markForCheck();
@@ -1105,6 +1108,7 @@ export class Nutrition implements OnInit, OnDestroy {
         );
         this.recomputeLoggedFoods();
         this.saveLoggedFoods();
+        this.syncAccountEntries();
       } else {
         this.markLocalOnly(entry);
       }
