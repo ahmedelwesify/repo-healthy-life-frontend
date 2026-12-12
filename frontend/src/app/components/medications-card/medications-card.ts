@@ -16,6 +16,8 @@ export interface Medication {
   remind: boolean;
   /** Today's doses the account has recorded as taken, as "YYYY-MM-DD|id|HH:MM" keys. */
   taken: string[];
+  /** The account's dose id for each of those keys, so a tap can take it back. */
+  doseIds: Record<string, number>;
 }
 
 const NOTIFIED_KEY = 'healthy-life-dose-notified-v1';
@@ -88,15 +90,20 @@ export class MedicationsCard implements OnDestroy, OnInit {
       return;
     }
 
-    this.meds = list.map((row) => ({
-      id: String(row.id),
-      name: row.name ?? '',
-      dose: row.dose ?? '',
-      times: row.times ?? [],
-      note: row.note ?? '',
-      remind: row.remind,
-      taken: this.takenKeys(row.takenDoses ?? []),
-    }));
+    this.meds = list.map((row) => {
+      const taken = this.takenFrom(row.takenDoses ?? []);
+
+      return {
+        id: String(row.id),
+        name: row.name ?? '',
+        dose: row.dose ?? '',
+        times: row.times ?? [],
+        note: row.note ?? '',
+        remind: row.remind,
+        taken: taken.keys,
+        doseIds: taken.ids,
+      };
+    });
     this.state = 'ready';
     this.cdr.markForCheck();
   }
@@ -186,6 +193,7 @@ export class MedicationsCard implements OnDestroy, OnInit {
   async markTaken(medication: Medication, time: string): Promise<void> {
     const key = this.takenKey(medication.id, time);
     if (medication.taken.includes(key)) {
+      await this.unmarkDose(medication, time);
       return;
     }
 
@@ -198,14 +206,61 @@ export class MedicationsCard implements OnDestroy, OnInit {
 
     // The account answers with the doses it now holds, so the mark comes from
     // the record and not from the click.
-    const taken = this.takenKeys(logged.takenDoses ?? []);
+    const taken = this.takenFrom(logged.takenDoses ?? []);
 
+    this.errorKey = '';
     this.meds = this.meds.map((item) =>
       item.id === medication.id
-        ? { ...item, taken: taken.length > 0 ? taken : [...item.taken, key] }
+        ? {
+            ...item,
+            taken: taken.keys.length > 0 ? taken.keys : [...item.taken, key],
+            doseIds: taken.ids,
+          }
         : item
     );
     this.cdr.markForCheck();
+  }
+
+  /**
+   * Takes a dose back off today, from a tap on the dose itself.
+   *
+   * The account's dose id is what the delete needs; a mark the account never
+   * gave an id for is left alone rather than dropped from the screen.
+   */
+  private async unmarkDose(medication: Medication, time: string): Promise<void> {
+    const key = this.takenKey(medication.id, time);
+    const doseId = medication.doseIds[key];
+
+    if (!doseId) {
+      return;
+    }
+
+    const removed = await this.store.removeDose(Number(medication.id), doseId);
+    if (!removed) {
+      this.errorKey = 'medsUnmarkFailed';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.errorKey = '';
+    this.meds = this.meds.map((item) => {
+      if (item.id !== medication.id) {
+        return item;
+      }
+
+      const doseIds = { ...item.doseIds };
+      delete doseIds[key];
+
+      return { ...item, taken: item.taken.filter((takenKey) => takenKey !== key), doseIds };
+    });
+    this.cdr.markForCheck();
+  }
+
+  /** What a tap on this dose does, said plainly for a screen reader. */
+  doseLabel(medication: Medication, time: string): string {
+    const action = this.isTaken(medication, time) ? this.t('medsUnmarkAria') : this.t('medsTaken');
+
+    return `${action} ${time}`;
   }
 
   /** Doses whose time has come and are still unmarked. */
@@ -309,12 +364,30 @@ export class MedicationsCard implements OnDestroy, OnInit {
    * The account's doses as the keys the card compares against, keeping the
    * ones for today: yesterday's mark says nothing about this morning's dose.
    */
-  private takenKeys(doses: ServerDose[]): string[] {
+  /**
+   * The account's doses as the keys the card compares against and the ids a tap
+   * needs, keeping the ones for today: yesterday's mark says nothing about this
+   * morning's dose.
+   */
+  private takenFrom(doses: ServerDose[]): { keys: string[]; ids: Record<string, number> } {
     const today = this.today();
+    const keys: string[] = [];
+    const ids: Record<string, number> = {};
 
-    return doses
-      .filter((dose) => dose && dose.date === today && typeof dose.time === 'string')
-      .map((dose) => `${today}|${dose.medicationId}|${dose.time}`);
+    for (const dose of doses) {
+      if (!dose || dose.date !== today || typeof dose.time !== 'string') {
+        continue;
+      }
+
+      const key = `${today}|${dose.medicationId}|${dose.time}`;
+      keys.push(key);
+
+      if (typeof dose.id === 'number') {
+        ids[key] = dose.id;
+      }
+    }
+
+    return { keys, ids };
   }
 
   private minutesNow(): number {

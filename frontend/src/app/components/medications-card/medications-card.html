@@ -94,7 +94,7 @@
           *ngFor="let time of medication.times"
           [class.done]="isTaken(medication, time)"
           (click)="markTaken(medication, time)"
-          [attr.aria-label]="t('medsTaken') + ' ' + time"
+          [attr.aria-label]="doseLabel(medication, time)"
         >
           <hl-icon *ngIf="isTaken(medication, time)" name="check" [size]="12" />
           <span>{{ time }}</span>

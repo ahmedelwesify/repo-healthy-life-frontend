@@ -104,6 +104,74 @@ describe('Nutrition food log API', () => {
     expect(component.logSaveLine).toBe(translation.translate('nutritionLogLocalOnly'));
   });
 
+  it('deletes a food on the account when the row is removed', async () => {
+    openPage();
+    pickAFood();
+    component.addFoodToLog();
+    http.expectOne((req) => req.url.endsWith('/api/food-log')).flush(
+      { succeeded: true, message: 'ok', error: null, data: { id: 41 } },
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const done = component.deleteFood(component.todayFoods[0].id);
+
+    http.expectOne((req) => req.url.endsWith('/api/food-log/41') && req.method === 'DELETE')
+      .flush({ succeeded: true, message: 'ok', error: null, data: 'deleted' });
+
+    await done;
+    confirm.mockRestore();
+
+    expect(component.todayFoods.length).toBe(0);
+  });
+
+  it('keeps the row and says so when the account did not delete it', async () => {
+    openPage();
+    pickAFood();
+    component.addFoodToLog();
+    http.expectOne((req) => req.url.endsWith('/api/food-log')).flush(
+      { succeeded: true, message: 'ok', error: null, data: { id: 41 } },
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const done = component.deleteFood(component.todayFoods[0].id);
+
+    http.expectOne((req) => req.url.endsWith('/api/food-log/41')).flush(
+      { succeeded: false, message: 'no', error: ['bad'], data: null },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    await done;
+    confirm.mockRestore();
+
+    expect(component.todayFoods.length).toBe(1);
+    expect(component.storageMessage).toBe(translation.translate('nutritionRemoveFailed'));
+  });
+
+  it('removes a food that never reached the account without asking the server', async () => {
+    openPage();
+    pickAFood();
+    component.addFoodToLog();
+    http.expectOne((req) => req.url.endsWith('/api/food-log')).flush(
+      { succeeded: false, message: 'no', error: ['bad'], data: null },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+
+    const confirm = vi.spyOn(window, 'confirm');
+    confirm.mockClear();
+    await component.deleteFood(component.todayFoods[0].id);
+
+    expect(confirm).not.toHaveBeenCalled();
+    confirm.mockRestore();
+    http.expectNone((req) => req.method === 'DELETE');
+    expect(component.todayFoods.length).toBe(0);
+  });
+
   it('does not send a plan meal, which the account already counts', async () => {
     openPage();
 

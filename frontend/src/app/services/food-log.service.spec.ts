@@ -66,6 +66,27 @@ describe('FoodLogService', () => {
     await expect(saved).resolves.toBeNull();
   });
 
+  it('deletes one entry on the account', async () => {
+    const removed = service.remove(41);
+
+    const request = http.expectOne(`${logUrl}/41`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush({ succeeded: true, message: 'ok', error: null, data: 'deleted' });
+
+    await expect(removed).resolves.toBe(true);
+  });
+
+  it('answers false when the account did not delete the entry', async () => {
+    const removed = service.remove(41);
+
+    http.expectOne(`${logUrl}/41`).flush(
+      { succeeded: false, message: 'غير موجود', error: ['الطعام غير موجود'], data: null },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    await expect(removed).resolves.toBe(false);
+  });
+
   it('asks for one local day and unwraps the list', async () => {
     const list = service.forDay(new Date(2026, 11, 12, 15, 0, 0));
 
@@ -97,5 +118,6 @@ describe('FoodLogService', () => {
 
     await expect(anonymous.save(entry)).resolves.toBeNull();
     await expect(anonymous.forDay(new Date(2026, 11, 12))).resolves.toBeNull();
+    await expect(anonymous.remove(41)).resolves.toBe(false);
   });
 });

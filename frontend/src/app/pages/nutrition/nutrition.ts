@@ -91,6 +91,8 @@ interface LoggedFood {
   meal: MealType;
   nutrients: Nutrients;
   loggedAt: string;
+  /** The account's row for this food, once it has one. */
+  serverId?: number;
 }
 
 interface UserProfile {
@@ -834,16 +836,39 @@ export class Nutrition implements OnInit, OnDestroy {
     this.pushFoodToAccount(entry);
   }
 
-  deleteFood(id: string): void {
+  async deleteFood(id: string): Promise<void> {
+    const entry = this.loggedFoods.find((food) => food.id === id);
+    if (!entry) return;
+
+    // A food the account holds is deleted there too, and the row only goes when
+    // that worked: a row that disappears while the account keeps the food would
+    // be a lie about what is stored.
+    if (entry.serverId) {
+      if (!window.confirm(this.t('nutritionRemoveConfirm'))) return;
+
+      const removed = await this.foodLog.remove(entry.serverId);
+      if (!removed) {
+        this.storageMessage = this.t('nutritionRemoveFailed');
+        this.cdr.markForCheck();
+        return;
+      }
+    }
+
     this.loggedFoods = this.loggedFoods.filter((food) => food.id !== id);
     this.recomputeLoggedFoods();
     this.saveLoggedFoods();
     this.storageMessage = this.t('nutFoodRemoved');
+    this.cdr.markForCheck();
   }
 
   clearDailyLog(): void {
     if (this.todayFoods.length === 0) return;
     const todayIds = new Set(this.todayFoods.map((food) => food.id));
+    // Clearing the day clears the account's rows for it as well, or the two
+    // would disagree about what was eaten.
+    for (const food of this.todayFoods) {
+      if (food.serverId) void this.foodLog.remove(food.serverId);
+    }
     this.loggedFoods = this.loggedFoods.filter((food) => !todayIds.has(food.id));
     this.recomputeLoggedFoods();
     this.saveLoggedFoods();
@@ -1013,6 +1038,15 @@ export class Nutrition implements OnInit, OnDestroy {
     this.cdr.markForCheck();
     void this.foodLog.save(body).then((saved) => {
       this.accountSave = saved ? 'saved' : 'local';
+
+      // Remember the account's row so removing the food can remove it there too.
+      if (saved && typeof saved.id === 'number') {
+        this.loggedFoods = this.loggedFoods.map((food) =>
+          food.id === entry.id ? { ...food, serverId: saved.id } : food
+        );
+        this.saveLoggedFoods();
+      }
+
       this.cdr.markForCheck();
     });
   }

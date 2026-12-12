@@ -35,9 +35,8 @@ export interface SaveFoodLogEntry {
 /**
  * The reader's food log on the account.
  *
- * The backend can list a day's foods and take a new one, and it cannot delete
- * one yet, so this service only adds. Removing a food still changes the app's
- * own log; the copy on the account stays until the backend offers a delete.
+ * The backend lists a day's foods, takes a new one and deletes one. It stores
+ * no protein, carbs or fat, so those stay in the app's own log.
  */
 @Injectable({ providedIn: 'root' })
 export class FoodLogService {
@@ -83,6 +82,36 @@ export class FoodLogService {
       return value && typeof value === 'object' ? (value as ServerFoodLogEntry) : null;
     } catch {
       return null;
+    }
+  }
+
+  /**
+   * Deletes one food from the account. True when the account deleted it.
+   *
+   * The backend answers with its usual envelope, so a 200 that carries a
+   * failure is not a delete.
+   */
+  async remove(id: number): Promise<boolean> {
+    if (!this.auth.getToken()) {
+      return false;
+    }
+
+    try {
+      const response = await firstValueFrom(
+        this.http.delete<unknown>(`${this.apiBase}/api/food-log/${id}`),
+      );
+
+      if (response && typeof response === 'object' && !Array.isArray(response)) {
+        const record = response as Record<string, unknown>;
+
+        if (record['succeeded'] === false) {
+          return false;
+        }
+      }
+
+      return true;
+    } catch {
+      return false;
     }
   }
 

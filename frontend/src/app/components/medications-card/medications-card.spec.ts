@@ -12,6 +12,7 @@ describe('MedicationsCard taken doses', () => {
   const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
 
   let list: ServerMedication[] | null;
+  let removedDoses: string[] = [];
 
   function createCard(): MedicationsCard {
     TestBed.resetTestingModule();
@@ -20,7 +21,17 @@ describe('MedicationsCard taken doses', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: MedicationsService, useValue: { list: async () => list, logDose: async () => null } },
+        {
+          provide: MedicationsService,
+          useValue: {
+            list: async () => list,
+            logDose: async () => null,
+            removeDose: async (id: number, doseId: number) => {
+              removedDoses.push(`${id}:${doseId}`);
+              return true;
+            },
+          },
+        },
       ],
     });
     return TestBed.createComponent(MedicationsCard).componentInstance;
@@ -28,6 +39,7 @@ describe('MedicationsCard taken doses', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    removedDoses = [];
     list = [{
       id: 7,
       name: 'Metformin',
@@ -67,6 +79,24 @@ describe('MedicationsCard taken doses', () => {
     await card.loadAll();
 
     expect(card.isTaken(card.meds[0], '21:00')).toBe(false);
+  });
+
+  it('takes the dose back off the account when the taken dose is tapped again', async () => {
+    const card = createCard();
+    await card.loadAll();
+
+    await card.markTaken(card.meds[0], '09:00');
+
+    expect(removedDoses).toEqual(['7:1']);
+    expect(card.isTaken(card.meds[0], '09:00')).toBe(false);
+  });
+
+  it('says the dose is un-marked for a screen reader once it is taken', async () => {
+    const card = createCard();
+    await card.loadAll();
+
+    expect(card.doseLabel(card.meds[0], '09:00')).toContain('Un-mark');
+    expect(card.doseLabel(card.meds[0], '21:00')).toContain('Taken');
   });
 
   it('shows nothing as taken when the account has no doses', async () => {

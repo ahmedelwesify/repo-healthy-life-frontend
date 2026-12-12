@@ -94,6 +94,31 @@ export class MedicationsService {
     return this.send('post', `/api/medications/${id}/doses`, { date, time });
   }
 
+  /** Takes a recorded dose back off the day. True when the account removed it. */
+  async removeDose(id: number, doseId: number): Promise<boolean> {
+    if (!this.auth.getToken()) {
+      return false;
+    }
+
+    try {
+      const response = await firstValueFrom(
+        this.http.delete<unknown>(`${this.apiBase}/api/medications/${id}/doses/${doseId}`),
+      );
+
+      if (response && typeof response === 'object' && !Array.isArray(response)) {
+        const record = response as Record<string, unknown>;
+
+        if (record['succeeded'] === false) {
+          return false;
+        }
+      }
+
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   private async send(
     method: 'post' | 'put',
     path: string,
