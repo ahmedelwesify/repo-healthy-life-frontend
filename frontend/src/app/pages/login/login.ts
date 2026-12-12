@@ -5,7 +5,7 @@ import { NgIf } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize, firstValueFrom } from 'rxjs';
 
-import { AuthError, AuthService } from '../../services/auth.service';
+import { AuthError, AuthService, FALLBACK_ERROR_MESSAGE } from '../../services/auth.service';
 import { GOOGLE_SIGN_IN_CONFIGURED } from '../../config/app-config';
 import { GoogleSignInError, GoogleSignInService } from '../../services/google-sign-in.service';
 import { TranslationService } from '../../services/translation.service';
@@ -138,14 +138,30 @@ export class Login implements AfterViewInit {
     this.errorMessage.set(this.describeGoogle(error));
   }
 
-  /** Always the app's own translated text, the same rule as the form above. */
+  /**
+   * The backend's own words when it gave any, so a refused Google sign-in says
+   * why, and the app's translated line when it did not.
+   *
+   * The password form below deliberately keeps its own text; this one shows the
+   * server's message because a Google refusal has no wording of ours that can
+   * explain it.
+   */
   private describeGoogle(error: unknown): string {
     if (error instanceof GoogleSignInError && error.reason === 'not-configured') {
       return this.t('authGoogleUnavailable');
     }
 
-    if (error instanceof AuthError && error.status === 0) {
-      return this.t('authLoginOffline');
+    if (error instanceof AuthError) {
+      if (error.status === 0) {
+        return this.t('authLoginOffline');
+      }
+
+      const message = error.message.trim();
+
+      // The generic fallback means the backend said nothing useful.
+      if (message && message !== FALLBACK_ERROR_MESSAGE) {
+        return message;
+      }
     }
 
     return this.t('authGoogleFailed');

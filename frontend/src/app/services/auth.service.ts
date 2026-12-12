@@ -73,7 +73,8 @@ export interface ProfileUpdateRequest {
  * generic, so `errors[0]` is usually the useful text.
  */
 /** Shown when a failure carries no message of its own; pages try their own translated text first. */
-const FALLBACK_ERROR_MESSAGE = 'Something went wrong. Please try again.';
+/** The app's own last-resort text, used when the backend says nothing usable. */
+export const FALLBACK_ERROR_MESSAGE = 'Something went wrong. Please try again.';
 
 export class AuthError extends Error {
   constructor(
