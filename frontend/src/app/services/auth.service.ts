@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, catchError, firstValueFrom, map, tap, throwError } from 'rxjs';
+import { Observable, catchError, firstValueFrom, map, of, tap, throwError } from 'rxjs';
 
 import { API_BASE } from '../config/app-config';
 import { adoptUserData, parkUserData } from './user-data';
@@ -25,6 +25,8 @@ export interface ApiEnvelope<T> {
  */
 export interface AuthUser {
   token: string;
+  /** Long-lived token the backend issues beside the JWT; renews it when it expires. */
+  refreshToken?: string;
   userId: string;
   userName: string;
   email: string;
@@ -407,6 +409,45 @@ export class AuthService {
     }
   }
 
+  /**
+   * POST /api/Auth/refresh with the stored refresh token.
+   *
+   * Emits the new access token, or null when the backend refuses the refresh;
+   * only a refusal means the person has to sign in again. The backend rotates
+   * the refresh token, so the new pair is saved before the caller retries.
+   */
+  refreshSession(): Observable<string | null> {
+    const session = this.user();
+
+    if (!session?.refreshToken) {
+      return of(null);
+    }
+
+    return this.http
+      .post<unknown>(`${this.baseUrl}/api/Auth/refresh`, { refreshToken: session.refreshToken })
+      .pipe(
+        map((response) => {
+          const envelope = asRecord(response);
+          if (envelope?.['succeeded'] === false) {
+            return null;
+          }
+
+          const data = asRecord(envelope?.['data'] ?? envelope?.['Data']);
+          const token =
+            pickString(data, 'accessToken', 'AccessToken') ?? pickString(data, 'token', 'Token');
+
+          if (!token) {
+            return null;
+          }
+
+          const rotated = pickString(data, 'refreshToken', 'RefreshToken');
+          this.save({ ...session, token, ...(rotated ? { refreshToken: rotated } : {}) });
+          return token;
+        }),
+        catchError(() => of(null)),
+      );
+  }
+
   /** Forgets the session in memory and in the browser. */
   logout(): void {
     this.user.set(null);
@@ -438,6 +479,7 @@ export class AuthService {
 
     const session: AuthUser = {
       token: pickString(data, 'token', 'Token'),
+      refreshToken: pickString(data, 'refreshToken', 'RefreshToken') || undefined,
       userId: pickString(data, 'userId', 'UserId'),
       userName: pickString(data, 'userName', 'UserName'),
       email: pickString(data, 'email', 'Email'),

@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { TimeoutError, catchError, retry, throwError, timeout, timer } from 'rxjs';
+import { TimeoutError, catchError, retry, switchMap, throwError, timeout, timer } from 'rxjs';
 
 import { API_BASE } from '../config/app-config';
 import { AuthService } from './auth.service';
@@ -75,18 +75,42 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         isRetriable(error) ? timer(RETRY_DELAY_MS) : throwError(() => error),
     }),
     catchError((error: unknown) => {
-      // The backend issues no refresh token, so an expired JWT cannot be
-      // renewed. Drop the dead session and send the user to sign in instead of
-      // leaving them on a page where every request comes back 401.
-      if (error instanceof HttpErrorResponse && error.status === 401) {
+      if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
+        return throwError(() => error);
+      }
+
+      // The refresh call itself was refused: the session is really over.
+      if (request.url.endsWith('/api/Auth/refresh')) {
+        return signOut(error);
+      }
+
+      // An access token that has expired is renewed once and the call is
+      // repeated, so a long session does not end with a 401 in front of the
+      // reader. A refused refresh is what ends the session.
+      return auth.refreshSession().pipe(
+        switchMap((token) => {
+          if (!token) {
+            return signOut(error);
+          }
+
+          const renewed = request.clone({
+            setHeaders: { Authorization: `Bearer ${token.replace(/^Bearer\s+/i, '')}` },
+          });
+
+          return next(renewed);
+        }),
+        catchError(() => signOut(error)),
+      );
+
+      function signOut(cause: unknown) {
         auth.logout();
 
         if (router && !router.url.startsWith('/login')) {
           void router.navigate(['/login']);
         }
-      }
 
-      return throwError(() => error);
+        return throwError(() => cause);
+      }
     }),
   );
 };
