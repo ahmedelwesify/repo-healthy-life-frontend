@@ -95,13 +95,20 @@
       </button>
     </form>
 
-    <!-- Divider -->
-    <div class="divider">
-      <span>{{ t('authOr') }}</span>
-    </div>
+    <!-- Divider and Google sign-in, offered only when a client ID was built in -->
+    @if (googleConfigured) {
+      <div class="divider">
+        <span>{{ t('authOr') }}</span>
+      </div>
 
-    <!-- Google Sign In -->
-    <button type="button" class="google-btn">
+      <!-- Google Sign In -->
+      <button
+        type="button"
+        class="google-btn"
+        (click)="signInWithGoogle()"
+        [disabled]="googleBusy() || submitting()"
+        [attr.aria-busy]="googleBusy()"
+      >
       <svg
         width="20"
         height="20"
@@ -126,8 +133,9 @@
         />
       </svg>
 
-      <span>{{ t('authGoogle') }}</span>
-    </button>
+        <span>{{ googleBusy() ? t('authGoogleWaiting') : t('authGoogle') }}</span>
+      </button>
+    }
 
     <!-- Register Link -->
     <p class="switch-text">

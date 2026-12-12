@@ -55,3 +55,15 @@ export const AI_BASE = `${API_BASE}/api/ai`;
  * Callers check this instead of sending a request that cannot succeed.
  */
 export const AI_BASE_CONFIGURED = /^https?:\/\//i.test(AI_BASE);
+
+/**
+ * The Google OAuth client ID the "Continue with Google" button uses.
+ *
+ * Not a secret: it names this app to Google and is in the page either way.
+ * Empty means the button is not offered, so a build without it cannot promise
+ * a sign-in that would fail.
+ */
+export const GOOGLE_CLIENT_ID = environment.googleClientId.trim();
+
+/** True when a Google client ID was built in, so the button can be shown. */
+export const GOOGLE_SIGN_IN_CONFIGURED = GOOGLE_CLIENT_ID.length > 0;

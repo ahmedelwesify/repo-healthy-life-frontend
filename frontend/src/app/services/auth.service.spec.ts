@@ -78,6 +78,41 @@ describe('AuthService', () => {
     expect(JSON.parse(localStorage.getItem(AuthService.STORAGE_KEY) ?? '{}')).toEqual(session);
   });
 
+  it('posts the Google ID token to /api/Auth/google-login and keeps the session', () => {
+    let received: AuthUser | undefined;
+    service.loginWithGoogle('google-id-token').subscribe((user) => (received = user));
+
+    const request = httpMock.expectOne(`${apiBase}/api/Auth/google-login`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ idToken: 'google-id-token' });
+
+    request.flush({
+      succeeded: true,
+      message: 'تم تسجيل الدخول بنجاح',
+      error: null,
+      data: session,
+    });
+
+    expect(received).toEqual(session);
+    expect(service.getToken()).toBe('jwt-token');
+    expect(JSON.parse(localStorage.getItem(AuthService.STORAGE_KEY) ?? '{}')).toEqual(session);
+  });
+
+  it('fails the Google sign-in with the API message when the token is refused', () => {
+    let failure: AuthError | undefined;
+    service.loginWithGoogle('stale-id-token').subscribe({ error: (error: AuthError) => (failure = error) });
+
+    httpMock.expectOne(`${apiBase}/api/Auth/google-login`).flush({
+      succeeded: false,
+      message: 'توكن جوجل غير صالح',
+      error: ['توكن جوجل غير صالح'],
+      data: null,
+    });
+
+    expect(failure?.message).toBe('توكن جوجل غير صالح');
+    expect(service.isLoggedIn()).toBe(false);
+  });
+
   it('accepts a PascalCase response from the API', () => {
     let received: AuthUser | undefined;
     service.login('ahmed@example.com', 'secret123').subscribe((user) => (received = user));

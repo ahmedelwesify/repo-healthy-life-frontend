@@ -3,9 +3,11 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIf } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { finalize, firstValueFrom } from 'rxjs';
 
 import { AuthError, AuthService } from '../../services/auth.service';
+import { GOOGLE_SIGN_IN_CONFIGURED } from '../../config/app-config';
+import { GoogleSignInError, GoogleSignInService } from '../../services/google-sign-in.service';
 import { TranslationService } from '../../services/translation.service';
 
 @Component({
@@ -18,6 +20,7 @@ import { TranslationService } from '../../services/translation.service';
 export class Login {
   private readonly translation = inject(TranslationService);
   private readonly auth = inject(AuthService);
+  private readonly googleSignIn = inject(GoogleSignInService);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(FormBuilder);
 
@@ -26,6 +29,12 @@ export class Login {
   }
 
   showPassword = false;
+
+  /** True when a Google client ID was built in, so the button is offered. */
+  readonly googleConfigured = GOOGLE_SIGN_IN_CONFIGURED;
+
+  /** True while Google's prompt is open or its token is being exchanged. */
+  readonly googleBusy = signal(false);
 
   /** True while the login request is in flight. */
   readonly submitting = signal(false);
@@ -66,6 +75,50 @@ export class Login {
         next: () => void this.router.navigateByUrl('/dashboard'),
         error: (error: unknown) => this.errorMessage.set(this.describe(error)),
       });
+  }
+
+  /**
+   * Signs in with Google.
+   *
+   * Google's prompt hands back an ID token, the backend verifies it and
+   * answers with this app's own session, and the page moves on the same way a
+   * password login does.
+   */
+  async signInWithGoogle(): Promise<void> {
+    if (this.googleBusy() || this.submitting()) {
+      return;
+    }
+
+    this.errorMessage.set('');
+    this.googleBusy.set(true);
+
+    try {
+      const idToken = await this.googleSignIn.requestIdToken();
+      await firstValueFrom(this.auth.loginWithGoogle(idToken));
+      await this.router.navigateByUrl('/dashboard');
+    } catch (error: unknown) {
+      // Closing Google's prompt is a cancel, not a failure worth a message.
+      if (error instanceof GoogleSignInError && error.reason === 'dismissed') {
+        return;
+      }
+
+      this.errorMessage.set(this.describeGoogle(error));
+    } finally {
+      this.googleBusy.set(false);
+    }
+  }
+
+  /** Always the app's own translated text, the same rule as the form above. */
+  private describeGoogle(error: unknown): string {
+    if (error instanceof GoogleSignInError && error.reason === 'not-configured') {
+      return this.t('authGoogleUnavailable');
+    }
+
+    if (error instanceof AuthError && error.status === 0) {
+      return this.t('authLoginOffline');
+    }
+
+    return this.t('authGoogleFailed');
   }
 
   /** Always the app's own translated text: the backend message is in one language only. */

@@ -211,6 +211,22 @@ export class AuthService {
   }
 
   /**
+   * Signs in with a Google ID token and keeps the session on success.
+   *
+   * POST /api/Auth/google-login takes the token Google handed the browser and
+   * answers with the same envelope as a password login, so the session is read
+   * and saved exactly the same way. The backend verifies the token; nothing
+   * here trusts it.
+   */
+  loginWithGoogle(idToken: string): Observable<AuthUser> {
+    return this.http.post<unknown>(`${this.baseUrl}/api/Auth/google-login`, { idToken }).pipe(
+      map((response) => this.readSession(response)),
+      tap((session) => this.save(session)),
+      catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+    );
+  }
+
+  /**
    * POST /api/Auth/register. Emits the backend's message; the account is not
    * usable until the emailed code is confirmed with verifyRegistrationOtp.
    */
