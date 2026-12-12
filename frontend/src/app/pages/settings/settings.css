@@ -1334,7 +1334,9 @@ padding: 24px 20px;
 
 .settings-page .password-form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  /* One field per row: a password form read top to bottom, not three boxes
+     squeezed across the card. */
+  grid-template-columns: minmax(0, 420px);
   gap: 12px;
   padding: 14px 16px 16px;
   margin-top: 10px;
@@ -1395,6 +1397,11 @@ padding: 24px 20px;
 .settings-page .password-button:disabled {
   opacity: .55;
   cursor: not-allowed;
+}
+
+.settings-page .password-rule {
+  font-size: 11.5px;
+  color: var(--hl-text-muted);
 }
 
 .settings-page .password-hint {

@@ -136,8 +136,8 @@
             <p>
               {{
                 language === 'ar'
-                  ? 'التذكيرات دي بتتحفظ على جهازك، وهتتبعت من حسابك لما الباك اند يدعمها.'
-                  : 'These reminders are saved on this device and will be sent from your account once the backend supports them.'
+                  ? 'التذكيرات دي لسه مش بتتبعت. هتلاقيها هنا بمفتاح تشغيل لما تشتغل.'
+                  : 'These reminders are not sent yet. Each one will get a switch here when it works.'
               }}
             </p>
           </div>
@@ -159,19 +159,6 @@
               }}
             </p>
           </div>
-
-          <span class="coming-soon">
-            {{ language === 'ar' ? 'لاحقًا' : 'Coming soon' }}
-          </span>
-
-          <label class="toggle-switch">
-            <input
-              type="checkbox"
-              disabled
-              [(ngModel)]="emailNotifications"
-              [attr.aria-label]="language === 'ar' ? 'إشعارات البريد الإلكتروني' : 'Email notifications'">
-            <span class="toggle-slider"></span>
-          </label>
         </div>
 
         <div class="setting-row">
@@ -190,19 +177,6 @@
               }}
             </p>
           </div>
-
-          <span class="coming-soon">
-            {{ language === 'ar' ? 'لاحقًا' : 'Coming soon' }}
-          </span>
-
-          <label class="toggle-switch">
-            <input
-              type="checkbox"
-              disabled
-              [(ngModel)]="waterReminders"
-              [attr.aria-label]="language === 'ar' ? 'تذكير بشرب المياه' : 'Water reminders'">
-            <span class="toggle-slider"></span>
-          </label>
         </div>
 
         <div class="setting-row">
@@ -221,19 +195,6 @@
               }}
             </p>
           </div>
-
-          <span class="coming-soon">
-            {{ language === 'ar' ? 'لاحقًا' : 'Coming soon' }}
-          </span>
-
-          <label class="toggle-switch">
-            <input
-              type="checkbox"
-              disabled
-              [(ngModel)]="sleepReminders"
-              [attr.aria-label]="language === 'ar' ? 'تذكير بالنوم' : 'Sleep reminders'">
-            <span class="toggle-slider"></span>
-          </label>
         </div>
 
         <div class="setting-row">
@@ -252,19 +213,6 @@
               }}
             </p>
           </div>
-
-          <span class="coming-soon">
-            {{ language === 'ar' ? 'لاحقًا' : 'Coming soon' }}
-          </span>
-
-          <label class="toggle-switch">
-            <input
-              type="checkbox"
-              disabled
-              [(ngModel)]="workoutReminders"
-              [attr.aria-label]="language === 'ar' ? 'تذكير بالتمارين' : 'Workout reminders'">
-            <span class="toggle-slider"></span>
-          </label>
         </div>
 
         <div class="setting-row">
@@ -283,19 +231,6 @@
               }}
             </p>
           </div>
-
-          <span class="coming-soon">
-            {{ language === 'ar' ? 'لاحقًا' : 'Coming soon' }}
-          </span>
-
-          <label class="toggle-switch">
-            <input
-              type="checkbox"
-              disabled
-              [(ngModel)]="weeklyReports"
-              [attr.aria-label]="language === 'ar' ? 'التقرير الأسبوعي' : 'Weekly reports'">
-            <span class="toggle-slider"></span>
-          </label>
         </div>
       </section>
 
@@ -488,7 +423,15 @@
                 type="password"
                 autocomplete="new-password"
                 [(ngModel)]="newPassword"
-                [attr.placeholder]="language === 'ar' ? '8 حروف على الأقل' : 'At least 8 characters'" />
+                [attr.placeholder]="language === 'ar' ? 'كلمة مرور جديدة' : 'A new password'" />
+
+              <small class="password-rule">
+                {{
+                  language === 'ar'
+                    ? '8 حروف على الأقل.'
+                    : 'At least 8 characters.'
+                }}
+              </small>
             </label>
 
             <label class="password-field">
