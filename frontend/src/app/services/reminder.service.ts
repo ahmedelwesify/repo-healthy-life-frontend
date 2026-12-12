@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { ApplicationRef, Injectable, inject, signal } from '@angular/core';
 
 import { TranslationService } from './translation.service';
 
@@ -131,6 +131,7 @@ function writeFired(fired: Partial<Record<ReminderKind, string>>): void {
 @Injectable({ providedIn: 'root' })
 export class ReminderService {
   private readonly translation = inject(TranslationService);
+  private readonly appRef = inject(ApplicationRef);
 
   /** The reminder card currently on screen, or null. */
   readonly notice = signal<ReminderNotice | null>(null);
@@ -180,6 +181,7 @@ export class ReminderService {
       this.hideTimer = undefined;
     }
     this.notice.set(null);
+    this.render();
   }
 
   /** One pass of the clock. Public so a test can drive it without waiting. */
@@ -200,13 +202,33 @@ export class ReminderService {
 
     const notice = this.message(due[0]);
     this.notice.set(notice);
+    this.render();
     this.showBrowserNotification(notice);
 
     // The card clears itself so a forgotten tab does not keep a stale nudge.
     if (this.hideTimer) {
       window.clearTimeout(this.hideTimer);
     }
-    this.hideTimer = window.setTimeout(() => this.notice.set(null), 60000);
+    this.hideTimer = window.setTimeout(() => {
+      this.notice.set(null);
+      this.render();
+    }, 60000);
+  }
+
+  /**
+   * Draws the card.
+   *
+   * The reminder arrives from a timer, which is outside the change-detection
+   * pass a click or a page load starts, so the new value has to be drawn here
+   * or it waits for something else on the page to redraw. Seen on the live
+   * site: the card was raised and never painted.
+   */
+  private render(): void {
+    try {
+      this.appRef.tick();
+    } catch {
+      // Already inside a change-detection pass: the value will be drawn by it.
+    }
   }
 
   private storedRules(): ReminderRules {
