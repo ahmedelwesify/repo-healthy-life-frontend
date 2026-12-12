@@ -50,7 +50,7 @@ export class VerifyEmail implements OnDestroy {
     // Arriving here without a registration in progress used to show a red error
     // on a page that could never work. Send the reader somewhere useful instead.
     if (!this.email) {
-      void this.router.navigateByUrl('/login');
+      void this.router.navigateByUrl('/login').catch(() => undefined);
     }
   }
 
