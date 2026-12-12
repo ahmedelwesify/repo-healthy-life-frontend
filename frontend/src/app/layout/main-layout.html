@@ -220,6 +220,27 @@
 
   </main>
 
+  <!-- A reminder the reader set in Settings, while the app is open -->
+  @if (reminder.notice(); as note) {
+    <div class="reminder-toast" role="status" aria-live="polite">
+      <span class="reminder-toast-icon" aria-hidden="true"><hl-icon name="bell" [size]="16" /></span>
+
+      <div class="reminder-toast-copy">
+        <strong>{{ note.title }}</strong>
+        <p>{{ note.body }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="reminder-toast-close"
+        (click)="dismissReminder()"
+        [attr.aria-label]="translation.language() === 'ar' ? 'إغلاق التذكير' : 'Dismiss reminder'"
+      >
+        <hl-icon name="close" [size]="14" />
+      </button>
+    </div>
+  }
+
   <!-- The coach, on every page -->
   <app-chat-drawer></app-chat-drawer>
   <app-plan-drawer></app-plan-drawer>

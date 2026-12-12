@@ -531,3 +531,82 @@ button.nav-item {
     box-shadow: -18px 0 50px rgb(0 0 0 / 35%);
   }
 }
+
+
+/* ==========================================
+Reminder card
+========================================== */
+
+/* Bottom start of the screen: the coach and plan buttons live at the end, so a
+   reminder never sits on top of them. */
+.reminder-toast {
+  position: fixed;
+  inset-inline-start: 24px;
+  bottom: 24px;
+  z-index: 998;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(360px, calc(100vw - 32px));
+  padding: 14px 14px 14px 16px;
+  border: 1px solid var(--hl-border);
+  border-radius: 14px;
+  background: var(--hl-surface);
+  box-shadow: 0 14px 36px rgb(11 18 32 / 16%);
+}
+
+.reminder-toast-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--hl-primary-soft);
+  color: var(--hl-primary);
+}
+
+.reminder-toast-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.reminder-toast-copy strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--hl-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.reminder-toast-copy p {
+  margin: 0;
+  color: var(--hl-text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.reminder-toast-close {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hl-text-muted);
+  cursor: pointer;
+}
+
+.reminder-toast-close:hover {
+  background: var(--hl-surface-subtle);
+  color: var(--hl-text);
+}
+
+@media (max-width: 640px) {
+  .reminder-toast {
+    inset-inline-start: 12px;
+    bottom: 84px;
+  }
+}

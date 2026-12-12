@@ -1,4 +1,11 @@
 import { HlIcon } from '../../shared/hl-icon';
+import {
+  ReminderKind,
+  ReminderRules,
+  ReminderService,
+  cloneReminders,
+  readReminders,
+} from '../../services/reminder.service';
 import { Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,6 +27,9 @@ type Theme = 'light' | 'dark';
 export class Settings implements OnDestroy {
   readonly translation = inject(TranslationService);
 
+  /** The service that raises a reminder while the app is open. */
+  private readonly reminderService = inject(ReminderService);
+
   theme: Theme = 'light';
   language: Language = 'en';
 
@@ -33,6 +43,12 @@ export class Settings implements OnDestroy {
 
   /** Off means the microphone in Nutrition refuses to start. */
   voiceLogging = true;
+
+  /** The water, sleep and exercise reminders, with their times. */
+  reminders: ReminderRules = cloneReminders();
+
+  /** What the browser said about notifications, so the card can be honest. */
+  reminderPermission: NotificationPermission | 'unsupported' = 'default';
 
   /** The person's own name in Arabic, used by the Arabic coach welcome. */
   nameAr = '';
@@ -48,6 +64,8 @@ export class Settings implements OnDestroy {
 
     // Keep the selected language synchronized with the shared service.
     this.language = this.translation.language();
+
+    this.reminderPermission = this.reminderService.permission();
 
     this.applyTheme();
     this.translation.setLanguage(this.language);
@@ -83,6 +101,8 @@ export class Settings implements OnDestroy {
         settings.profileVisibility === 'public' ? 'public' : 'private';
 
       this.voiceLogging = settings.voiceLogging !== false;
+
+      this.reminders = readReminders(settings.reminders);
     } catch (error) {
       console.error('Unable to load saved settings:', error);
     }
@@ -99,6 +119,7 @@ export class Settings implements OnDestroy {
       weeklyReports: this.weeklyReports,
       profileVisibility: this.profileVisibility,
       voiceLogging: this.voiceLogging,
+      reminders: this.reminders,
     };
 
     try {
@@ -198,6 +219,7 @@ export class Settings implements OnDestroy {
 
     this.profileVisibility = 'private';
     this.voiceLogging = true;
+    this.reminders = cloneReminders();
     this.showResetConfirmation = false;
 
     this.saveSettings();
@@ -216,5 +238,28 @@ export class Settings implements OnDestroy {
 
   confirmReset(): void {
     this.resetSettings();
+  }
+
+  /**
+   * Turns one reminder on or off.
+   *
+   * Asking for notification permission is part of turning one on, because the
+   * browser only shows that prompt in answer to something the reader did. A
+   * refused permission does not turn the reminder off: the in-app card still
+   * fires, and the card says plainly that the browser is blocking the rest.
+   */
+  async toggleReminder(kind: ReminderKind, enabled: boolean): Promise<void> {
+    this.reminders[kind].enabled = enabled;
+
+    if (enabled) {
+      this.reminderPermission = await this.reminderService.askPermission();
+    }
+
+    this.saveSettings();
+  }
+
+  /** A new time is saved as soon as it is picked. */
+  onReminderTimeChange(): void {
+    this.saveSettings();
   }
 }

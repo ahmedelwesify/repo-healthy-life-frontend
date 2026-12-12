@@ -1354,3 +1354,37 @@ padding: 24px 20px;
     text-align: center;
   }
 }
+
+
+/* ==========================================
+Reminders
+========================================== */
+
+.settings-page .reminder-time {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.settings-page .reminder-time:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.settings-page .reminder-time:focus-visible {
+  outline: 2px solid var(--hl-primary-soft);
+  border-color: var(--hl-primary);
+}
+
+@media (max-width: 640px) {
+  .settings-page .reminder-time {
+    min-height: 34px;
+  }
+}

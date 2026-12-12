@@ -1,5 +1,5 @@
 import { HlIcon } from '../shared/hl-icon';
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
 
 import {
 Router,
@@ -11,6 +11,7 @@ RouterLinkActive
 import { AuthService } from '../services/auth.service';
 import { TranslationService } from '../services/translation.service';
 import { ChatDrawer } from '../components/chat-drawer/chat-drawer';
+import { ReminderService } from '../services/reminder.service';
 import { PlanDrawer } from '../components/plan-drawer/plan-drawer';
 
 @Component({
@@ -23,14 +24,33 @@ RouterLinkActive, HlIcon, ChatDrawer, PlanDrawer],
 templateUrl: './main-layout.html',
 styleUrl: './main-layout.css'
 })
-export class MainLayout {
+export class MainLayout implements OnDestroy {
 
 readonly translation = inject(TranslationService);
 
 private readonly auth = inject(AuthService);
 private readonly router = inject(Router);
 
+/**
+ * The reminders set in Settings. Started here because this shell wraps every
+ * signed-in page, so a reminder fires on whatever page the reader is on, and
+ * stops when they leave the app.
+ */
+readonly reminder = inject(ReminderService);
+
 isSidebarOpen = false;
+
+constructor() {
+  this.reminder.start();
+}
+
+ngOnDestroy(): void {
+  this.reminder.stop();
+}
+
+dismissReminder(): void {
+  this.reminder.dismiss();
+}
 
 toggleSidebar(): void {
 this.isSidebarOpen = !this.isSidebarOpen;

@@ -123,31 +123,141 @@
         </div>
       </section>
 
-      <!-- Notifications -->
+      <!-- Reminders: real switches, real times, and one honest line -->
       <section class="settings-card">
         <div class="card-heading">
           <div class="heading-icon notification-icon"><hl-icon name="bell" [size]="16" /></div>
 
           <div>
-            <h2>
-              {{ language === 'ar' ? 'التذكيرات والإشعارات' : 'Reminders & Notifications' }}
-            </h2>
+            <h2>{{ language === 'ar' ? 'التذكيرات' : 'Reminders' }}</h2>
 
             <p>
               {{
                 language === 'ar'
-                  ? 'التذكيرات والإشعارات مش متاحة في التطبيق دلوقتي، فمفيش مفتاح تشغيل هنا.'
-                  : 'Reminders and notifications are not available in the app today, so there is no switch here.'
+                  ? 'التذكيرات بتشتغل والتطبيق مفتوح. لو قفلت الصفحة مش هتوصلك.'
+                  : 'Reminders work while the app is open. They do not arrive when it is closed.'
               }}
             </p>
           </div>
         </div>
 
-        
-        
-        
-        
-              </section>
+        <div class="setting-row">
+          <div class="setting-row-icon"><hl-icon name="drop" [size]="16" /></div>
+
+          <div class="setting-description">
+            <h3>{{ language === 'ar' ? 'تذكير المياه' : 'Water reminder' }}</h3>
+
+            <p>
+              {{
+                language === 'ar'
+                  ? 'تنبيه يومي تشرب مياه في الوقت اللي تختاره.'
+                  : 'A daily nudge to drink water at the time you pick.'
+              }}
+            </p>
+          </div>
+
+          <input
+            type="time"
+            class="reminder-time"
+            [disabled]="!reminders.water.enabled"
+            [(ngModel)]="reminders.water.time"
+            (ngModelChange)="onReminderTimeChange()"
+            [attr.aria-label]="language === 'ar' ? 'وقت تذكير المياه' : 'Water reminder time'" />
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [ngModel]="reminders.water.enabled"
+              (ngModelChange)="toggleReminder('water', $event)"
+              [attr.aria-label]="language === 'ar' ? 'تذكير المياه' : 'Water reminder'">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-icon"><hl-icon name="moon" [size]="16" /></div>
+
+          <div class="setting-description">
+            <h3>{{ language === 'ar' ? 'تذكير النوم' : 'Sleep reminder' }}</h3>
+
+            <p>
+              {{
+                language === 'ar'
+                  ? 'تنبيه يومي تقفل الشاشة ونام في الوقت اللي تختاره.'
+                  : 'A daily nudge to close the screen at the time you pick.'
+              }}
+            </p>
+          </div>
+
+          <input
+            type="time"
+            class="reminder-time"
+            [disabled]="!reminders.sleep.enabled"
+            [(ngModel)]="reminders.sleep.time"
+            (ngModelChange)="onReminderTimeChange()"
+            [attr.aria-label]="language === 'ar' ? 'وقت تذكير النوم' : 'Sleep reminder time'" />
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [ngModel]="reminders.sleep.enabled"
+              (ngModelChange)="toggleReminder('sleep', $event)"
+              [attr.aria-label]="language === 'ar' ? 'تذكير النوم' : 'Sleep reminder'">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-icon"><hl-icon name="dumbbell" [size]="16" /></div>
+
+          <div class="setting-description">
+            <h3>{{ language === 'ar' ? 'تذكير التمرين' : 'Exercise reminder' }}</h3>
+
+            <p>
+              {{
+                language === 'ar'
+                  ? 'تنبيه يومي للتمرين في الوقت اللي تختاره.'
+                  : 'A daily nudge to train at the time you pick.'
+              }}
+            </p>
+          </div>
+
+          <input
+            type="time"
+            class="reminder-time"
+            [disabled]="!reminders.exercise.enabled"
+            [(ngModel)]="reminders.exercise.time"
+            (ngModelChange)="onReminderTimeChange()"
+            [attr.aria-label]="language === 'ar' ? 'وقت تذكير التمرين' : 'Exercise reminder time'" />
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [ngModel]="reminders.exercise.enabled"
+              (ngModelChange)="toggleReminder('exercise', $event)"
+              [attr.aria-label]="language === 'ar' ? 'تذكير التمرين' : 'Exercise reminder'">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div
+          class="info-banner"
+          *ngIf="reminderPermission === 'denied' || reminderPermission === 'unsupported'">
+          <span>ⓘ</span>
+
+          <p>
+            {{
+              reminderPermission === 'unsupported'
+                ? (language === 'ar'
+                    ? 'المتصفح ده مش بيدعم الإشعارات، فالتذكير هيظهر جوه الصفحة بس.'
+                    : 'This browser does not support notifications, so the reminder shows inside the page only.')
+                : (language === 'ar'
+                    ? 'إشعارات المتصفح مرفوضة. التذكير هيفضل يظهر جوه الصفحة، ومش هيطلع برة المتصفح لحد ما تسمح بالإشعارات من إعدادات الموقع.'
+                    : 'Browser notifications are blocked. The reminder still appears inside the page, but nothing shows outside the browser until you allow notifications for this site.')
+            }}
+          </p>
+        </div>
+      </section>
 
       <!-- Language -->
       <section class="settings-card">
