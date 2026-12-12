@@ -173,6 +173,13 @@
   transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* The label takes the space it needs; the arrow keeps its own, so a long
+   translation cannot squeeze it into a dash. */
+.program-button span {
+  flex: 0 0 auto;
+  line-height: 1;
+}
+
 .program-button:hover {
   transform: translateY(-1px);
   background: var(--primary-dark);
