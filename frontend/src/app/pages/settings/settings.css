@@ -309,8 +309,31 @@ background: #fdf1e9;
 color: #b17855;
 }
 
-:host-context(html[data-theme='dark']) .settings-page .heading-icon {
-filter: brightness(0.85);
+/* In dark mode the pastel chips would glow against the dark card, so each one
+   keeps its own hue as a tint of the dark surface instead. */
+:host-context(html[data-theme='dark']) .settings-page .appearance-icon {
+  background: rgb(252 243 224 / 12%);
+  color: #e3b96b;
+}
+
+:host-context(html[data-theme='dark']) .settings-page .notification-icon {
+  background: rgb(234 243 253 / 12%);
+  color: #8ab6e6;
+}
+
+:host-context(html[data-theme='dark']) .settings-page .language-icon {
+  background: rgb(233 235 242 / 10%);
+  color: #6fd3c9;
+}
+
+:host-context(html[data-theme='dark']) .settings-page .privacy-icon {
+  background: rgb(241 236 253 / 12%);
+  color: #b9a3ea;
+}
+
+:host-context(html[data-theme='dark']) .settings-page .security-icon {
+  background: rgb(253 241 233 / 12%);
+  color: #e0a882;
 }
 
 .settings-page .card-heading h2 {
