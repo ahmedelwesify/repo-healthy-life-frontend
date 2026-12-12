@@ -211,6 +211,7 @@ export const en: Record<string, string> = {
       phW: 'e.g. 110',
       phT: 'e.g. 85',
       dashMealsRecorded: 'meals recorded',
+      dashMealRecorded: 'meal recorded',
       dashPctOfGoal: '% of goal',
       dashLDailyGoal: 'L daily goal',
       dashNoSleep: 'No sleep recorded',
@@ -319,7 +320,7 @@ export const en: Record<string, string> = {
       logSleep: 'Log Sleep',
       trackSteps: 'Track Steps',
 
-      footer: 'Made with for a healthier life.',
+      footer: 'Made with ❤️ for a healthier life.',
 
       // Workouts Page
       fitnessJourney: 'YOUR FITNESS JOURNEY',

@@ -949,6 +949,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 .calculator-controls {grid-template-columns:repeat(2,minmax(0,1fr));gap: 16px;margin-top: 20px;}
 .selected-food-banner {padding: 12px;border:1px solid var(--border);border-radius:13px;background:var(--hl-blue-98);}
 .selected-food-banner img {width:52px;height:52px;border-radius:11px;}
+.selected-food-banner > div {display:grid;gap:2px;}
+.plan-meal-name {margin-inline-end:10px;}
 .calculation-results {grid-template-columns:repeat(3,minmax(0,1fr));gap: 8px;margin: 4px 0 20px;}
 .result-item {padding: 12px;border:1px solid var(--border);border-radius:11px;background:var(--hl-blue-98);}
 .result-item span {color:var(--muted);font-size: 11px;}

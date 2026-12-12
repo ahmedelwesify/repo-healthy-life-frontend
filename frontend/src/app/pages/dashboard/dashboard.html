@@ -162,7 +162,7 @@
 
         <div class="metric-footer">
           <span class="metric-footer-dot"></span>
-          <span>{{ mealsCount }} {{ t('dashMealsRecorded') }}</span>
+          <span>{{ mealsCount }} {{ t(mealsCount === 1 ? 'dashMealRecorded' : 'dashMealsRecorded') }}</span>
         </div>
 
         <a class="metric-link" routerLink="/nutrition">

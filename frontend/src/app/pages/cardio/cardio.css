@@ -714,7 +714,7 @@ line-height: 1.7;
   padding: 12px 16px;
   border: 1px solid var(--primary);
   border-radius: 9px;
-  background: #1f2a5a;
+  background: var(--hl-primary);
   color: var(--hl-on-dark);
   font-family: inherit;
   font-size: 13px;
@@ -730,8 +730,8 @@ line-height: 1.7;
 }
 
 .save-activity-button:hover:not(:disabled) {
-  border-color: var(--hl-blue-20);
-  background: var(--hl-blue-20);
+  border-color: var(--hl-primary-strong);
+  background: var(--hl-primary-strong);
   box-shadow: 0 7px 16px rgb(31 42 90 / 24%);
   transform: translateY(-2px);
 }
@@ -854,14 +854,14 @@ color: #dac695;
 }
 
 :host-context(html[data-theme='dark']) .save-activity-button:not(:disabled) {
-  border-color: var(--hl-blue-33);
-  background: var(--hl-blue-33);
+  border-color: var(--hl-primary);
+  background: var(--hl-primary);
   color: var(--hl-on-dark);
 }
 
 :host-context(html[data-theme='dark']) .save-activity-button:hover:not(:disabled) {
-  border-color: var(--hl-blue-28);
-  background: var(--hl-blue-28);
+  border-color: var(--hl-primary-strong);
+  background: var(--hl-primary-strong);
 }
 
 /* Focus Accessibility */
