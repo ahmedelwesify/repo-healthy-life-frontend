@@ -157,14 +157,18 @@ export class AuthService {
     confirmNewPassword: string,
   ): Promise<boolean> {
     try {
-      await firstValueFrom(
+      const response = await firstValueFrom(
         this.http.post<unknown>(`${this.baseUrl}/api/Auth/change-password`, {
           currentPassword,
           newPassword,
           confirmNewPassword,
         }),
       );
-      return true;
+
+      // The backend answers 200 even when it refuses the change (a wrong
+      // current password lands here), so the envelope decides, not the status.
+      const envelope = response as { succeeded?: boolean } | null;
+      return envelope?.succeeded !== false;
     } catch {
       return false;
     }

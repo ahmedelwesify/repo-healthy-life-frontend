@@ -1,5 +1,5 @@
 import { HlIcon } from '../../shared/hl-icon';
-import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -47,6 +47,7 @@ export class Settings implements OnDestroy {
 
   private saveMessageTimeout?: number;
   private readonly auth = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
   showResetConfirmation = false;
 
   constructor() {
@@ -257,6 +258,7 @@ export class Settings implements OnDestroy {
 
     this.changingPassword = true;
     this.passwordState = 'idle';
+    this.cdr.markForCheck();
 
     const changed = await this.auth.changePassword(
       this.currentPassword,
@@ -272,5 +274,7 @@ export class Settings implements OnDestroy {
       this.newPassword = '';
       this.confirmPassword = '';
     }
+
+    this.cdr.markForCheck();
   }
 }
