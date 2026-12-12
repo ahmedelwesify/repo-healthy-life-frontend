@@ -107,14 +107,6 @@ interface UserProfile {
   goal: number;
 }
 
-interface FoodOption {
-  name: string;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-}
-
 interface PlannedMeal {
   id: number;
   meal: string;
@@ -277,25 +269,6 @@ export class Nutrition implements OnInit, OnDestroy {
   profileMessage = '';
   message = '';
   reminderMessage = '';
-
-  availableFoods: FoodOption[] = [
-    { name: 'Eggs', calories: 155, protein: 13, carbs: 1, fat: 11 },
-    { name: 'Chicken', calories: 165, protein: 31, carbs: 0, fat: 4 },
-    { name: 'Beef', calories: 250, protein: 26, carbs: 0, fat: 15 },
-    { name: 'Rice', calories: 130, protein: 3, carbs: 28, fat: 0.3 },
-    { name: 'Pasta', calories: 157, protein: 6, carbs: 31, fat: 1 },
-    { name: 'Potatoes', calories: 87, protein: 2, carbs: 20, fat: 0.1 },
-    { name: 'Bread', calories: 265, protein: 9, carbs: 49, fat: 3 },
-    { name: 'Beans', calories: 127, protein: 9, carbs: 23, fat: 0.5 },
-    { name: 'Tomatoes', calories: 18, protein: 1, carbs: 4, fat: 0.2 },
-    { name: 'Cucumbers', calories: 15, protein: 1, carbs: 4, fat: 0.1 },
-    { name: 'Bananas', calories: 89, protein: 1, carbs: 23, fat: 0.3 },
-    { name: 'Apples', calories: 52, protein: 0.3, carbs: 14, fat: 0.2 },
-    { name: 'Yogurt', calories: 61, protein: 4, carbs: 5, fat: 3 },
-    { name: 'Oats', calories: 389, protein: 17, carbs: 66, fat: 7 },
-    { name: 'Fish', calories: 140, protein: 24, carbs: 0, fat: 5 },
-    { name: 'Cheese', calories: 265, protein: 18, carbs: 2, fat: 21 },
-  ];
 
   breakfastOptions = ['Eggs', 'Beans', 'Bread', 'Cheese', 'Yogurt', 'Oats'];
   lunchOptions = [
@@ -1697,47 +1670,6 @@ export class Nutrition implements OnInit, OnDestroy {
     if (checked && !current.includes(food)) return [...current, food];
     if (!checked) return current.filter((item) => item !== food);
     return current;
-  }
-
-  private createMealItems(
-    startId: number,
-    meal: string,
-    time: string,
-    selectedFoods: string[]
-  ): PlannedMeal[] {
-    const items: PlannedMeal[] = [];
-    const mealCalorieShares: Record<string, number> = {
-      Breakfast: 0.25, Lunch: 0.35, Snack: 0.1, Dinner: 0.3,
-    };
-    const validFoods = selectedFoods
-      .map((name) => this.availableFoods.find((item) => item.name === name))
-      .filter((item): item is FoodOption => Boolean(item));
-    const share = mealCalorieShares[meal] ?? 0.25;
-    const calorieBudgetPerFood = validFoods.length > 0
-      ? (this.dailyTarget * share) / validFoods.length
-      : 0;
-
-    selectedFoods.forEach((selectedFood) => {
-      const food = this.availableFoods.find((item) => item.name === selectedFood);
-      if (!food) return;
-      const quantity = Math.max(10, Math.min(1000,
-        Math.round((calorieBudgetPerFood / food.calories) * 100)
-      ));
-      const factor = quantity / 100;
-      items.push({
-        id: startId + items.length,
-        meal,
-        time,
-        food: food.name,
-        quantity,
-        calories: Math.round(food.calories * factor),
-        protein: Math.round(food.protein * factor * 10) / 10,
-        carbs: Math.round(food.carbs * factor * 10) / 10,
-        fat: Math.round(food.fat * factor * 10) / 10,
-        eaten: false,
-      });
-    });
-    return items;
   }
 
   async generatePlan(): Promise<void> {
