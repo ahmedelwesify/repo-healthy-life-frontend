@@ -91,8 +91,7 @@
                 <span class="ai-target-hint">{{ t('waterAiTargetHint') }}</span>
               </div>
               <p class="profile-warning" *ngIf="dailyGoalMl === 0">
-                Complete your profile and add your current weight to calculate
-                your daily water target.
+                {{ t('waterProfileWarning') }}
               </p>
             </div>
           </div>
@@ -232,8 +231,7 @@
           </div>
 
           <p class="reminder-note">
-            Browser notifications require permission. Reminders run only while
-            this page remains open.
+            {{ t('waterPermissionNote') }}
           </p>
         </section>
       </ng-container>
