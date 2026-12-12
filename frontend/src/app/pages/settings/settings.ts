@@ -234,6 +234,14 @@ export class Settings implements OnDestroy {
   /** The line under the form: what is missing, or what went wrong. */
   get passwordHint(): string {
     const ar = this.language === 'ar';
+    // What is wrong with the form right now comes before what the last attempt
+    // said: an old refusal must not hide the field the reader is fixing.
+    if (this.newPassword && this.newPassword.length < 8) {
+      return ar ? 'كلمة المرور الجديدة لازم 8 حروف على الأقل.' : 'The new password needs at least 8 characters.';
+    }
+    if (this.confirmPassword && this.newPassword !== this.confirmPassword) {
+      return ar ? 'كلمتا المرور مش زي بعض.' : 'The two passwords do not match.';
+    }
     if (this.passwordState === 'done') {
       return ar ? 'تم تغيير كلمة المرور.' : 'Your password has been changed.';
     }
@@ -242,13 +250,15 @@ export class Settings implements OnDestroy {
         ? 'مقدرناش نغيّر كلمة المرور. اتأكد من كلمة المرور الحالية وجرب تاني.'
         : 'Could not change the password. Check the current password and try again.';
     }
-    if (this.newPassword && this.newPassword.length < 8) {
-      return ar ? 'كلمة المرور الجديدة لازم 8 حروف على الأقل.' : 'The new password needs at least 8 characters.';
-    }
-    if (this.confirmPassword && this.newPassword !== this.confirmPassword) {
-      return ar ? 'كلمتا المرور مش زي بعض.' : 'The two passwords do not match.';
-    }
     return '';
+  }
+
+  /** A new attempt clears what the last one said. */
+  onPasswordInput(): void {
+    if (this.passwordState !== 'idle') {
+      this.passwordState = 'idle';
+      this.cdr.markForCheck();
+    }
   }
 
   async changePassword(): Promise<void> {

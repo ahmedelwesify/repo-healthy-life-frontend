@@ -136,117 +136,17 @@
             <p>
               {{
                 language === 'ar'
-                  ? 'التذكيرات دي بتتحفظ على جهازك، ومفيش إشعارات بتتبعت من التطبيق.'
-                  : 'These reminders are saved on this device; the app does not send notifications.'
+                  ? 'التذكيرات والإشعارات مش متاحة في التطبيق دلوقتي، فمفيش مفتاح تشغيل هنا.'
+                  : 'Reminders and notifications are not available in the app today, so there is no switch here.'
               }}
             </p>
           </div>
         </div>
 
-        <div class="setting-row">
-          <div class="setting-row-icon"><hl-icon name="mail" [size]="16" /></div>
-
-          <div class="setting-description">
-            <h3>
-              {{ language === 'ar' ? 'إشعارات البريد الإلكتروني' : 'Email Notifications' }}
-            </h3>
-
-            <p>
-              {{
-                language === 'ar'
-                  ? 'استقبل تحديثات ومعلومات مهمة عن حسابك.'
-                  : 'Receive important account updates by email.'
-              }}
-            </p>
-          </div>
-
-          <label class="toggle-switch">
-            <input
-              type="checkbox"
-              [(ngModel)]="emailNotifications"
-              [attr.aria-label]="language === 'ar' ? 'إشعارات البريد الإلكتروني' : 'Email notifications'">
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
-        <div class="setting-row">
-          <div class="setting-row-icon"><hl-icon name="drop" [size]="16" /></div>
-
-          <div class="setting-description">
-            <h3>
-              {{ language === 'ar' ? 'تذكير بشرب المياه' : 'Water Reminders' }}
-            </h3>
-
-            <p>
-              {{
-                language === 'ar'
-                  ? 'ساعد نفسك على متابعة شرب المياه خلال اليوم.'
-                  : 'Stay on track with your daily water intake.'
-              }}
-            </p>
-          </div>
-
-          <label class="toggle-switch">
-            <input
-              type="checkbox"
-              [(ngModel)]="waterReminders"
-              [attr.aria-label]="language === 'ar' ? 'تذكير بشرب المياه' : 'Water reminders'">
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
-        <div class="setting-row">
-          <div class="setting-row-icon"><hl-icon name="moon" [size]="16" /></div>
-
-          <div class="setting-description">
-            <h3>
-              {{ language === 'ar' ? 'تذكير بالنوم' : 'Sleep Reminders' }}
-            </h3>
-
-            <p>
-              {{
-                language === 'ar'
-                  ? 'حافظ على روتين نوم منتظم.'
-                  : 'Build a more consistent sleep routine.'
-              }}
-            </p>
-          </div>
-
-          <label class="toggle-switch">
-            <input
-              type="checkbox"
-              [(ngModel)]="sleepReminders"
-              [attr.aria-label]="language === 'ar' ? 'تذكير بالنوم' : 'Sleep reminders'">
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
-        <div class="setting-row">
-          <div class="setting-row-icon"><hl-icon name="dumbbell" [size]="16" /></div>
-
-          <div class="setting-description">
-            <h3>
-              {{ language === 'ar' ? 'تذكير بالتمارين' : 'Workout Reminders' }}
-            </h3>
-
-            <p>
-              {{
-                language === 'ar'
-                  ? 'افتكر مواعيد نشاطك وتمارينك.'
-                  : 'Keep your workout routine on schedule.'
-              }}
-            </p>
-          </div>
-
-          <label class="toggle-switch">
-            <input
-              type="checkbox"
-              [(ngModel)]="workoutReminders"
-              [attr.aria-label]="language === 'ar' ? 'تذكير بالتمارين' : 'Workout reminders'">
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
+        
+        
+        
+        
         <div class="setting-row">
           <div class="setting-row-icon"><hl-icon name="chart" [size]="16" /></div>
 
@@ -362,8 +262,8 @@
             <p>
               {{
                 language === 'ar'
-                  ? 'اختار تفضيلات الخصوصية اللي تناسبك.'
-                  : 'Choose the privacy preferences that suit you.'
+                  ? 'اختيار مين يشوف ملفك مش متاح في التطبيق دلوقتي.'
+                  : 'Choosing who can see your profile is not available in the app today.'
               }}
             </p>
           </div>
@@ -386,16 +286,7 @@
             </p>
           </div>
 
-          <select class="setting-select" [(ngModel)]="profileVisibility">
-            <option value="private">
-              {{ language === 'ar' ? 'خاص' : 'Private' }}
-            </option>
-
-            <option value="public">
-              {{ language === 'ar' ? 'عام' : 'Public' }}
-            </option>
-          </select>
-        </div>
+                  </div>
 
         <div class="info-banner">
           <span>ⓘ</span>
@@ -403,8 +294,8 @@
           <p>
             {{
               language === 'ar'
-                ? 'تفضيلات الخصوصية بتتحفظ على جهازك دلوقتي. تطبيق قواعد الوصول الفعلية محتاج دعم من السيرفر.'
-                : 'Privacy preferences are currently stored locally. Enforcing access rules requires backend support.'
+                ? 'قواعد الوصول محتاجة دعم من السيرفر، عشان كده مفيش اختيار هنا دلوقتي.'
+                : 'Access rules need backend support, which is why there is no choice here today.'
             }}
           </p>
         </div>
@@ -454,6 +345,7 @@
                 type="password"
                 autocomplete="current-password"
                 [(ngModel)]="currentPassword"
+                (ngModelChange)="onPasswordInput()"
                 [attr.placeholder]="language === 'ar' ? 'كلمة المرور الحالية' : 'Current password'" />
             </label>
 
@@ -463,6 +355,7 @@
                 type="password"
                 autocomplete="new-password"
                 [(ngModel)]="newPassword"
+                (ngModelChange)="onPasswordInput()"
                 [attr.placeholder]="language === 'ar' ? 'كلمة مرور جديدة' : 'A new password'" />
 
               <small class="password-rule">
@@ -480,6 +373,7 @@
                 type="password"
                 autocomplete="new-password"
                 [(ngModel)]="confirmPassword"
+                (ngModelChange)="onPasswordInput()"
                 [attr.placeholder]="language === 'ar' ? 'اكتبها تاني' : 'Type it again'" />
             </label>
 

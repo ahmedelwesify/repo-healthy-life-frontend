@@ -96,4 +96,25 @@ describe('Settings password change', () => {
     expect(page.newPassword).toBe('');
     expect(page.confirmPassword).toBe('');
   });
+  it('shows what is wrong with the form now, not the last attempt\'s refusal', async () => {
+    serverAccepts = false;
+    const page = create();
+    page.currentPassword = 'NotMyPassword';
+    page.newPassword = 'NewPassword1';
+    page.confirmPassword = 'NewPassword1';
+
+    await page.changePassword();
+    expect(page.passwordHint).toContain('Check the current password');
+
+    // The reader starts fixing the form: the field's own problem wins.
+    page.newPassword = 'short';
+    page.onPasswordInput();
+    expect(page.passwordHint).toContain('at least 8 characters');
+
+    page.newPassword = 'NewPassword1';
+    page.confirmPassword = 'NewPassword2';
+    page.onPasswordInput();
+    expect(page.passwordHint).toContain('do not match');
+  });
+
 });
