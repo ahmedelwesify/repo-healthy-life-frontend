@@ -873,3 +873,28 @@
 :host-context(html[data-theme='dark']) .field-error {
   color: var(--hl-text-secondary);
 }
+
+/* Google's own sign-in button is drawn over the styled one, transparently, so
+   the click reaches Google and the page keeps its own look. */
+.google-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.google-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.google-overlay > div {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.google-overlay iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+}

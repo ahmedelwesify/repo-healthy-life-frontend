@@ -101,14 +101,16 @@
         <span>{{ t('authOr') }}</span>
       </div>
 
-      <!-- Google Sign In -->
-      <button
-        type="button"
-        class="google-btn"
-        (click)="signInWithGoogle()"
-        [disabled]="googleBusy() || submitting()"
-        [attr.aria-busy]="googleBusy()"
-      >
+      <!-- Google Sign In: Google's own button sits over the styled one -->
+      <div class="google-wrap" (pointerdown)="onGoogleClick()">
+        <button
+          type="button"
+          class="google-btn"
+          tabindex="-1"
+          aria-hidden="true"
+          [disabled]="googleBusy() || submitting()"
+          [attr.aria-busy]="googleBusy()"
+        >
       <svg
         width="20"
         height="20"
@@ -134,7 +136,10 @@
       </svg>
 
         <span>{{ googleBusy() ? t('authGoogleWaiting') : t('authGoogle') }}</span>
-      </button>
+        </button>
+
+        <div class="google-overlay" #googleButton></div>
+      </div>
     }
 
     <!-- Register Link -->

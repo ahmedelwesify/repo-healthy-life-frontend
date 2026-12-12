@@ -1,5 +1,5 @@
 import { HlIcon } from '../../shared/hl-icon';
-import { Component, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIf } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,7 +17,7 @@ import { TranslationService } from '../../services/translation.service';
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
-export class Login {
+export class Login implements AfterViewInit {
   private readonly translation = inject(TranslationService);
   private readonly auth = inject(AuthService);
   private readonly googleSignIn = inject(GoogleSignInService);
@@ -30,10 +30,13 @@ export class Login {
 
   showPassword = false;
 
+  /** Google's own button is rendered here, over the page's styled one. */
+  @ViewChild('googleButton') private googleButton?: ElementRef<HTMLElement>;
+
   /** True when a Google client ID was built in, so the button is offered. */
   readonly googleConfigured = GOOGLE_SIGN_IN_CONFIGURED;
 
-  /** True while Google's prompt is open or its token is being exchanged. */
+  /** True while Google's popup is open or its token is being exchanged. */
   readonly googleBusy = signal(false);
 
   /** True while the login request is in flight. */
@@ -78,34 +81,61 @@ export class Login {
   }
 
   /**
-   * Signs in with Google.
+   * Puts Google's sign-in button on the page.
    *
-   * Google's prompt hands back an ID token, the backend verifies it and
-   * answers with this app's own session, and the page moves on the same way a
-   * password login does.
+   * Google draws its own button so the click opens its account popup the way
+   * Google expects; it sits transparently over the page's styled button.
    */
-  async signInWithGoogle(): Promise<void> {
-    if (this.googleBusy() || this.submitting()) {
+  ngAfterViewInit(): void {
+    const container = this.googleButton?.nativeElement;
+
+    if (!container) {
+      return;
+    }
+
+    this.googleSignIn
+      .mountButton(
+        container,
+        (idToken) => void this.completeGoogleSignIn(idToken),
+        (error) => this.failGoogleSignIn(error),
+      )
+      .catch((error: unknown) => this.failGoogleSignIn(error));
+  }
+
+  /** Google's popup is about to open, so the button says it is working. */
+  onGoogleClick(): void {
+    if (this.submitting() || this.googleBusy()) {
       return;
     }
 
     this.errorMessage.set('');
     this.googleBusy.set(true);
 
+    // Closing Google's popup without picking an account calls nothing back, so
+    // the working state clears itself rather than staying on screen.
+    setTimeout(() => this.googleBusy.set(false), 60000);
+  }
+
+  /**
+   * Finishes a Google sign-in: the ID token goes to the backend, which verifies
+   * it and answers with this app's own session.
+   */
+  private async completeGoogleSignIn(idToken: string): Promise<void> {
+    this.googleBusy.set(true);
+
     try {
-      const idToken = await this.googleSignIn.requestIdToken();
       await firstValueFrom(this.auth.loginWithGoogle(idToken));
       await this.router.navigateByUrl('/dashboard');
     } catch (error: unknown) {
-      // Closing Google's prompt is a cancel, not a failure worth a message.
-      if (error instanceof GoogleSignInError && error.reason === 'dismissed') {
-        return;
-      }
-
       this.errorMessage.set(this.describeGoogle(error));
     } finally {
       this.googleBusy.set(false);
     }
+  }
+
+  private failGoogleSignIn(error: unknown): void {
+    this.googleBusy.set(false);
+    this.errorMessage.set(this.describeGoogle(error));
   }
 
   /** Always the app's own translated text, the same rule as the form above. */
