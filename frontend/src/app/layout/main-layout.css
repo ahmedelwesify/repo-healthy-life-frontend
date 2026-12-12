@@ -250,6 +250,10 @@ button.nav-item {
   min-width: 0;
   min-height: 100vh;
 
+  /* The coach button floats over the page; this gutter keeps the last row of
+     real content clear of it instead of letting it sit on top. */
+  padding-block-end: 96px;
+
   margin-inline-start: var(--hl-sidebar-width, 264px);
 
   background: var(--hl-page);
