@@ -939,6 +939,25 @@ private performedAtFor(date: string): string {
   return time.toISOString();
 }
 
+/** Deletes one session from the account, leaving the rest of the day alone. */
+deleteActivity(activity: CardioActivity): void {
+  if (!window.confirm(this.translation.translate('cardioConfirmDeleteSession'))) return;
+
+  this.apiError = '';
+  void this.cardio.remove(activity.id).then((removed) => {
+    if (!removed) {
+      this.apiError = this.translation.translate('cardioApiError');
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.recentActivities = this.recentActivities.filter(item => item.id !== activity.id);
+    this.persistActivities();
+    this.loadCardioData();
+    this.cdr.markForCheck();
+  });
+}
+
 deleteTodayActivity(): void {
   if (!window.confirm(this.translation.translate('cardioConfirmDeleteToday'))) return;
   this.apiError = '';

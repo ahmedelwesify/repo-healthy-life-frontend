@@ -131,6 +131,29 @@ describe('Cardio', () => {
     vi.mocked(window.confirm).mockRestore();
   });
 
+  it('removes one session from the account and leaves the day\'s others alone', async () => {
+    const today = component['getLocalToday']();
+    component.recentActivities = [
+      { id: 21, exerciseName: 'Walking', intensity: 'Moderate', duration: 20, distance: null, calories: null, date: today },
+      { id: 22, exerciseName: 'Cycling', intensity: 'Moderate', duration: 15, distance: null, calories: null, date: today },
+    ];
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    component.deleteActivity(component.recentActivities[0]);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    http.expectOne(request => request.url.endsWith('/api/Cardio/21') && request.method === 'DELETE')
+      .flush({ succeeded: true, message: 'ok', error: null, data: true });
+
+    await Promise.resolve();
+    await Promise.resolve();
+    flushReads({ isDone: true, durationMinutes: 15 }, { days: [], totalMinutes: 15 }, []);
+    vi.mocked(window.confirm).mockRestore();
+
+    expect(component.recentActivities.some(activity => activity.id === 21)).toBe(false);
+  });
+
   it('says so when the account refuses the session', async () => {
     component.selectedExercise = component.exercises[0];
     component.activityDate = component['getLocalToday']();

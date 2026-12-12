@@ -759,6 +759,8 @@ export const en: Record<string, string> = {
       cardioErrorLoad: 'Could not load saved activities.',
       cardioApiError: 'Could not load or save cardio data. Please try again.',
       cardioSessionFallbackName: 'Cardio session',
+      cardioRemoveSession: 'Remove session',
+      cardioConfirmDeleteSession: 'Remove this cardio session from your account?',
       cardioApiValidationError: 'The server rejected the cardio duration. Enter a daily total from 5 to 300 minutes.',
       cardioApiAuthError: 'Please sign in again to load your cardio data.',
       cardioApiReadError: 'The server returned cardio data in an unexpected format.',

@@ -169,6 +169,11 @@
         }
       </div>
 
+      <button type="button" class="remove-activity" (click)="deleteActivity(activity)"
+              [attr.aria-label]="translation.translate('cardioRemoveSession') + ' ' + activity.exerciseName">
+        <hl-icon name="trash" [size]="14" />
+      </button>
+
     </div>
 
   } @empty {
