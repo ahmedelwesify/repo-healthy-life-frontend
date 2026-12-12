@@ -203,4 +203,23 @@ provideHttpClient(), provideHttpClientTesting()],
     expect(component.editingActivityId).toBeNull();
   });
 
+  it('keeps a calorie figure when the session stored an estimate but no MET', async () => {
+    // A session the app created carries the estimate only: met and weightKg are
+    // null on the account, so the edit has to scale what is stored.
+    const session = { id: 17, activityId: 'Treadmill Walking', activityType: 'indoor', activityTypeId: 1,
+      performedAt: '2026-12-12T15:54:21Z', date: component['getLocalToday'](), time: '17:54',
+      durationMinutes: 12, distanceKm: 1.2, met: null, weightKg: null, calories: 93 };
+    const activity = component['sessionToActivity'](session);
+    component.startActivityEdit(activity);
+    component.editingDuration = 15;
+    const saved = component.saveActivityEdit(activity);
+    const put = http.expectOne(req => req.method === 'PUT' && req.url.endsWith('/api/Cardio/17'));
+    expect(put.request.body.calories).toBe(116);
+    expect(put.request.body.distanceKm).toBe(1.2);
+    expect(put.request.body.performedAt).toBe(session.performedAt);
+    put.flush({ succeeded: true, data: { ...session, durationMinutes: 15, calories: 116 } });
+    await saved;
+    flushReads({}, { days: [] }, [{ ...session, durationMinutes: 15, calories: 116 }]);
+  });
+
 });

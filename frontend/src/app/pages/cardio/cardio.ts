@@ -997,8 +997,17 @@ async saveActivityEdit(activity: CardioActivity): Promise<void> {
   // old duration or estimate from a different weight.
   const met = session.met;
   const weightKg = session.weightKg;
+  const stored = session.calories;
+  // Sessions the app created carry the estimate itself but not always the MET
+  // and weight behind it, so recompute from those when they are there and
+  // otherwise scale the stored estimate to the new duration. The formula is the
+  // same one the estimate came from, so the row keeps a real figure instead of
+  // going blank the moment its duration is edited.
   const calories = met != null && met > 0 && weightKg != null && weightKg > 0
-    ? Math.round(met * 3.5 * weightKg / 200 * minutes) : null;
+    ? Math.round(met * 3.5 * weightKg / 200 * minutes)
+    : (stored != null && stored > 0 && activity.duration > 0
+        ? Math.round(stored * minutes / activity.duration)
+        : null);
   this.activityEditBusy = true;
   this.activityEditError = '';
   const saved = await this.cardio.update(activity.id, { activityType, durationMinutes: minutes,
