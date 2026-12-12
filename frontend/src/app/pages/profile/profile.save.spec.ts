@@ -23,6 +23,7 @@ describe('Profile save', () => {
         data: {
           fullName: 'Ahmed Ali',
           email: 'a@b.com',
+          phoneNumber: '+15550100100',
           imageUrl: null,
           birthDate: '2004-09-20T00:00:00',
           age: 22,
@@ -81,6 +82,7 @@ describe('Profile save', () => {
     expect(component.profile.heightCm).toBe(180);
     expect(component.registration.firstName).toBe('Ahmed');
     expect(component.registration.lastName).toBe('Ali');
+    expect(component.registration.phone).toBe('+15550100100');
     expect(component.registration.dateOfBirth).toBe('2004-09-20');
     expect(component.profile.waterGoal).toBe(3);
     expect(component.profile.gender).toBe(1);
@@ -116,6 +118,9 @@ describe('Profile save', () => {
     expect(request.request.body).not.toHaveProperty('email');
     expect(request.request.body).not.toHaveProperty('firstName');
     request.flush({ succeeded: true, data: null });
+    const weighIn = http.expectOne((req) => req.url.endsWith('/api/weight') && req.method === 'POST');
+    expect(weighIn.request.body).toEqual({ weightKg: 78 });
+    weighIn.flush({ succeeded: true, data: { weightKg: 78, dailyWaterGoalMl: 2730, dailyCalorieGoal: 2900 } });
 
     expect(component.isEditing).toBe(false);
     expect(component.messageType).toBe('success');
@@ -128,7 +133,20 @@ describe('Profile save', () => {
       email: 'local@example.com',
       dateOfBirth: '2000-01-01',
     });
-    expect(goals).toEqual({ waterGoal: 3, sleepGoal: 7 });
+    expect(goals).toEqual({ waterGoal: 2.73, sleepGoal: 7 });
+  });
+
+  it('reports partial success when the Profile write lands but the weigh-in is refused', () => {
+    const component = create();
+    component.startEditing();
+    component.profile.currentWeightKg = 78;
+    component.saveProfile();
+    http.expectOne((req) => req.url.endsWith('/api/Profile') && req.method === 'PUT')
+      .flush({ succeeded: true, data: null });
+    http.expectOne((req) => req.url.endsWith('/api/weight') && req.method === 'POST')
+      .flush({ succeeded: false, data: null });
+    expect(component.message).toBe(translation.translate('profileWeightLogUnconfirmed'));
+    expect(component.profile.currentWeightKg).toBe(78);
   });
 
   it('keeps the goals in sync for the water and sleep pages', () => {
@@ -141,6 +159,7 @@ describe('Profile save', () => {
       .expectOne((req) => req.url.endsWith('/api/Profile') && req.method === 'PUT')
       .flush({ succeeded: true, data: null });
 
+    http.expectNone((req) => req.url.endsWith('/api/weight'));
     expect(JSON.parse(localStorage.getItem('healthyLifeGoals') ?? '{}').waterGoal).toBe(3);
     expect(component.profile.waterGoal).toBe(3);
   });

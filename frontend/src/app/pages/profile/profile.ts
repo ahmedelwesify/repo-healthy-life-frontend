@@ -1,5 +1,8 @@
 import { HlIcon } from '../../shared/hl-icon';
 import { HttpClient } from '@angular/common/http';
+import { catchError, of, switchMap } from 'rxjs';
+import { WeightService } from '../../services/weight.service';
+import { DailyMetricsService } from '../../services/daily-metrics.service';
 
 import { AuthError, AuthService } from '../../services/auth.service';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
@@ -92,6 +95,8 @@ export class Profile implements OnInit {
     private http: HttpClient,
     private auth: AuthService,
     private cdr: ChangeDetectorRef,
+    private weight: WeightService,
+    private metrics: DailyMetricsService,
   ) {}
 
   t(key: string): string {
@@ -194,6 +199,7 @@ export class Profile implements OnInit {
       this.registration.lastName = nameParts.join(' ');
     }
     this.registration.email = this.asString(data['email']) || this.registration.email;
+    if ('phoneNumber' in data) this.registration.phone = this.asString(data['phoneNumber']) || undefined;
     this.registration.dateOfBirth = this.profile.dateOfBirth;
     this.applyLocalOnlyOverrides();
     this.persistLocalProfileCache();
@@ -217,7 +223,7 @@ export class Profile implements OnInit {
       const raw = localStorage.getItem(this.localOverridesKey);
       if (!raw) return;
       const overrides = JSON.parse(raw) as Partial<RegistrationData>;
-      this.registration = { ...this.registration, ...overrides };
+      this.registration = { ...this.registration, ...overrides, phone: this.registration.phone };
       this.profile.dateOfBirth = overrides.dateOfBirth ?? this.profile.dateOfBirth;
     } catch {
       // Ignore malformed optional local-only overrides; server fields still load.
@@ -405,6 +411,7 @@ export class Profile implements OnInit {
   }
 
   saveProfile(): void {
+    if (this.isSaving || this.isLoading) return;
     if (
       !this.registration.firstName?.trim() ||
       !this.registration.lastName?.trim() ||
@@ -526,10 +533,20 @@ export class Profile implements OnInit {
         activityLevel: Number(this.profile.activityLevel),
         goal: Number(this.profile.goal),
       };
+      const weightToLog = request.currentWeightKg !== this.originalProfile.currentWeightKg
+        ? request.currentWeightKg : null;
       this.isSaving = true;
-      this.auth.updateProfile(request).subscribe({
-        next: () => {
+      this.auth.updateProfile(request).pipe(
+        switchMap(() => weightToLog === null ? of(null) : this.weight.logWeight(weightToLog).pipe(
+          catchError(() => of(null)),
+        )),
+      ).subscribe({
+        next: (weighIn) => {
           try {
+            if (weighIn?.dailyWaterGoalMl && weighIn.dailyWaterGoalMl > 0) {
+              this.serverWaterGoalLiters = weighIn.dailyWaterGoalMl / 1000;
+            }
+            this.metrics.invalidate();
             if (this.serverWaterGoalLiters !== null)
               this.profile.waterGoal = this.serverWaterGoalLiters;
             this.persistLocalProfileCache();
@@ -552,7 +569,11 @@ export class Profile implements OnInit {
             );
             this.saveOriginalData();
             this.isEditing = false;
-            this.setMessage(this.t('profileSaved'), 'success');
+            if (weightToLog !== null && !weighIn) {
+              this.setMessage(this.t('profileWeightLogUnconfirmed'), 'error');
+            } else {
+              this.setMessage(this.t('profileSaved'), 'success');
+            }
           } catch {
             this.setMessage(this.t('profileErrorSave'), 'error');
           }
