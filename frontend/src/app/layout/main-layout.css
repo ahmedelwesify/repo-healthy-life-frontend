@@ -541,7 +541,9 @@ Reminder card
    reminder never sits on top of them. */
 .reminder-toast {
   position: fixed;
-  inset-inline-start: 24px;
+  /* Clear of the sidebar: the sidebar is fixed at the start edge and sits
+     above this card, so the card starts where the page content starts. */
+  inset-inline-start: calc(var(--hl-sidebar-width, 264px) + 24px);
   bottom: 24px;
   z-index: 998;
   display: flex;
@@ -604,7 +606,7 @@ Reminder card
   color: var(--hl-text);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 880px) {
   .reminder-toast {
     inset-inline-start: 12px;
     bottom: 84px;
