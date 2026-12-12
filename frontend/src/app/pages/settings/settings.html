@@ -455,24 +455,72 @@
           </div>
         </div>
 
-        <div class="security-row">
-          <div class="security-row-icon"><hl-icon name="lock" [size]="16" /></div>
+        <div class="password-block">
+          <div class="security-row password-head">
+            <div class="security-row-icon"><hl-icon name="lock" [size]="16" /></div>
 
-          <div class="setting-description">
-            <h3>{{ language === 'ar' ? 'كلمة المرور' : 'Password' }}</h3>
+            <div class="setting-description">
+              <h3>{{ language === 'ar' ? 'كلمة المرور' : 'Password' }}</h3>
 
-            <p>
-              {{
-                language === 'ar'
-                  ? 'تغيير كلمة المرور يحتاج ربطًا بنظام تسجيل الدخول.'
-                  : 'Changing your password requires integration with authentication.'
-              }}
-            </p>
+              <p>
+                {{
+                  language === 'ar'
+                    ? 'غيّر كلمة مرورك. هتحتاج كلمة المرور الحالية.'
+                    : 'Change your password. You will need your current one.'
+                }}
+              </p>
+            </div>
           </div>
 
-          <span class="coming-soon">
-            {{ language === 'ar' ? 'لاحقًا' : 'Coming soon' }}
-          </span>
+          <div class="password-form">
+            <label class="password-field">
+              <span>{{ language === 'ar' ? 'كلمة المرور الحالية' : 'Current password' }}</span>
+              <input
+                type="password"
+                autocomplete="current-password"
+                [(ngModel)]="currentPassword"
+                [attr.placeholder]="language === 'ar' ? 'كلمة المرور الحالية' : 'Current password'" />
+            </label>
+
+            <label class="password-field">
+              <span>{{ language === 'ar' ? 'كلمة المرور الجديدة' : 'New password' }}</span>
+              <input
+                type="password"
+                autocomplete="new-password"
+                [(ngModel)]="newPassword"
+                [attr.placeholder]="language === 'ar' ? '8 حروف على الأقل' : 'At least 8 characters'" />
+            </label>
+
+            <label class="password-field">
+              <span>{{ language === 'ar' ? 'تأكيد كلمة المرور الجديدة' : 'Confirm new password' }}</span>
+              <input
+                type="password"
+                autocomplete="new-password"
+                [(ngModel)]="confirmPassword"
+                [attr.placeholder]="language === 'ar' ? 'اكتبها تاني' : 'Type it again'" />
+            </label>
+
+            <div class="password-actions">
+              <button
+                type="button"
+                class="password-button"
+                [disabled]="!canChangePassword || changingPassword"
+                (click)="changePassword()">
+                {{
+                  changingPassword
+                    ? (language === 'ar' ? 'بيغيّر…' : 'Changing…')
+                    : (language === 'ar' ? 'غيّر كلمة المرور' : 'Change password')
+                }}
+              </button>
+
+              <span
+                class="password-hint"
+                [class.is-error]="passwordState === 'error'"
+                [class.is-ok]="passwordState === 'done'"
+                role="status"
+                *ngIf="passwordHint">{{ passwordHint }}</span>
+            </div>
+          </div>
         </div>
       </section>
 

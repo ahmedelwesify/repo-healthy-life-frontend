@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, catchError, map, tap, throwError } from 'rxjs';
+import { Observable, catchError, firstValueFrom, map, tap, throwError } from 'rxjs';
 
 import { API_BASE } from '../config/app-config';
 import { adoptUserData, parkUserData } from './user-data';
@@ -143,6 +143,33 @@ function envelopeMessage(envelope: UnknownRecord | null): string {
 export class AuthService {
   /** localStorage key; follows the app's healthyLife* naming. */
   static readonly STORAGE_KEY = 'healthyLifeAuth';
+
+  /**
+   * Changes the signed-in user's password.
+   *
+   * The backend checks the current password itself and answers with the usual
+   * envelope, so a wrong current password comes back as a failed call rather
+   * than a thrown validation error. True means the password really changed.
+   */
+  async changePassword(
+    currentPassword: string,
+    newPassword: string,
+    confirmNewPassword: string,
+  ): Promise<boolean> {
+    try {
+      await firstValueFrom(
+        this.http.post<unknown>(`${this.baseUrl}/api/Auth/change-password`, {
+          currentPassword,
+          newPassword,
+          confirmNewPassword,
+        }),
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
 
   /** sessionStorage key for the email that is waiting for its code. */
   static readonly PENDING_KEY = 'healthyLifePendingVerification';

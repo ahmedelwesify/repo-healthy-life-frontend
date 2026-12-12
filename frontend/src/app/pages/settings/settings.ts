@@ -7,6 +7,7 @@ import {
   TranslationService,
   Language,
 } from '../../services/translation.service';
+import { AuthService } from '../../services/auth.service';
 
 type Theme = 'light' | 'dark';
 
@@ -36,7 +37,16 @@ export class Settings implements OnDestroy {
 
   saveMessage = '';
 
+  /** The change-password form. */
+  currentPassword = '';
+  newPassword = '';
+  confirmPassword = '';
+  changingPassword = false;
+  passwordMessage = '';
+  passwordState: 'idle' | 'error' | 'done' = 'idle';
+
   private saveMessageTimeout?: number;
+  private readonly auth = inject(AuthService);
   showResetConfirmation = false;
 
   constructor() {
@@ -209,5 +219,58 @@ export class Settings implements OnDestroy {
 
   confirmReset(): void {
     this.resetSettings();
+  }
+
+  /** True when the form has everything it needs and the two new passwords match. */
+  get canChangePassword(): boolean {
+    return (
+      this.currentPassword.length > 0 &&
+      this.newPassword.length >= 8 &&
+      this.newPassword === this.confirmPassword
+    );
+  }
+
+  /** The line under the form: what is missing, or what went wrong. */
+  get passwordHint(): string {
+    const ar = this.language === 'ar';
+    if (this.passwordState === 'done') {
+      return ar ? 'تم تغيير كلمة المرور.' : 'Your password has been changed.';
+    }
+    if (this.passwordState === 'error') {
+      return ar
+        ? 'مقدرناش نغيّر كلمة المرور. اتأكد من كلمة المرور الحالية وجرب تاني.'
+        : 'Could not change the password. Check the current password and try again.';
+    }
+    if (this.newPassword && this.newPassword.length < 8) {
+      return ar ? 'كلمة المرور الجديدة لازم 8 حروف على الأقل.' : 'The new password needs at least 8 characters.';
+    }
+    if (this.confirmPassword && this.newPassword !== this.confirmPassword) {
+      return ar ? 'كلمتا المرور مش زي بعض.' : 'The two passwords do not match.';
+    }
+    return '';
+  }
+
+  async changePassword(): Promise<void> {
+    if (!this.canChangePassword || this.changingPassword) {
+      return;
+    }
+
+    this.changingPassword = true;
+    this.passwordState = 'idle';
+
+    const changed = await this.auth.changePassword(
+      this.currentPassword,
+      this.newPassword,
+      this.confirmPassword,
+    );
+
+    this.changingPassword = false;
+    this.passwordState = changed ? 'done' : 'error';
+
+    if (changed) {
+      this.currentPassword = '';
+      this.newPassword = '';
+      this.confirmPassword = '';
+    }
   }
 }
