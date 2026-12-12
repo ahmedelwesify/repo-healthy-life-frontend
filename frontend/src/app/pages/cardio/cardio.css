@@ -1302,3 +1302,14 @@ grid-template-columns: 1fr;
 /* One icon badge per card, in the same corner on every page. */
 .summary-icon, .activity-stat-card .stat-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
 .summary-card, .activity-stat-card, .cardio-hero { position: relative; }
+
+.activity-row-actions { display: flex; align-items: center; gap: 8px; }
+.activity-edit-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; grid-column: 1 / -1; }
+.activity-edit-fields label { display: flex; flex-direction: column; gap: 5px; }
+.activity-edit-fields input { max-width: 100px; }
+@media (min-width: 701px) { .activity-row { grid-template-columns: 48px minmax(130px, 1fr) repeat(3, minmax(62px, 95px)) auto; } }
+.activity-row-actions button { display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; padding: 4px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--hl-surface); cursor: pointer; }
+.activity-row-actions button:hover { color: var(--primary); border-color: var(--primary); }
+.activity-edit-fields .save-activity-button { width: auto; min-height: 34px; padding: 6px 14px; }
+.activity-edit-fields input { padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--hl-surface); color: var(--text); }
+@media (min-width: 701px) { .activity-row-actions { margin-inline-end: 28px; } }

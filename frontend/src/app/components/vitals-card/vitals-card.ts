@@ -492,18 +492,71 @@ export class VitalsCard implements OnDestroy, OnInit {
       });
   }
 
-  /**
-   * The account has no delete for a pressure or sugar reading, so the card
-   * offers none: a row that came back from the server stays there until the
-   * backend gains that route.
-   */
-  canDelete(reading: StoredVitalsReading): boolean {
-    return false;
+  editingWeightId: string | null = null;
+  editingWeight: number | null = null;
+  weightMutationBusy = false;
+  weightMutationError = '';
+
+  private serverWeightId(reading: StoredVitalsReading): number | null {
+    return reading.kind === 'weight' && /^w-[1-9]\d*$/.test(reading.id) ? Number(reading.id.slice(2)) : null;
   }
 
-  removeReading(id: string): void {
-    this.readings = this.readings.filter((reading) => reading.id !== id);
-    this.read = null;
+  canDelete(reading: StoredVitalsReading): boolean {
+    return this.serverWeightId(reading) !== null;
+  }
+
+  startWeightEdit(reading: StoredVitalsReading): void {
+    if (this.weightMutationBusy || !this.canDelete(reading)) return;
+    this.weightMutationError = '';
+    this.editingWeightId = reading.id;
+    this.editingWeight = reading.value ?? null;
+  }
+
+  cancelWeightEdit(): void {
+    if (this.weightMutationBusy) return;
+    this.editingWeightId = null;
+    this.editingWeight = null;
+    this.weightMutationError = '';
+  }
+
+  async saveWeightEdit(reading: StoredVitalsReading): Promise<void> {
+    const id = this.serverWeightId(reading);
+    if (id === null || this.weightMutationBusy || this.editingWeightId !== reading.id) return;
+    const value = this.editingWeight;
+    if (value === null || !Number.isFinite(value) || value < 30 || value > 300) {
+      this.weightMutationError = 'vitalsWeightEditRange';
+      return;
+    }
+    this.weightMutationBusy = true;
+    this.weightMutationError = '';
+    const saved = await this.store.updateWeight(id, value);
+    if (saved) {
+      this.editingWeightId = null;
+      this.editingWeight = null;
+      this.read = null;
+      await this.loadAll();
+      void this.profileCache.refresh();
+    } else {
+      this.weightMutationError = 'vitalsWeightChangeError';
+    }
+    this.weightMutationBusy = false;
+    this.cdr.markForCheck();
+  }
+
+  async removeReading(id: string): Promise<void> {
+    const reading = this.readings.find(row => row.id === id);
+    const weightId = reading ? this.serverWeightId(reading) : null;
+    if (weightId === null || this.weightMutationBusy || !window.confirm(this.t('vitalsWeightDeleteConfirm'))) return;
+    this.weightMutationBusy = true;
+    this.weightMutationError = '';
+    if (await this.store.removeWeight(weightId)) {
+      this.read = null;
+      await this.loadAll();
+      void this.profileCache.refresh();
+    } else {
+      this.weightMutationError = 'vitalsWeightChangeError';
+    }
+    this.weightMutationBusy = false;
     this.cdr.markForCheck();
   }
 

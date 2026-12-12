@@ -84,6 +84,30 @@ export class VitalsService {
     return this.list<ServerWeight>('/api/weight', from, to);
   }
 
+  async updateWeight(id: number, weightKg: number): Promise<boolean> {
+    if (!this.auth.getToken() || !Number.isInteger(id) || id < 1 ||
+      !Number.isFinite(weightKg) || weightKg < 30 || weightKg > 300) return false;
+    try {
+      const response = await firstValueFrom(
+        this.http.put<unknown>(`${this.apiBase}/api/weight/${id}`, { weightKg }),
+      );
+      const row = this.unwrap(response) as Partial<ServerWeight> | null;
+      return row?.id === id && row.weightKg === weightKg;
+    } catch {
+      return false;
+    }
+  }
+
+  async removeWeight(id: number): Promise<boolean> {
+    if (!this.auth.getToken() || !Number.isInteger(id) || id < 1) return false;
+    try {
+      const response = await firstValueFrom(this.http.delete<unknown>(`${this.apiBase}/api/weight/${id}`));
+      return this.unwrap(response) === true;
+    } catch {
+      return false;
+    }
+  }
+
   async logPressure(body: LogPressureDto): Promise<ServerPressure | null> {
     return this.post<ServerPressure>('/api/blood-pressure', body);
   }
@@ -157,6 +181,7 @@ export class VitalsService {
     if (response && typeof response === 'object' && !Array.isArray(response)) {
       const record = response as Record<string, unknown>;
 
+      if (record['succeeded'] === false || record['Succeeded'] === false) return null;
       if ('data' in record && ('succeeded' in record || 'message' in record)) {
         return record['data'];
       }

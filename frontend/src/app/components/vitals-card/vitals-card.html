@@ -204,7 +204,7 @@
 
   <!-- Recent readings -->
   <ul class="reading-list" *ngIf="recent.length">
-    <li *ngFor="let reading of recent">
+    <li *ngFor="let reading of recent" [class.weight-row]="canDelete(reading)">
       <span
         class="reading-dot"
         *ngIf="severityOf(reading) as severity"
@@ -214,13 +214,23 @@
         role="img"
       ></span>
       <span class="reading-kind">{{ kindLabel(reading) }}</span>
-      <strong class="reading-value">{{ readingLabel(reading) }}</strong>
+      <strong class="reading-value" *ngIf="editingWeightId !== reading.id">{{ readingLabel(reading) }}</strong>
+      <input *ngIf="editingWeightId === reading.id" class="reading-edit-value" type="number" inputmode="decimal" min="30" max="300" step="0.1" [(ngModel)]="editingWeight" [attr.aria-label]="t('vitalsWeight')" [disabled]="weightMutationBusy" />
       <span class="reading-date">{{ reading.date }}</span>
-      <button type="button" class="ghost danger" *ngIf="canDelete(reading)" (click)="removeReading(reading.id)" [attr.aria-label]="t('vitalsDelete')">
-        <hl-icon name="trash" [size]="14" />
-      </button>
+      <div class="weight-row-actions" *ngIf="canDelete(reading)">
+        <ng-container *ngIf="editingWeightId === reading.id; else weightRowActions">
+          <button type="button" class="ghost" (click)="saveWeightEdit(reading)" [disabled]="weightMutationBusy">{{ t('vitalsSave') }}</button>
+          <button type="button" class="ghost" (click)="cancelWeightEdit()" [disabled]="weightMutationBusy">{{ t('profileCancel') }}</button>
+        </ng-container>
+        <ng-template #weightRowActions>
+          <button type="button" class="ghost" (click)="startWeightEdit(reading)" [disabled]="weightMutationBusy" [attr.aria-label]="t('vitalsEditWeight')"><hl-icon name="edit" [size]="14" /></button>
+          <button type="button" class="ghost danger" (click)="removeReading(reading.id)" [disabled]="weightMutationBusy" [attr.aria-label]="t('vitalsDelete')"><hl-icon name="trash" [size]="14" /></button>
+        </ng-template>
+      </div>
     </li>
   </ul>
+
+  <p class="error" *ngIf="weightMutationError" role="alert">{{ t(weightMutationError) }}</p>
 
   <div class="read-row">
     <button type="button" class="primary read-button" [disabled]="isAnalyzing || readings.length < 2" (click)="analyze()">

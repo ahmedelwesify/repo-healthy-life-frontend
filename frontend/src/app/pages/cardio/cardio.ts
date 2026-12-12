@@ -29,6 +29,7 @@ duration: number;
 distance: number | null;
 calories: number | null;
 date: string;
+server?: ServerCardioSession;
 }
 
 interface CardioWeekDay {
@@ -246,6 +247,7 @@ private sessionToActivity(session: ServerCardioSession): CardioActivity {
     distance: session.distanceKm,
     calories: session.calories,
     date: session.date ?? this.getLocalToday(),
+    server: session,
   };
 }
 
@@ -937,6 +939,74 @@ private performedAtFor(date: string): string {
     ? now
     : new Date(`${date}T12:00:00`);
   return time.toISOString();
+}
+
+editingActivityId: number | null = null;
+editingDuration: number | null = null;
+activityEditBusy = false;
+activityEditError = '';
+
+private editActivityType(session: ServerCardioSession): SaveCardioSession['activityType'] | null {
+  switch (String(session.activityType ?? session.activityTypeId).toLowerCase()) {
+    case '1': case 'indoor': return 'indoor';
+    case '2': case 'outdoor': return 'outdoor';
+    case '3': case 'bodyweight': return 'bodyweight';
+    default: return null;
+  }
+}
+
+canEditActivity(activity: CardioActivity): boolean {
+  const session = activity.server;
+  return !!session?.performedAt && Number.isFinite(Date.parse(session.performedAt)) && this.editActivityType(session) !== null;
+}
+
+startActivityEdit(activity: CardioActivity): void {
+  if (this.activityEditBusy || !this.canEditActivity(activity)) return;
+  this.editingActivityId = activity.id;
+  this.editingDuration = activity.duration;
+  this.activityEditError = '';
+}
+
+cancelActivityEdit(): void {
+  if (this.activityEditBusy) return;
+  this.editingActivityId = null;
+  this.editingDuration = null;
+  this.activityEditError = '';
+}
+
+async saveActivityEdit(activity: CardioActivity): Promise<void> {
+  const session = activity.server;
+  const performedAt = session?.performedAt;
+  const activityType = session ? this.editActivityType(session) : null;
+  if (!session || !performedAt || !activityType || this.activityEditBusy || this.editingActivityId !== activity.id) return;
+  const minutes = this.editingDuration;
+  if (minutes === null || !Number.isInteger(minutes) || minutes < 1 || minutes > 600) {
+    this.activityEditError = 'cardioEditDurationRange';
+    return;
+  }
+  if (minutes === activity.duration) { this.cancelActivityEdit(); return; }
+  const total = this.todayState?.durationMinutes;
+  if (activity.date === this.getLocalToday() && total != null && total - activity.duration + minutes > 300 && minutes > activity.duration) {
+    this.activityEditError = 'cardioDailyDurationLimitError';
+    return;
+  }
+  // The endpoint replaces the row. Keep its original timestamp, type,
+  // distance and estimation inputs. Don't leave a calorie estimate for the
+  // old duration or estimate from a different weight.
+  const met = session.met;
+  const weightKg = session.weightKg;
+  const calories = met != null && met > 0 && weightKg != null && weightKg > 0
+    ? Math.round(met * 3.5 * weightKg / 200 * minutes) : null;
+  this.activityEditBusy = true;
+  this.activityEditError = '';
+  const saved = await this.cardio.update(activity.id, { activityType, durationMinutes: minutes,
+    distanceKm: session.distanceKm, calories, activityId: session.activityId, met, weightKg, performedAt });
+  this.activityEditBusy = false;
+  if (saved) {
+    this.cancelActivityEdit();
+    this.loadCardioData();
+  } else this.activityEditError = 'cardioApiError';
+  this.cdr.markForCheck();
 }
 
 /** Deletes one session from the account, leaving the rest of the day alone. */

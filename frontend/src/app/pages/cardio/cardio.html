@@ -169,10 +169,27 @@
         }
       </div>
 
-      <button type="button" class="remove-activity" (click)="deleteActivity(activity)"
+      <div class="activity-row-actions">
+        @if (canEditActivity(activity)) {
+          <button type="button" class="remove-activity" (click)="startActivityEdit(activity)" [disabled]="activityEditBusy"
+                  [attr.aria-label]="translation.translate('cardioEditSession')"><hl-icon name="edit" [size]="14" /></button>
+        }
+      <button type="button" class="remove-activity" (click)="deleteActivity(activity)" [disabled]="activityEditBusy"
               [attr.aria-label]="translation.translate('cardioRemoveSession') + ' ' + activity.exerciseName">
         <hl-icon name="trash" [size]="14" />
       </button>
+      </div>
+
+      @if (editingActivityId === activity.id) {
+        <div class="activity-edit-fields">
+          <label>{{ translation.translate('cardioDurationMinutes') }}
+            <input type="number" min="1" max="600" step="1" [(ngModel)]="editingDuration" [disabled]="activityEditBusy" />
+          </label>
+          <button type="button" class="save-activity-button" (click)="saveActivityEdit(activity)" [disabled]="activityEditBusy">{{ translation.translate('cardioSaveActivity') }}</button>
+          <button type="button" class="clear-search" (click)="cancelActivityEdit()" [disabled]="activityEditBusy">{{ translation.translate('profileCancel') }}</button>
+          @if (activityEditError) { <p role="alert">{{ translation.translate(activityEditError) }}</p> }
+        </div>
+      }
 
     </div>
 

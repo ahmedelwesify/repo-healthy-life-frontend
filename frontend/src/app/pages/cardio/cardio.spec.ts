@@ -182,4 +182,21 @@ describe('Cardio', () => {
     http.expectNone(request => isSessionsRead(request.url) && request.method === 'POST');
     expect(component.activityMessage).toBe(component.translation.translate('cardioErrorDuration'));
   });
+  it('edits duration without replacing the original timestamp or metadata', async () => {
+    const session = { id: 16, activityId: 'Walking', activityType: 'outdoor', activityTypeId: 2,
+      performedAt: '2026-12-11T12:00:00Z', date: '2026-12-11', time: '14:00', durationMinutes: 20,
+      distanceKm: 2, met: 4, weightKg: 70, calories: 98 };
+    const activity = component['sessionToActivity'](session);
+    component.startActivityEdit(activity);
+    component.editingDuration = 25;
+    const saved = component.saveActivityEdit(activity);
+    const put = http.expectOne(req => req.method === 'PUT' && req.url.endsWith('/api/Cardio/16'));
+    expect(put.request.body).toEqual({ activityType: 'outdoor', activityId: 'Walking', distanceKm: 2,
+      durationMinutes: 25, met: 4, weightKg: 70, calories: 123, performedAt: session.performedAt });
+    put.flush({ succeeded: true, data: { ...session, durationMinutes: 25 } });
+    await saved;
+    flushReads({}, { days: [] }, [{ ...session, durationMinutes: 25 }]);
+    expect(component.editingActivityId).toBeNull();
+  });
+
 });
