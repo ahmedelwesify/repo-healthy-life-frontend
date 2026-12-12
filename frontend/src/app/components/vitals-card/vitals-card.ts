@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, ChangeDetectorRef, OnDestroy, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription, catchError, finalize, of, timeout } from 'rxjs';
 
 import { AiService, VitalsMetric, VitalsRead, VitalsReadingIn } from '../../services/ai.service';
 import { ProfileCacheService } from '../../services/profile-cache.service';
+import { ServerPressure, ServerSugar, ServerWeight, VitalsService } from '../../services/vitals.service';
 import { VitalsReminderService } from '../../services/vitals-reminder.service';
 import { VitalsCheck, checkBloodPressure, checkBloodSugar } from '../../services/vitals-rules';
 import { WeightService } from '../../services/weight.service';
@@ -26,10 +27,8 @@ export interface StoredVitalsReading {
   context?: 'fasting' | 'after_meal' | 'random';
 }
 
-const STORAGE_KEY = 'healthy-life-vitals-v1';
 const PROFILE_KEY = 'healthyLifeProfile';
 const REQUEST_TIMEOUT_MS = 180000;
-const MAX_READINGS = 300;
 const REMINDER_CHECK_MS = 30 * 60 * 1000;
 const SAVED_NOTE_MS = 6000;
 
@@ -55,11 +54,12 @@ const SAVED_NOTE_MS = 6000;
   templateUrl: './vitals-card.html',
   styleUrl: './vitals-card.css',
 })
-export class VitalsCard implements OnDestroy {
+export class VitalsCard implements OnDestroy, OnInit {
   private readonly ai = inject(AiService);
   private readonly weights = inject(WeightService);
   private readonly profileCache = inject(ProfileCacheService);
   private readonly reminder = inject(VitalsReminderService);
+  private readonly store = inject(VitalsService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(public translation: TranslationService) {
@@ -79,7 +79,86 @@ export class VitalsCard implements OnDestroy {
   value: number | null = null;
   context: 'fasting' | 'after_meal' | 'random' = 'fasting';
 
-  readings: StoredVitalsReading[] = this.load();
+  readings: StoredVitalsReading[] = [];
+
+  /** loading, ready or error, for the list the account returned. */
+  state: 'loading' | 'ready' | 'error' = 'loading';
+
+  /** What the account says about today, which drives the reminder banner. */
+  hasPressureToday = false;
+  hasSugarToday = false;
+
+  ngOnInit(): void {
+    void this.loadAll();
+  }
+
+  /** Reads pressure, sugar and weight from the account in one go. */
+  async loadAll(): Promise<void> {
+    this.state = 'loading';
+    this.cdr.markForCheck();
+
+    const [pressure, sugar, weight, today] = await Promise.all([
+      this.store.listPressure(),
+      this.store.listSugar(),
+      this.store.listWeight(),
+      this.store.today(),
+    ]);
+
+    const rows: StoredVitalsReading[] = [];
+
+    for (const row of pressure ?? []) {
+      rows.push(this.fromPressure(row));
+    }
+    for (const row of sugar ?? []) {
+      rows.push(this.fromSugar(row));
+    }
+    for (const row of weight ?? []) {
+      rows.push(this.fromWeight(row));
+    }
+
+    this.readings = rows;
+    this.hasPressureToday = today?.hasPressureToday ?? false;
+    this.hasSugarToday = today?.hasSugarToday ?? false;
+    this.state = pressure || sugar || weight ? 'ready' : 'error';
+    this.cdr.markForCheck();
+  }
+
+  /** The reading list the card works with, built from the account's answer. */
+  private fromPressure(row: ServerPressure): StoredVitalsReading {
+    return {
+      id: `bp-${row.id}`,
+      kind: 'blood_pressure',
+      date: this.dayOf(row.measuredAt),
+      systolic: row.systolic,
+      diastolic: row.diastolic,
+    };
+  }
+
+  private fromSugar(row: ServerSugar): StoredVitalsReading {
+    const context = row.context === 'after_meal' || row.context === 'random' ? row.context : 'fasting';
+    return {
+      id: `bs-${row.id}`,
+      kind: 'blood_sugar',
+      date: this.dayOf(row.measuredAt),
+      value: row.value,
+      context,
+    };
+  }
+
+  private fromWeight(row: ServerWeight): StoredVitalsReading {
+    return {
+      id: `w-${row.id}`,
+      kind: 'weight',
+      date: this.dayOf(row.recordedAt),
+      value: row.weightKg,
+    };
+  }
+
+  /** The local day of a server timestamp, which arrives as a date-time string. */
+  private dayOf(stamp: string): string {
+    const text = (stamp ?? '').slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : this.today();
+  }
   read: VitalsRead | null = null;
   isAnalyzing = false;
   errorKey = '';
@@ -176,14 +255,13 @@ export class VitalsCard implements OnDestroy {
     return this.deltaOf('blood_sugar');
   }
 
-  /** Which of the two daily readings today is still missing. */
+  /** Which of the two daily readings today is still missing, per the account. */
   get missingToday(): VitalsKind[] {
-    const today = this.today();
     const missing: VitalsKind[] = [];
-    if (!this.readings.some((reading) => reading.kind === 'blood_pressure' && reading.date === today)) {
+    if (!this.hasPressureToday) {
       missing.push('blood_pressure');
     }
-    if (!this.readings.some((reading) => reading.kind === 'blood_sugar' && reading.date === today)) {
+    if (!this.hasSugarToday) {
       missing.push('blood_sugar');
     }
     return missing;
@@ -312,25 +390,67 @@ export class VitalsCard implements OnDestroy {
       }
     }
 
-    this.readings = [...this.readings, reading].slice(-MAX_READINGS);
-    this.save();
-    this.systolic = null;
-    this.diastolic = null;
-    this.value = null;
     // A new reading makes the old read out of date.
     this.read = null;
     this.errorKey = '';
 
-    // The backend stores weight (POST /api/weight) and nothing else here, so a
-    // weight reading also goes to the account. Pressure and sugar stay local.
     if (reading.kind === 'weight' && typeof reading.value === 'number') {
       this.sendWeight(reading.value);
-    } else {
-      this.weightSync = 'idle';
-      this.flashSaved(reading.kind);
+      this.systolic = null;
+      this.diastolic = null;
+      this.value = null;
+      this.cdr.markForCheck();
+      return;
     }
 
-    this.cdr.markForCheck();
+    void this.sendReading(reading);
+  }
+
+  /**
+   * Sends a pressure or sugar reading to the account. The list is rebuilt from
+   * what the server returns, so the number on screen is the stored one.
+   */
+  private async sendReading(reading: StoredVitalsReading): Promise<void> {
+    const measuredAt = `${reading.date}T${this.clockNow()}`;
+
+    const saved =
+      reading.kind === 'blood_pressure'
+        ? await this.store.logPressure({
+            systolic: reading.systolic ?? 0,
+            diastolic: reading.diastolic ?? 0,
+            measuredAt,
+          })
+        : await this.store.logSugar({
+            value: reading.value ?? 0,
+            unit: 'mg/dL',
+            context: reading.context ?? 'fasting',
+            measuredAt,
+          });
+
+    if (!saved) {
+      this.errorKey = 'vitalsSaveFailed';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.systolic = null;
+    this.diastolic = null;
+    this.value = null;
+
+    if (reading.kind === 'blood_pressure') {
+      this.hasPressureToday = true;
+    } else {
+      this.hasSugarToday = true;
+    }
+
+    this.flashSaved(reading.kind);
+    await this.loadAll();
+  }
+
+  private clockNow(): string {
+    const now = new Date();
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   }
 
   /** Marks the saved kind for a moment, so the band under it reads as an answer. */
@@ -366,14 +486,23 @@ export class VitalsCard implements OnDestroy {
           this.weightSync = 'saved';
           this.weightSyncBmi = logged.bmi;
           this.profileCache.applyWeightLog(logged.weightKg, logged.dailyWaterGoalMl);
+          void this.loadAll();
         }
         this.cdr.markForCheck();
       });
   }
 
+  /**
+   * The account has no delete for a pressure or sugar reading, so the card
+   * offers none: a row that came back from the server stays there until the
+   * backend gains that route.
+   */
+  canDelete(reading: StoredVitalsReading): boolean {
+    return false;
+  }
+
   removeReading(id: string): void {
     this.readings = this.readings.filter((reading) => reading.id !== id);
-    this.save();
     this.read = null;
     this.cdr.markForCheck();
   }
@@ -554,30 +683,4 @@ export class VitalsCard implements OnDestroy {
     }
   }
 
-  private load(): StoredVitalsReading[] {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const parsed = raw ? (JSON.parse(raw) as unknown) : null;
-      if (!Array.isArray(parsed)) {
-        return [];
-      }
-      return parsed.filter(
-        (item): item is StoredVitalsReading =>
-          !!item &&
-          typeof item === 'object' &&
-          typeof (item as StoredVitalsReading).kind === 'string' &&
-          typeof (item as StoredVitalsReading).date === 'string'
-      );
-    } catch {
-      return [];
-    }
-  }
-
-  private save(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.readings));
-    } catch {
-      // A full or blocked storage must not break the card; the read still works.
-    }
-  }
 }

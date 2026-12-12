@@ -198,7 +198,9 @@
     </figure>
   </div>
 
-  <p class="empty-note" *ngIf="!readings.length">{{ t('vitalsEmpty') }}</p>
+  <p class="empty-note" *ngIf="state === 'loading'">{{ t('vitalsLoading') }}</p>
+  <p class="error" *ngIf="state === 'error'" role="alert">{{ t('vitalsLoadError') }}</p>
+  <p class="empty-note" *ngIf="state === 'ready' && !readings.length">{{ t('vitalsEmpty') }}</p>
 
   <!-- Recent readings -->
   <ul class="reading-list" *ngIf="recent.length">
@@ -214,7 +216,7 @@
       <span class="reading-kind">{{ kindLabel(reading) }}</span>
       <strong class="reading-value">{{ readingLabel(reading) }}</strong>
       <span class="reading-date">{{ reading.date }}</span>
-      <button type="button" class="ghost danger" (click)="removeReading(reading.id)" [attr.aria-label]="t('vitalsDelete')">
+      <button type="button" class="ghost danger" *ngIf="canDelete(reading)" (click)="removeReading(reading.id)" [attr.aria-label]="t('vitalsDelete')">
         <hl-icon name="trash" [size]="14" />
       </button>
     </li>

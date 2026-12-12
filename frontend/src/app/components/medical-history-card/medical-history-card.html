@@ -43,5 +43,7 @@
     </div>
   </div>
 
-  <p class="device-note">{{ t('mhDeviceNote') }}</p>
+  <p class="device-note" *ngIf="state === 'loading'">{{ t('mhLoading') }}</p>
+  <p class="device-note" *ngIf="state === 'ready' || state === 'saving' || state === 'saved'">{{ t('mhAccountNote') }}</p>
+  <p class="device-note is-warn" *ngIf="state === 'error'" role="alert">{{ t('mhSaveError') }}</p>
 </section>
