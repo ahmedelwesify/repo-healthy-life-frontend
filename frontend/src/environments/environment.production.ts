@@ -16,5 +16,5 @@
 export const environment = {
   production: true,
   apiBase: 'https://healthyplatform-api-mohamed-btawh9crdjbgh6cs.spaincentral-01.azurewebsites.net',
-  googleClientId: '',
+  googleClientId: '377684563005-lakcrfoc64ao69m0f9leodq9dg4v4vrn.apps.googleusercontent.com',
 };
