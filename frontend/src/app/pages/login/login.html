@@ -66,9 +66,7 @@
             [attr.aria-label]="showPassword ? t('authHidePw') : t('authShowPw')"
             [attr.aria-pressed]="showPassword"
           >
-            <hl-icon name="eye" [size]="20" />
-
-            <hl-icon name="eye-off" [size]="20" />
+            <hl-icon [name]="showPassword ? 'eye-off' : 'eye'" [size]="20" />
           </button>
         </div>
         @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {

@@ -40,6 +40,27 @@ describe('Login', () => {
     expect(component).toBeTruthy();
   });
 
+  it('shows one password visibility icon and switches it when pressed', () => {
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const toggle = page.querySelector<HTMLButtonElement>('.toggle-password')!;
+    const input = page.querySelector<HTMLInputElement>('#password')!;
+    const icon = () => toggle.querySelector('hl-icon')?.getAttribute('ng-reflect-name') ??
+      toggle.querySelector('hl-icon')?.innerHTML;
+    expect(toggle.querySelectorAll('hl-icon')).toHaveLength(1);
+    expect(input.type).toBe('password');
+    const hiddenIcon = icon();
+    toggle.click();
+    fixture.detectChanges();
+    expect(input.type).toBe('text');
+    expect(toggle.querySelectorAll('hl-icon')).toHaveLength(1);
+    expect(icon()).not.toBe(hiddenIcon);
+    toggle.click();
+    fixture.detectChanges();
+    expect(input.type).toBe('password');
+    expect(icon()).toBe(hiddenIcon);
+  });
+
   it('signs in and stays disabled while the request runs', () => {
     const navigate = vi
       .spyOn(TestBed.inject(Router), 'navigateByUrl')
