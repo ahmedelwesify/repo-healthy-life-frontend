@@ -1372,9 +1372,18 @@ padding: 24px 20px;
 }
 
 @media (max-width: 640px) {
+  .settings-page .password-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
   .settings-page .password-open {
-    width: 100%;
+    grid-column: 1 / -1;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
     text-align: center;
+    white-space: normal;
   }
 }
 
