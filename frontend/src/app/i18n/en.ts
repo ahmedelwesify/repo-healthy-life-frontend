@@ -1062,7 +1062,7 @@ export const en: Record<string, string> = {
       voiceTextMealNotLogged: 'A typed meal is not added to the log yet. Log it from Nutrition, or use a photo.',
       voiceTextNothingUnderstood: 'I could not tell what that was. Try naming the food or the amount.',
       voiceTextWaterLogged: 'Added to today\'s water log.',
-      voiceTextWaterTooBig: 'That is more than one entry can hold. Add it on the Water page.',
+      voiceTextWaterRange: 'Enter 50 to 2,000 ml per entry. Nothing was saved.',
       voiceTextWaterFailed: 'I understood the amount but could not save it. Add it on the Water page.',
       voiceTextOffline: 'Could not reach the service. Check your connection and try again.',
       voiceTextBadSentence: 'That sentence could not be read. Try a shorter one.',

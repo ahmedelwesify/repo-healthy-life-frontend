@@ -480,4 +480,26 @@ describe('FoodPhotoCard', () => {
     expect(card.voiceResult).toContain('Koshari');
     expect(card.voiceResult).toContain(translation.translate('voiceTextMealNotLogged'));
   });
+  it('blocks invalid water amounts before anything is saved', () => {
+    for (const ml of [20, 2500]) {
+      card.voiceText = 'I drank water';
+      card.parseTypedSentence();
+      httpMock.expectOne(`${aiBase}/v1/voice/parse`).flush({ action: 'water', ml });
+      httpMock.expectNone((req) => req.url.endsWith('/api/Water'));
+      expect(card.voiceResult).toBe(translation.translate('voiceTextWaterRange'));
+    }
+  });
+
+  it('writes the exact confirmed audio preview to the account once, without sending another clip', () => {
+    (card as any).readHeard({ transcription: { text: 'I drank 250 ml of water' }, parsed: { action: 'water', ml: 250 } });
+    expect(card.voiceHeardOpen).toBe(true);
+    card.confirmVoice();
+    card.confirmVoice();
+    httpMock.expectNone(req => req.url.endsWith('/v1/log/voice'));
+    const water = httpMock.expectOne(req => req.url.endsWith('/api/Water'));
+    expect(water.request.body).toEqual({ amountMl: 250 });
+    water.flush({ succeeded: true, data: null });
+    expect(card.voiceHeardOpen).toBe(false);
+  });
+
 });

@@ -173,7 +173,7 @@ export class FoodPhotoCard implements OnDestroy {
 
   /** The sentence typed in the card, and what the service made of it. */
   /** The clip held back until the person confirms what the service heard. */
-  private pendingClip: Blob | null = null;
+  private pendingVoice: VoiceParsed | null = null;
 
   /** True while the "I heard: …" line waits for an answer. */
   voiceHeardOpen = false;
@@ -722,7 +722,7 @@ export class FoodPhotoCard implements OnDestroy {
     }
 
     this.isUploading = true;
-    this.pendingClip = clip;
+    this.pendingVoice = null;
     this.closeHeard();
     this.cdr.markForCheck();
 
@@ -737,7 +737,7 @@ export class FoodPhotoCard implements OnDestroy {
       },
       error: () => {
         this.isUploading = false;
-        this.pendingClip = null;
+        this.pendingVoice = null;
         this.voiceError = this.t('voiceRecordFailed');
         this.cdr.markForCheck();
       },
@@ -754,16 +754,23 @@ export class FoodPhotoCard implements OnDestroy {
     const parsed = result?.parsed;
     const text = String(result?.transcription?.text ?? '').trim();
     const action = String(parsed?.action ?? '').toLowerCase();
-    const understood = action === 'water' || (action === 'meal' && !!parsed?.dish_name);
+    const understood = parsed && !parsed.needs_clarification && (action === 'water' || (action === 'meal' && !!parsed.dish_name));
 
     if (!text || !understood) {
-      this.pendingClip = null;
+      this.pendingVoice = null;
       this.closeHeard();
       // Said next to the microphone, where the recording happened.
       this.voiceHeardError = this.serviceMessage(parsed) || this.t('voiceHeardNothing');
       return;
     }
 
+    if (action === 'water' && !this.validWaterAmount(Number(parsed.ml))) {
+      this.pendingVoice = null;
+      this.closeHeard();
+      this.voiceHeardError = this.t('voiceTextWaterRange');
+      return;
+    }
+    this.pendingVoice = parsed;
     this.voiceHeardError = '';
 
     this.voiceError = '';
@@ -810,37 +817,20 @@ export class FoodPhotoCard implements OnDestroy {
     return parts.join(' · ');
   }
 
-  /** Saves the clip that was confirmed: the same upload with the dry run off. */
+  /** Save exactly what the preview showed, without writing a second AI-side log. */
   confirmVoice(): void {
-    if (!this.pendingClip || this.isSavingVoice) {
-      return;
-    }
-
-    const clip = this.pendingClip;
-    this.isSavingVoice = true;
+    const parsed = this.pendingVoice;
+    if (!parsed) return;
+    this.pendingVoice = null;
+    this.closeHeard();
     this.voiceError = '';
+    this.applyParsedSentence(parsed);
     this.cdr.markForCheck();
-
-    this.ai.logVoice(clip, this.today(), false).pipe(timeout(180000)).subscribe({
-      next: (result) => {
-        this.isSavingVoice = false;
-        this.pendingClip = null;
-        this.closeHeard();
-        // The app keeps its own log: the same handler a photographed meal uses.
-        this.applyParsedSentence(result.parsed);
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.isSavingVoice = false;
-        this.voiceError = this.t('voiceSaveFailed');
-        this.cdr.markForCheck();
-      },
-    });
   }
 
   /** Throws the held clip away without saving anything. */
   discardVoice(): void {
-    this.pendingClip = null;
+    this.pendingVoice = null;
     this.closeHeard();
     this.voiceError = '';
     this.voiceResult = '';
@@ -903,12 +893,15 @@ export class FoodPhotoCard implements OnDestroy {
     const action = (parsed?.action ?? '').toLowerCase();
     const ml = Number(parsed?.ml);
 
-    if (action === 'water' && Number.isFinite(ml) && ml > 0) {
-      if (ml < 50 || ml > 2000) {
-        this.voiceResult = this.t('voiceTextWaterTooBig');
+    if (parsed?.needs_clarification) {
+      this.voiceResult = this.serviceText(parsed.message_ar, parsed.message_en, 'voiceTextNothingUnderstood');
+      return;
+    }
+    if (action === 'water') {
+      if (!this.validWaterAmount(ml)) {
+        this.voiceResult = this.t('voiceTextWaterRange');
         return;
       }
-
       this.logWater(ml, parsed);
       return;
     }
@@ -950,12 +943,16 @@ export class FoodPhotoCard implements OnDestroy {
     this.voiceResult = this.serviceText(parsed?.message_ar, parsed?.message_en, 'voiceTextNothingUnderstood');
   }
 
+  private validWaterAmount(ml: number): boolean {
+    return Number.isFinite(ml) && ml >= 50 && ml <= 2000;
+  }
+
   /** Adds a recognised amount of water to today, through the same route the Water page uses. */
   private logWater(ml: number, parsed: VoiceParsed): void {
     this.http.post<unknown>(`${this.apiBase}/api/Water`, { amountMl: Math.round(ml) }).subscribe({
       next: (response: unknown) => {
-        const failed = !!response && typeof response === 'object' &&
-          (response as Record<string, unknown>)['succeeded'] === false;
+        const envelope = response as Record<string, unknown> | null;
+        const failed = envelope?.['succeeded'] === false || envelope?.['Succeeded'] === false;
 
         this.voiceResult = failed
           ? this.t('voiceTextWaterFailed')
