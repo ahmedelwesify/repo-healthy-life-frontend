@@ -495,7 +495,7 @@
     <!-- Logged foods -->
     <section class="content-card daily-log-card" id="todays-meals"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="edit" [size]="16" /></span>
       <div class="section-heading log-section-heading">
-        <div><h2>{{ t('nutritionFoodLog') }}</h2><p>{{ t('nutritionLocalSaveInfo') }}</p></div>
+        <div><h2>{{ t('nutritionFoodLog') }}</h2><p>{{ logSaveLine }}</p></div>
         <button type="button" class="clear-log-button" (click)="clearDailyLog()" [disabled]="todayFoods.length === 0">{{ t('nutritionClearLog') }}</button>
       </div>
 

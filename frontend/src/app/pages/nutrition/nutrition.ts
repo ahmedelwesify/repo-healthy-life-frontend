@@ -9,6 +9,7 @@ import { FoodPhotoCard, FoodPhotoLogPayload } from '../../components/food-photo-
 import { ProfileCacheService } from '../../services/profile-cache.service';
 import { AiService, BarcodeLookup } from '../../services/ai.service';
 import { AuthError, AuthService } from '../../services/auth.service';
+import { FoodLogService, SaveFoodLogEntry } from '../../services/food-log.service';
 import { API_BASE } from '../../config/app-config';
 import { trackByIdentity } from '../../shared/track-by';
 
@@ -173,6 +174,7 @@ export class Nutrition implements OnInit, OnDestroy {
   private readonly profileCache = inject(ProfileCacheService);
   private readonly auth = inject(AuthService);
   private readonly ai = inject(AiService);
+  private readonly foodLog = inject(FoodLogService);
   private readonly apiBase = API_BASE;
 
   constructor(public translation: TranslationService) {}
@@ -243,6 +245,14 @@ export class Nutrition implements OnInit, OnDestroy {
   hasSearched = false;
   errorMessage = '';
   storageMessage = '';
+  /**
+   * Whether the last food added also reached the account.
+   *
+   * 'idle' means nothing was added yet this visit, 'saved' means the account
+   * has it, 'local' means it is only in this browser and the page says so
+   * instead of pretending it was saved.
+   */
+  private accountSave: 'idle' | 'saving' | 'saved' | 'local' = 'idle';
   private requestId = 0;
 
   readonly meals: MealType[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
@@ -506,6 +516,7 @@ export class Nutrition implements OnInit, OnDestroy {
     this.saveLoggedFoods();
     this.savePlan();
     this.storageMessage = `${this.t('nutAddedToLog')}: ${entry.name} (${this.mealLabel(entry.meal)})`;
+    this.pushFoodToAccount(entry);
   }
 
   // ---- Barcode: the digits under the bars, typed ----
@@ -820,6 +831,7 @@ export class Nutrition implements OnInit, OnDestroy {
     this.recomputeLoggedFoods();
     this.saveLoggedFoods();
     this.cdr.markForCheck();
+    this.pushFoodToAccount(entry);
   }
 
   deleteFood(id: string): void {
@@ -963,6 +975,73 @@ export class Nutrition implements OnInit, OnDestroy {
     } catch {
       this.storageMessage = this.t('nutLogSaveError');
     }
+  }
+
+  /** What the log card says about where today's foods are kept. */
+  get logSaveLine(): string {
+    if (this.accountSave === 'saved') {
+      return this.t('nutritionLogOnAccount');
+    }
+
+    if (this.accountSave === 'local') {
+      return this.t('nutritionLogLocalOnly');
+    }
+
+    return this.t('nutritionLocalSaveInfo');
+  }
+
+  /**
+   * Sends one food to the account, so it is not only in this browser.
+   *
+   * The backend keeps the name, the grams and the calories for a day and a
+   * meal and nothing else, so the macros stay in the app's own log. A meal the
+   * plan already sends to the account is left out here, or the account would
+   * count it twice. A food the backend would refuse stays in the log and the
+   * line under the heading says it is in this browser only, rather than
+   * pretending it was saved.
+   */
+  private pushFoodToAccount(entry: LoggedFood): void {
+    const body = this.accountEntryFor(entry);
+
+    if (!body) {
+      this.accountSave = 'local';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.accountSave = 'saving';
+    this.cdr.markForCheck();
+    void this.foodLog.save(body).then((saved) => {
+      this.accountSave = saved ? 'saved' : 'local';
+      this.cdr.markForCheck();
+    });
+  }
+
+  /** The POST body for a logged food, or null when the backend would refuse it. */
+  private accountEntryFor(entry: LoggedFood): SaveFoodLogEntry | null {
+    const grams = Math.round(entry.quantity);
+    const calories = Math.round(entry.nutrients.calories);
+    const name = entry.name.trim().slice(0, 150);
+    const meal = entry.meal.toLowerCase();
+
+    if (!name || grams < 1 || grams > 5000 || calories < 0 || calories > 20000) {
+      return null;
+    }
+
+    if (meal !== 'breakfast' && meal !== 'lunch' && meal !== 'dinner' && meal !== 'snack') {
+      return null;
+    }
+
+    const foodId = Number(entry.foodId);
+
+    return {
+      date: entry.loggedAt,
+      meal,
+      foodId: Number.isFinite(foodId) && foodId > 0 ? foodId : null,
+      name,
+      grams,
+      calories,
+    };
   }
 
   private localDateKey(date: Date): string {
