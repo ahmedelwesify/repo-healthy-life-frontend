@@ -342,6 +342,7 @@ export const en: Record<string, string> = {
       arnoldSplitAlt: 'Bodybuilding gym equipment',
 
       anteriorPosterior: 'Anterior / Posterior',
+      anteriorPosteriorHeroTitle: 'Anterior / Posterior Split',
       anteriorPosteriorDescription:
         'Train the front and back muscle chains separately.',
       anteriorPosteriorAlt: 'Athlete performing a strength exercise',

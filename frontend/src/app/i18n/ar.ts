@@ -342,6 +342,7 @@ export const ar: Record<string, string> = {
       arnoldSplitAlt: 'معدات رياضية في صالة كمال الأجسام',
 
       anteriorPosterior: 'الأمامي والخلفي',
+      anteriorPosteriorHeroTitle: 'نظام الجزء الأمامي والخلفي',
       anteriorPosteriorDescription:
         'درّب عضلات الجزء الأمامي والخلفي من الجسم بشكل منفصل.',
       anteriorPosteriorAlt: 'رياضي يؤدي تمرينًا للقوة',
