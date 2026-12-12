@@ -1411,3 +1411,21 @@ Reminders
     min-height: 34px;
   }
 }
+
+/* The reset confirmation throws the reader's preferences away, so its confirm
+   button carries the same weight as a delete, not the green of a save. */
+.settings-page .danger-button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--hl-danger);
+  color: var(--hl-on-dark);
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.settings-page .danger-button:hover {
+  background: #9d3b33;
+}

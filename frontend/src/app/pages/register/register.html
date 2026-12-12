@@ -212,6 +212,18 @@
               {{ t('regPwRule') }}
             </small>
           }
+
+          <!-- The rules sit next to the field they describe, so nobody has to
+               scroll to the bottom of the form to find out what is required. -->
+          <small class="password-hint">
+            {{ t('regMust') }}
+            <br />
+            {{ t('regRule1') }}
+            <br />
+            {{ t('regRule2') }}
+            <br />
+            {{ t('regRule3') }}
+          </small>
         </div>
 
         <!-- Confirm Password -->
@@ -294,17 +306,6 @@
         </div>
 
       </div>
-
-      <!-- Password Requirements -->
-      <small class="password-hint">
-        {{ t('regMust') }}
-        <br />
-        {{ t('regRule1') }}
-        <br />
-        {{ t('regRule2') }}
-        <br />
-        {{ t('regRule3') }}
-      </small>
 
       <!-- Submit -->
       <button

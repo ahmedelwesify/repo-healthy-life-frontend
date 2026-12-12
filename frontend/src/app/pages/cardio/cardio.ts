@@ -488,11 +488,23 @@ private estimateCalories(type: CardioExercise['type'], durationMinutes: number, 
   return Math.round(0.0175 * met * weightKg * durationMinutes);
 }
 
-get totalDistance(): number {
-return this.recentActivities.reduce(
-(total, activity) => total + (activity.distance ?? 0),
-0
-);
+/**
+ * Distance only exists for sessions logged on this device; the server keeps
+ * minutes. With nothing logged the honest value is "not known", shown as a
+ * dash like the other cards, not 0.0 next to real minutes.
+ */
+get totalDistance(): number | null {
+  const known = this.recentActivities.filter(
+    (activity) => typeof activity.distance === 'number',
+  );
+
+  // Nothing logged, or nothing logged with a distance: the honest answer is a
+  // dash, not 0.0 next to real minutes.
+  if (!known.length) {
+    return null;
+  }
+
+  return known.reduce((total, activity) => total + (activity.distance ?? 0), 0);
 }
 
 /**

@@ -92,7 +92,7 @@
   <div class="activity-stat-card">
     <div class="stat-icon"><hl-icon name="target" [size]="16" /></div>
     <div>
-      <h3>{{ totalDistance | number:'1.1-1' }}</h3>
+      <h3>{{ totalDistance === null ? '—' : (totalDistance | number:'1.1-1') }}</h3>
       <p>{{ translation.translate('cardioTotalDistance') }}</p>
     </div>
   </div>
@@ -156,7 +156,7 @@
 
       <div class="activity-metric">
         <strong>
-          {{ activity.distance ?? 0 }}
+          {{ activity.distance ?? '—' }}
         </strong>
         <small>{{ translation.translate('cardioKm') }}</small>
       </div>

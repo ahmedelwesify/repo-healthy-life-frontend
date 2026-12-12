@@ -351,22 +351,22 @@
   margin-top: 4px;
   border: none;
   border-radius: 10px;
-  background: #2e3a59;
+  background: var(--hl-primary);
   color: var(--hl-on-dark);
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 5px 13px rgba(46, 58, 89, 0.16);
+  box-shadow: 0 5px 13px rgb(15 118 110 / 18%);
   cursor: pointer;
   transition: background 0.2s, transform 0.2s;
 }
 
 .submit-btn:hover {
-  background: #232d47;
+  background: var(--hl-primary-strong);
   transform: translateY(-1px);
 }
 
 .submit-btn:focus-visible {
-  outline: 3px solid #b2bacd;
+  outline: 3px solid var(--hl-primary-soft);
   outline-offset: 3px;
 }
 
