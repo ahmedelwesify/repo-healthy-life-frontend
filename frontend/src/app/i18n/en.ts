@@ -1145,7 +1145,7 @@ export const en: Record<string, string> = {
       nutritionQuantity: 'Quantity',
       nutritionMark: 'Mark ',
       nutritionRemove: 'Remove ',
-      nutritionNotice: 'Food search and meal plans use the Healthy Life server. Your daily food log and profile are stored locally in this browser and are not yet synced with the server.',
+      nutritionNotice: 'Food search and meal plans use the Healthy Life server. Foods saved to your account also appear on your dashboard. Some food entries and profile settings are kept only in this browser.',
       nutritionPlanSummaryShort: 'Plan total {total} kcal against a target of {target} kcal, {gap} kcal below the target.',
       nutritionPlanSummaryOver: 'Plan total {total} kcal against a target of {target} kcal, {gap} kcal above the target.',
       nutritionPlanSummaryEven: 'Plan total {total} kcal, which matches the target of {target} kcal.',

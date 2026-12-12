@@ -1146,7 +1146,7 @@ export const ar: Record<string, string> = {
       nutritionQuantity: 'الكمية',
       nutritionMark: 'تحديد ',
       nutritionRemove: 'إزالة ',
-      nutritionNotice: 'يستخدم البحث عن الطعام وخطة الوجبات خادم Healthy Life. يتم حفظ سجل الطعام والملف الشخصي محليًا في هذا المتصفح ولم تتم مزامنتهما مع الخادم بعد.',
+      nutritionNotice: 'البحث عن الأطعمة وخطط الوجبات بيستخدموا خادم Healthy Life. الأطعمة اللي اتحفظت في حسابك بتظهر كمان في لوحة التحكم. بعض تسجيلات الأكل وإعدادات الملف الشخصي بتفضل في المتصفح ده بس.',
       nutritionPlanSummaryShort: 'إجمالي الخطة {total} سعرة مقابل هدف {target} سعرة، أي أقل من الهدف بـ{gap} سعرة.',
       nutritionPlanSummaryOver: 'إجمالي الخطة {total} سعرة مقابل هدف {target} سعرة، أي أعلى من الهدف بـ{gap} سعرة.',
       nutritionPlanSummaryEven: 'إجمالي الخطة {total} سعرة، وهو مطابق لهدف {target} سعرة.',
