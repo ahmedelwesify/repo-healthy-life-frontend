@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, ChangeDetectorRef, OnDestroy, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { DoseReminderService } from '../../services/dose-reminder.service';
+import { MedicationsService, SaveMedication } from '../../services/medications.service';
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
 
@@ -17,7 +18,7 @@ export interface Medication {
   taken: string[];
 }
 
-const STORAGE_KEY = 'healthy-life-medications-v1';
+const TAKEN_KEY = 'healthy-life-dose-taken-v1';
 const NOTIFIED_KEY = 'healthy-life-dose-notified-v1';
 const CHECK_MS = 60 * 1000;
 /** A dose still counts as due for this long after its time. */
@@ -40,8 +41,9 @@ const DUE_WINDOW_MIN = 120;
   templateUrl: './medications-card.html',
   styleUrl: './medications-card.css',
 })
-export class MedicationsCard implements OnDestroy {
+export class MedicationsCard implements OnDestroy, OnInit {
   private readonly reminders = inject(DoseReminderService);
+  private readonly store = inject(MedicationsService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(public translation: TranslationService) {
@@ -52,7 +54,9 @@ export class MedicationsCard implements OnDestroy {
     return this.translation.translate(key);
   }
 
-  meds: Medication[] = this.load();
+  meds: Medication[] = [];
+  /** loading, ready or error, for the list the account returned. */
+  state: 'loading' | 'ready' | 'error' = 'loading';
   draftName = '';
   draftDose = '';
   draftNote = '';
@@ -65,8 +69,38 @@ export class MedicationsCard implements OnDestroy {
   private timer?: ReturnType<typeof setInterval>;
   private notified: string[] = this.loadNotified();
 
+  ngOnInit(): void {
+    void this.loadAll();
+  }
+
   ngOnDestroy(): void {
     clearInterval(this.timer);
+  }
+
+  /** Reads the medicines from the account and keeps today's marks beside them. */
+  async loadAll(): Promise<void> {
+    this.state = 'loading';
+    this.cdr.markForCheck();
+
+    const list = await this.store.list();
+    if (!list) {
+      this.state = 'error';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const taken = this.loadTaken();
+    this.meds = list.map((row) => ({
+      id: String(row.id),
+      name: row.name ?? '',
+      dose: row.dose ?? '',
+      times: row.times ?? [],
+      note: row.note ?? '',
+      remind: row.remind,
+      taken,
+    }));
+    this.state = 'ready';
+    this.cdr.markForCheck();
   }
 
   addTime(): void {
@@ -88,42 +122,62 @@ export class MedicationsCard implements OnDestroy {
     return this.draftName.trim().length > 0 && this.draftTimes.some((time) => !!time);
   }
 
-  add(): void {
+  async add(): Promise<void> {
     if (!this.canSave) {
       return;
     }
 
-    const medication: Medication = {
-      id: this.newId(),
+    const body: SaveMedication = {
       name: this.draftName.trim(),
       dose: this.draftDose.trim(),
       times: [...new Set(this.draftTimes.filter(Boolean))].sort(),
       note: this.draftNote.trim(),
       remind: true,
-      taken: [],
     };
 
-    this.meds = [...this.meds, medication].sort((a, b) => a.name.localeCompare(b.name));
+    const saved = await this.store.create(body);
+    if (!saved) {
+      this.errorKey = 'medsSaveFailed';
+      this.cdr.markForCheck();
+      return;
+    }
+
     this.draftName = '';
     this.draftDose = '';
     this.draftNote = '';
     this.draftTimes = ['08:00'];
     this.errorKey = '';
-    this.save();
-    this.cdr.markForCheck();
+    await this.loadAll();
   }
 
-  remove(id: string): void {
-    this.meds = this.meds.filter((medication) => medication.id !== id);
-    this.save();
-    this.cdr.markForCheck();
+  async remove(id: string): Promise<void> {
+    const done = await this.store.remove(Number(id));
+    if (!done) {
+      this.errorKey = 'medsSaveFailed';
+      this.cdr.markForCheck();
+      return;
+    }
+    await this.loadAll();
   }
 
-  toggleRemind(medication: Medication): void {
+  async toggleRemind(medication: Medication): Promise<void> {
+    const saved = await this.store.update(Number(medication.id), {
+      name: medication.name,
+      dose: medication.dose,
+      times: medication.times,
+      note: medication.note,
+      remind: !medication.remind,
+    });
+
+    if (!saved) {
+      this.errorKey = 'medsSaveFailed';
+      this.cdr.markForCheck();
+      return;
+    }
+
     this.meds = this.meds.map((item) =>
-      item.id === medication.id ? { ...item, remind: !item.remind } : item
+      item.id === medication.id ? { ...item, remind: saved.remind } : item
     );
-    this.save();
     this.cdr.markForCheck();
   }
 
@@ -131,14 +185,23 @@ export class MedicationsCard implements OnDestroy {
     return medication.taken.includes(this.takenKey(medication.id, time));
   }
 
-  markTaken(medication: Medication, time: string): void {
+  async markTaken(medication: Medication, time: string): Promise<void> {
     const key = this.takenKey(medication.id, time);
+    if (medication.taken.includes(key)) {
+      return;
+    }
+
+    const logged = await this.store.logDose(Number(medication.id), this.today(), time);
+    if (!logged) {
+      this.errorKey = 'medsSaveFailed';
+      this.cdr.markForCheck();
+      return;
+    }
+
     this.meds = this.meds.map((item) =>
-      item.id === medication.id && !item.taken.includes(key)
-        ? { ...item, taken: [...item.taken, key].slice(-60) }
-        : item
+      item.id === medication.id ? { ...item, taken: [...item.taken, key].slice(-60) } : item
     );
-    this.save();
+    this.saveTaken();
     this.cdr.markForCheck();
   }
 
@@ -259,39 +322,29 @@ export class MedicationsCard implements OnDestroy {
     return `${now.getFullYear()}-${month}-${day}`;
   }
 
-  private newId(): string {
-    return `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-  }
 
-  private load(): Medication[] {
+  /**
+   * The doses marked taken today. The backend records a dose but does not yet
+   * answer which ones were taken, so the card keeps today's marks here and
+   * drops yesterday's on load.
+   */
+  private loadTaken(): string[] {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(TAKEN_KEY);
       const parsed = raw ? (JSON.parse(raw) as unknown) : null;
-      if (!Array.isArray(parsed)) {
-        return [];
-      }
-      return parsed
-        .filter(
-          (row): row is Medication =>
-            !!row && typeof row === 'object' && typeof (row as Medication).name === 'string'
-        )
-        .map((row) => ({
-          id: row.id || this.newId(),
-          name: row.name,
-          dose: typeof row.dose === 'string' ? row.dose : '',
-          times: Array.isArray(row.times) ? row.times.filter((time) => typeof time === 'string') : [],
-          note: typeof row.note === 'string' ? row.note : '',
-          remind: row.remind !== false,
-          taken: Array.isArray(row.taken) ? row.taken.filter((key) => typeof key === 'string') : [],
-        }));
+      const today = this.today();
+      return Array.isArray(parsed)
+        ? parsed.filter((key): key is string => typeof key === 'string' && key.startsWith(today))
+        : [];
     } catch {
       return [];
     }
   }
 
-  private save(): void {
+  private saveTaken(): void {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.meds));
+      const keys = this.meds.flatMap((medication) => medication.taken);
+      localStorage.setItem(TAKEN_KEY, JSON.stringify(keys.slice(-120)));
     } catch {
       // A blocked storage must not break the card.
     }

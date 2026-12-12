@@ -65,7 +65,9 @@
     </button>
   </div>
 
-  <p class="empty-note" *ngIf="!meds.length">{{ t('medsEmpty') }}</p>
+  <p class="empty-note" *ngIf="state === 'loading'">{{ t('medsLoading') }}</p>
+  <p class="error" *ngIf="state === 'error'" role="alert">{{ t('medsLoadError') }}</p>
+  <p class="empty-note" *ngIf="state === 'ready' && !meds.length">{{ t('medsEmpty') }}</p>
 
   <!-- The list -->
   <ul class="med-list" *ngIf="meds.length">
