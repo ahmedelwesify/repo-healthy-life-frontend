@@ -6,7 +6,7 @@ import {
   cloneReminders,
   readReminders,
 } from '../../services/reminder.service';
-import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -29,6 +29,7 @@ export class Settings implements OnDestroy {
 
   /** The service that raises a reminder while the app is open. */
   private readonly reminderService = inject(ReminderService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   theme: Theme = 'light';
   language: Language = 'en';
@@ -251,11 +252,15 @@ export class Settings implements OnDestroy {
   async toggleReminder(kind: ReminderKind, enabled: boolean): Promise<void> {
     this.reminders[kind].enabled = enabled;
 
+    // Saved before the browser is asked: the in-app reminder works without
+    // permission, and a prompt that is ignored or never answered must not
+    // leave a switch that looks on but was never stored.
+    this.saveSettings();
+
     if (enabled) {
       this.reminderPermission = await this.reminderService.askPermission();
+      this.cdr.markForCheck();
     }
-
-    this.saveSettings();
   }
 
   /** A new time is saved as soon as it is picked. */
