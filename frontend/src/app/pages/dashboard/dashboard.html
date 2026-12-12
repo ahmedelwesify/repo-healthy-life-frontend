@@ -136,7 +136,7 @@
         <h2>{{ t('dashDailyStats') }}</h2>
         <p class="section-description">
           @if (profileIncomplete) {
-            <a routerLink="/profile">{{ loadError }}</a>
+            <a routerLink="/profile">{{ t('dashProfileNeeded') }}</a>
           } @else {
             {{ loadError || t('dashDailyStatsSub') }}
           }
@@ -283,9 +283,18 @@
       </article>
 
     </div>
-  </section>
 
-  <!-- CHARTS ROW -->
+    @if (profileIncomplete) {
+      <div class="profile-first-run">
+        <div class="profile-first-run-copy">
+          <p class="eyebrow">{{ t('dashFirstRunEyebrow') }}</p>
+          <h3>{{ t('dashFirstRunTitle') }}</h3>
+          <p>{{ t('dashFirstRunBody') }}</p>
+        </div>
+        <a class="profile-first-run-cta" routerLink="/profile">{{ t('dashFirstRunCta') }}</a>
+      </div>
+    }
+  </section>
   <section class="dashboard-section charts-section" hlReveal>
 
     <!-- WEEKLY CALORIES CHART -->

@@ -387,6 +387,14 @@
   line-height: 1.6;
 }
 
+/* The incomplete-profile line is an action: it opens My Profile. */
+.section-description a {
+  color: var(--hl-primary-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* Metric cards */
 .metrics-grid {
   display: grid;
@@ -2636,4 +2644,53 @@
 @media (max-width: 640px) {
   .metric-link,
   .subtle-link { display: inline-flex; align-items: center; padding-block: 10px; margin-block: -10px; }
+}
+
+/* First run: no profile yet, so the page says what to do instead of stopping. */
+.profile-first-run {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--dash-border);
+  border-radius: 16px;
+  background: var(--hl-surface);
+}
+
+.profile-first-run-copy h3 {
+  margin: 2px 0 4px;
+  color: var(--dash-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.profile-first-run-copy p {
+  margin: 0;
+  color: var(--dash-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.profile-first-run-copy .eyebrow {
+  margin: 0;
+  color: var(--hl-primary-strong);
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+
+.profile-first-run-cta {
+  padding: 11px 18px;
+  border-radius: 11px;
+  background: var(--hl-primary-strong);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.profile-first-run-cta:hover {
+  filter: brightness(1.05);
 }

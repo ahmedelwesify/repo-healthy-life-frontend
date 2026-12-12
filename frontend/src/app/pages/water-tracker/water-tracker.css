@@ -2326,3 +2326,17 @@
   .delete-button,
   .toggle-button { min-height: 38px; }
 }
+
+/* Not a failure: the profile has no weight yet, so the goal cannot be set. */
+.info-message {
+  border: 1px solid var(--water-border);
+  background: var(--hl-surface);
+  color: var(--water-muted);
+}
+
+.info-message a {
+  color: var(--hl-primary-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

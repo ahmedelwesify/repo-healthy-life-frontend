@@ -45,7 +45,15 @@
           <span class="kpi-label">{{ t('anaAvgWater') }}</span>
         </div>
 
-        @if (waterUnavailable) {
+        @if (waterProfileIncomplete) {
+          <div class="kpi-value">
+            <strong>—</strong>
+          </div>
+
+          <div class="kpi-foot">
+            <span class="kpi-caption"><a routerLink="/profile">{{ t('anaProfileNeeded') }}</a></span>
+          </div>
+        } @else if (waterUnavailable) {
           <div class="kpi-value">
             <strong>{{ t('dashLoadFailed') }}</strong>
           </div>
@@ -251,7 +259,15 @@
           }
         </div>
 
-        @if (waterUnavailable) {
+        @if (waterProfileIncomplete) {
+          <div class="empty-state">
+            <span class="empty-state-icon" aria-hidden="true"><hl-icon name="drop" /></span>
+            <div class="empty-state-copy">
+              <strong>{{ t('anaProfileNeeded') }}</strong>
+              <p><a routerLink="/profile">{{ t('anaOpenProfile') }}</a></p>
+            </div>
+          </div>
+        } @else if (waterUnavailable) {
           <div class="empty-state">
             <span class="empty-state-icon" aria-hidden="true"><hl-icon name="drop" /></span>
             <div class="empty-state-copy">

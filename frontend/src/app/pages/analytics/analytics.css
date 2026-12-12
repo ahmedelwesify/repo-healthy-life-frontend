@@ -971,3 +971,12 @@
 @media (max-width: 640px) {
   .empty-state-link { min-height: 38px; display: inline-flex; align-items: center; }
 }
+
+/* The profile prompts are links, so they read as actions. */
+.kpi-caption a,
+.empty-state-copy a {
+  color: var(--hl-primary-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

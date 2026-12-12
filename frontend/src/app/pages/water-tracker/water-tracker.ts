@@ -3,7 +3,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 
 import { API_BASE } from '../../config/app-config';
 import { TranslationService } from '../../services/translation.service';
@@ -100,6 +100,13 @@ export class WaterTracker implements OnInit, OnDestroy {
   isLoading = true;
   errorMessage = '';
   successMessage = '';
+
+  /**
+   * True when the water endpoints answered 400 because the profile has no
+   * weight yet. That is not a failure: the page asks for the profile instead
+   * of showing an error, since the goal cannot be calculated without it.
+   */
+  profileIncomplete = false;
 
   /** The row being edited, and the amount in its box. */
   editingEntryId: number | null = null;
@@ -325,7 +332,11 @@ export class WaterTracker implements OnInit, OnDestroy {
         finish();
       },
       error: (error: unknown) => {
-        this.errorMessage = this.appendError(this.errorMessage, this.getApiErrorMessage(error));
+        if (this.isProfileIncomplete(error)) {
+          this.profileIncomplete = true;
+        } else {
+          this.errorMessage = this.appendError(this.errorMessage, this.getApiErrorMessage(error));
+        }
         finish();
       },
     });
@@ -349,7 +360,11 @@ export class WaterTracker implements OnInit, OnDestroy {
         finish();
       },
       error: (error: unknown) => {
-        this.errorMessage = this.appendError(this.errorMessage, this.getApiErrorMessage(error));
+        if (this.isProfileIncomplete(error)) {
+          this.profileIncomplete = true;
+        } else {
+          this.errorMessage = this.appendError(this.errorMessage, this.getApiErrorMessage(error));
+        }
         finish();
       },
     });
@@ -502,6 +517,11 @@ export class WaterTracker implements OnInit, OnDestroy {
   private isApiFailure(value: unknown): boolean {
     return !!value && typeof value === 'object' && !Array.isArray(value)
       && (value as Record<string, unknown>)['succeeded'] === false;
+  }
+
+  /** True for the backend's 400 "complete your profile first" answer. */
+  private isProfileIncomplete(error: unknown): boolean {
+    return error instanceof HttpErrorResponse && error.status === 400;
   }
 
   private getApiErrorMessage(error: unknown): string {

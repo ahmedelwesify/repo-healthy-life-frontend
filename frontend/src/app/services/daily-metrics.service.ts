@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, firstValueFrom, of } from 'rxjs';
+import { Observable, catchError, firstValueFrom, map, of } from 'rxjs';
 
 import { API_BASE } from '../config/app-config';
 import { AuthService } from './auth.service';
@@ -18,6 +18,8 @@ export interface DailyMetricsSnapshot {
   nutritionByDate: Map<string, number>;
   /** True when the water endpoints answered, false when the reads failed. */
   loadedWater: boolean;
+  /** True when the water reads answered 400: the profile has no weight yet. */
+  waterNeedsProfile?: boolean;
   /** True when the sleep endpoint answered, false when the read failed. */
   loadedSleep: boolean;
   /** True when the cardio endpoint answered, false when the read failed. */
@@ -97,16 +99,16 @@ export class DailyMetricsService {
 
   private async fetchAll(): Promise<DailyMetricsSnapshot> {
     const [waterToday, waterWeek, sleepRecords, cardioWeek, nutritionWeek] = await Promise.all([
-      this.read(this.http.get<unknown>(`${this.apiBase}/api/Water/today`)),
-      this.read(this.http.get<unknown>(`${this.apiBase}/api/Water/weekly`)),
+      this.readStatus(this.http.get<unknown>(`${this.apiBase}/api/Water/today`)),
+      this.readStatus(this.http.get<unknown>(`${this.apiBase}/api/Water/weekly`)),
       this.read(this.http.get<unknown>(`${this.apiBase}/api/Sleep`)),
       this.read(this.http.get<unknown>(`${this.apiBase}/api/Cardio/weekly`)),
       this.read(this.http.get<unknown>(`${this.apiBase}/api/nutrition/weekly`)),
     ]);
 
-    const waterByDate = this.parseWater(waterToday, waterWeek);
+    const waterByDate = this.parseWater(waterToday.data, waterWeek.data);
     const sleepByDate = this.parseSleep(sleepRecords);
-    const water = this.asRecord(this.unwrap(waterToday));
+    const water = this.asRecord(this.unwrap(waterToday.data));
     const goal = water ? this.numberField(water, 'dailyGoalMl', 'goalMl') : null;
 
     return {
@@ -115,7 +117,8 @@ export class DailyMetricsService {
       sleepByDate,
       cardioByDate: this.parseCardio(cardioWeek),
       nutritionByDate: this.parseNutrition(nutritionWeek),
-      loadedWater: waterToday !== null || waterWeek !== null,
+      loadedWater: waterToday.data !== null || waterWeek.data !== null,
+      waterNeedsProfile: waterToday.status === 400 || waterWeek.status === 400,
       loadedSleep: sleepRecords !== null,
       loadedCardio: cardioWeek !== null,
       loadedNutrition: nutritionWeek !== null,
@@ -124,6 +127,22 @@ export class DailyMetricsService {
 
   private read(request: Observable<unknown>): Promise<unknown | null> {
     return firstValueFrom(request.pipe(catchError(() => of(null))));
+  }
+
+  /**
+   * Reads a request and keeps the HTTP status, so a 400 (the profile has no
+   * weight yet) can be told apart from a failed read: the page asks for the
+   * profile instead of reporting a load failure.
+   */
+  private readStatus(request: Observable<unknown>): Promise<{ data: unknown | null; status: number }> {
+    return firstValueFrom(
+      request.pipe(
+        map((data) => ({ data, status: 200 })),
+        catchError((error: unknown) =>
+          of({ data: null, status: error instanceof HttpErrorResponse ? error.status : 0 }),
+        ),
+      ),
+    );
   }
 
   // ---------- Water ----------

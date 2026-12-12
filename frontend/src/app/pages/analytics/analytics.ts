@@ -124,6 +124,9 @@ export class Analytics implements OnInit, OnDestroy {
   metricsLoading = true;
   cardioUnavailable = false;
   waterUnavailable = false;
+
+  /** True when the water reads answered 400: the profile has no weight yet. */
+  waterProfileIncomplete = false;
   /** True when the sleep read from the API failed: the page says so instead of showing zero. */
   sleepUnavailable = false;
 
@@ -217,7 +220,8 @@ export class Analytics implements OnInit, OnDestroy {
         this.cardioUnavailable = !snapshot.loadedCardio;
         this.metricsLoading = false;
         this.sleepByDate = snapshot.sleepByDate;
-        this.waterUnavailable = !snapshot.loadedWater;
+        this.waterProfileIncomplete = snapshot.waterNeedsProfile === true;
+        this.waterUnavailable = !snapshot.loadedWater && !snapshot.waterNeedsProfile;
         this.sleepUnavailable = !snapshot.loadedSleep;
         refresh();
       }),
