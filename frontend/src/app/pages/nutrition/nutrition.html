@@ -93,7 +93,7 @@
     <section class="nutrition-summary" aria-label="Today's nutrition summary">
       <article class="summary-card">
         <div class="summary-icon"><hl-icon name="flame" [size]="16" /></div>
-        <p>{{ t('nutritionCaloriesToday') }}</p>
+        <p>{{ t('nutritionAccountCaloriesToday') }}</p>
         <h3>{{ totalCalories | number:'1.0-0' }}</h3>
         <span>{{ t('nutritionKcalConsumed') }}</span>
       </article>
@@ -118,6 +118,7 @@
     </section>
 
     <p class="summary-source" *ngIf="totalsFromAccount">{{ t('nutritionTotalsFromAccount') }}</p>
+    <p class="summary-source" *ngIf="localOnlyCount > 0">{{ t('nutritionTotalsExcludeLocal') }}</p>
 
     <!-- Food search -->
     <section class="content-card search-card" id="food-search"><span class="hl-card-icon" aria-hidden="true"><hl-icon name="search" [size]="16" /></span>

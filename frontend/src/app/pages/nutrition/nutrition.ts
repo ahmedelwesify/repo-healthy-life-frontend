@@ -252,6 +252,8 @@ export class Nutrition implements OnInit, OnDestroy {
    */
   private accountSave: 'idle' | 'saving' | 'saved' | 'local' = 'idle';
   private requestId = 0;
+  private accountEntriesLoaded = false;
+  private accountEntriesRead = 0;
 
   readonly meals: MealType[] = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
   readonly quickQuantities = [50, 100, 150, 200];
@@ -918,10 +920,7 @@ export class Nutrition implements OnInit, OnDestroy {
     };
   }
 
-  // The local log already holds every meal the user logged by hand, every
-  // photo estimate, and every plan item marked as eaten, so it is the one
-  // complete source for today's intake. The backend summary counts only the
-  // plan items, which made the number disagree with the progress bar.
+  // Account totals stay aligned with Dashboard; browser-only estimates stay in the log below.
   get dailyConsumedCalories(): number {
     return this.totalCalories;
   }
@@ -941,26 +940,22 @@ export class Nutrition implements OnInit, OnDestroy {
   get totalFat(): number { return this.total('fat'); }
 
   private total(key: MacroKey): number {
-    const local = this.todayFoods.reduce((sum, food) => sum + food.nutrients[key], 0);
-
-    // Nothing logged in this browser today: the account may still know about
-    // the plan meals eaten, and a zero would read as "ate nothing".
-    if (this.todayFoods.length > 0 || !this.accountToday) {
-      return local;
+    const saved = this.todayFoods.filter(food => Boolean(food.entryId));
+    if (this.accountEntriesLoaded || saved.length > 0) {
+      return saved.reduce((sum, food) => sum + food.nutrients[key], 0);
     }
-
-    return this.accountToday[key] > 0 ? this.accountToday[key] : local;
+    return this.accountToday?.[key] ?? 0;
   }
 
-  /** True when the four summary cards are showing the account's numbers. */
   get totalsFromAccount(): boolean {
-    return this.todayFoods.length === 0 && this.accountToday !== null && this.accountToday.calories > 0;
+    return this.accountEntriesLoaded || this.accountToday !== null;
   }
 
-  /**
-   * Reads today's totals from the account once, for a browser with no log.
-   * A failed read leaves the page exactly as it was: its own log is still there.
-   */
+  get localOnlyCount(): number {
+    return this.todayFoods.filter(food => food.localOnly === true ||
+      (!food.entryId && !this.accountEntryFor(food) && !food.id.startsWith('plan-'))).length;
+  }
+
   /**
    * Rebuilds today's rows from the account, which is the store the dashboard and
    * the summaries count.
@@ -972,8 +967,10 @@ export class Nutrition implements OnInit, OnDestroy {
    * meal-plan item) or one whose save has not landed yet stays here.
    */
   private syncAccountEntries(): void {
+    const read = ++this.accountEntriesRead;
     void this.entries.forDay(new Date()).then((rows) => {
-      if (!rows) return;
+      if (!rows || read !== this.accountEntriesRead) return;
+      this.accountEntriesLoaded = true;
 
       const accountRows: LoggedFood[] = rows.map((row) => ({
         id: `entry-${row.id}`,
@@ -995,7 +992,6 @@ export class Nutrition implements OnInit, OnDestroy {
         entryId: row.id,
       }));
 
-      const heldByAccount = new Set(rows.map(row => row.id));
       // The account's row for a food is the one that counts. A plan item marked
       // eaten is written to the account as an entry, and the page keeps its own
       // mirror row for instant feedback; without this the day counted the same
@@ -1003,8 +999,8 @@ export class Nutrition implements OnInit, OnDestroy {
       const accountRowKeys = new Set(accountRows.map(row => this.foodRowKey(row)));
       const keptLocal = this.loggedFoods.filter((food) => {
         if (!this.isToday(food.loggedAt)) return true;
-        if (food.entryId && heldByAccount.has(food.entryId)) return false;
-        if (!food.entryId && accountRowKeys.has(this.foodRowKey(food))) return false;
+        if (food.entryId) return false;
+        if (food.id.startsWith('plan-') && accountRowKeys.has(this.foodRowKey(food))) return false;
         return true;
       });
 
@@ -1047,6 +1043,7 @@ export class Nutrition implements OnInit, OnDestroy {
             return;
           }
           this.accountToday = { calories, protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0 };
+          this.cdr.markForCheck();
         } catch {
           this.accountToday = null;
         }

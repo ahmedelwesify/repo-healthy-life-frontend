@@ -187,6 +187,8 @@ describe('Nutrition food log API', () => {
     http.expectNone((req) => req.url.endsWith('/api/nutrition/entries') && req.method === 'POST');
     expect(component.todayFoods[0].localOnly).toBe(true);
     expect(component.logSaveLine).toBe(translation.translate('nutritionLogLocalOnly'));
+    expect(component.totalCalories).toBe(0);
+    expect(component.localOnlyCount).toBe(1);
   });
 
   it('shows the account\'s own entries for today', async () => {
@@ -224,6 +226,31 @@ describe('Nutrition food log API', () => {
 
     expect(component.todayFoods.length).toBe(1);
     expect(component.totalCalories).toBe(89);
+
+    component.addPhotoEstimate({
+      dishId: 3, name: 'Koshari plate', quantity: 300,
+      nutrients: { calories: 450, protein: 15, carbs: 70, fat: 12, fiber: null, sugar: null }, meal: 'Lunch',
+    } as never);
+    expect(component.todayFoods.length).toBe(2);
+    expect(component.totalCalories).toBe(89);
+    expect(component.totalProtein).toBe(1.1);
+    expect(component.localOnlyCount).toBe(1);
+  });
+
+  it('drops stale cached account rows after a successful empty read', async () => {
+    openPage();
+    const now = new Date().toISOString();
+    component.loggedFoods = [{ id: 'entry-61', foodId: '12', name: 'Bananas', brand: '', image: null,
+      quantity: 100, meal: 'Breakfast', nutrients: { calories: 89, protein: 1.1, carbs: 22.8, fat: 0.3, fiber: null, sugar: null },
+      loggedAt: now, entryId: 61 }];
+    component['recomputeLoggedFoods']();
+    component['syncAccountEntries']();
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries') && req.method === 'GET')
+      .flush({ succeeded: true, data: [] });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(component.todayFoods).toHaveLength(0);
+    expect(component.totalCalories).toBe(0);
   });
 
   it('unmarks the plan item when its row is removed, so the two agree', async () => {
