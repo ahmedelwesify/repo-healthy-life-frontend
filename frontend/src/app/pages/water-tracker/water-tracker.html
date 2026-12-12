@@ -159,11 +159,22 @@
           <div class="water-entries" *ngIf="todayEntries.length > 0">
             <div class="water-entry" *ngFor="let entry of todayEntries; trackBy: trackByIdentity">
               <div class="entry-icon"><hl-icon name="drop" [size]="16" /></div>
-              <div class="entry-info">
+              <div class="entry-info" *ngIf="editingEntryId !== entry.id">
                 <strong><bdi dir="ltr">{{ entry.amountMl | number }} ml</bdi></strong>
                 <span>{{ entry.createdAt | date:'shortTime' }}</span>
               </div>
-              <button type="button" class="delete-button" (click)="deleteEntry(entry.id)" [attr.aria-label]="t('waterDeleteAria').replace('{amount}', entry.amountMl.toString())">{{ t('waterDelete') }}</button>
+              <div class="entry-info entry-edit" *ngIf="editingEntryId === entry.id">
+                <input class="edit-amount" type="number" min="50" max="2000" step="1" [ngModel]="editingAmount" (ngModelChange)="editingAmount = $event" [attr.aria-label]="t('waterEditAria').replace('{amount}', entry.amountMl.toString())">
+                <span>{{ entry.createdAt | date:'shortTime' }}</span>
+              </div>
+              <div class="entry-actions" *ngIf="editingEntryId === entry.id">
+                <button type="button" class="save-button" (click)="saveEdit(entry)">{{ t('waterSave') }}</button>
+                <button type="button" class="cancel-button" (click)="cancelEdit()">{{ t('waterCancel') }}</button>
+              </div>
+              <div class="entry-actions" *ngIf="editingEntryId !== entry.id">
+                <button type="button" class="edit-button" (click)="startEdit(entry)" [attr.aria-label]="t('waterEditAria').replace('{amount}', entry.amountMl.toString())">{{ t('waterEdit') }}</button>
+                <button type="button" class="delete-button" (click)="deleteEntry(entry.id)" [attr.aria-label]="t('waterDeleteAria').replace('{amount}', entry.amountMl.toString())">{{ t('waterDelete') }}</button>
+              </div>
             </div>
           </div>
         </section>

@@ -194,4 +194,40 @@ describe('WaterTracker calculations and API integration', () => {
     const component = await create({ succeeded: true, data: { somethingElse: 3 } }, []);
     expect(component.errorMessage).toContain(translation.translate('waterApiReadError'));
   });
+
+  it('edits a recorded amount through PUT and recalculates the day', async () => {
+    const component = await create(
+      [{ id: 21, amountMl: 250, createdAt: '2026-12-06T10:00:00Z' }],
+      [{ date: '2026-12-06', totalMl: 250 }],
+    );
+
+    component.startEdit(component.todayEntries[0]);
+    expect(component.editingEntryId).toBe(21);
+    component.editingAmount = 400;
+    component.saveEdit(component.todayEntries[0]);
+
+    const request = httpTesting.expectOne(`${baseUrl}/api/Water/21`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ amountMl: 400 });
+    request.flush({ succeeded: true, data: null });
+    httpTesting.match(`${baseUrl}/api/Water/today`).forEach((req) =>
+      req.flush([{ id: 21, amountMl: 400, createdAt: '2026-12-06T10:00:00Z' }]));
+    httpTesting.match(`${baseUrl}/api/Water/weekly`).forEach((req) =>
+      req.flush([{ date: '2026-12-06', totalMl: 400 }]));
+
+    expect(component.consumedMl).toBe(400);
+    expect(component.editingEntryId).toBeNull();
+    expect(component.successMessage).toBe(translation.translate('waterUpdated'));
+  });
+
+  it('refuses an amount the backend would reject', async () => {
+    const component = await create([{ id: 22, amountMl: 250, createdAt: '2026-12-06T10:00:00Z' }], []);
+
+    component.startEdit(component.todayEntries[0]);
+    component.editingAmount = 10;
+    component.saveEdit(component.todayEntries[0]);
+
+    httpTesting.expectNone(`${baseUrl}/api/Water/22`);
+    expect(component.errorMessage).toBe(translation.translate('waterAmountInvalid'));
+  });
 });

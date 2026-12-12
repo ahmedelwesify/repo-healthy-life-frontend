@@ -99,6 +99,10 @@ export class WaterTracker implements OnInit, OnDestroy {
   errorMessage = '';
   successMessage = '';
 
+  /** The row being edited, and the amount in its box. */
+  editingEntryId: number | null = null;
+  editingAmount: number | null = null;
+
   // إضافة المياه
   customAmount = 250;
 
@@ -534,6 +538,64 @@ export class WaterTracker implements OnInit, OnDestroy {
 
   addCustomWater(): void {
     this.addWater(this.customAmount);
+  }
+
+  /** Opens one row for a new amount. */
+  startEdit(entry: WaterEntry): void {
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.editingEntryId = entry.id;
+    this.editingAmount = entry.amountMl;
+    this.cdr.markForCheck();
+  }
+
+  cancelEdit(): void {
+    this.editingEntryId = null;
+    this.editingAmount = null;
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * PUT /api/Water/{id} with the corrected amount.
+   *
+   * The backend takes 50 to 2000 ml, so a value outside that is refused here
+   * with the same range instead of being sent and bounced back.
+   */
+  saveEdit(entry: WaterEntry): void {
+    const amount = Math.round(Number(this.editingAmount));
+    if (!Number.isFinite(amount) || amount < 50 || amount > 2000) {
+      this.errorMessage = this.t('waterAmountInvalid');
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.http
+      .put<unknown>(`${this.apiBase}/api/Water/${entry.id}`, { amountMl: amount })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: unknown) => {
+          if (this.isApiFailure(response)) {
+            this.errorMessage = this.t('waterApiError');
+            this.cdr.markForCheck();
+            return;
+          }
+          this.todayEntries = this.todayEntries.map((row) =>
+            row.id === entry.id ? { ...row, amountMl: amount } : row,
+          );
+          this.recalculateConsumed();
+          this.updateWeeklyTodayTotal();
+          this.editingEntryId = null;
+          this.editingAmount = null;
+          this.successMessage = this.t('waterUpdated');
+          this.loadWaterData();
+        },
+        error: (error: unknown) => {
+          this.errorMessage = this.getApiErrorMessage(error);
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   deleteEntry(id: number): void {
