@@ -46,6 +46,14 @@ export class VerifyEmail implements OnDestroy {
   readonly signInMessage = signal('');
   readonly errorMessage = signal(this.email ? '' : this.t('verNoEmail'));
 
+  constructor() {
+    // Arriving here without a registration in progress used to show a red error
+    // on a page that could never work. Send the reader somewhere useful instead.
+    if (!this.email) {
+      void this.router.navigateByUrl('/login');
+    }
+  }
+
   readonly codeForm = this.formBuilder.nonNullable.group({
     otp: ['', [Validators.required]],
   });
