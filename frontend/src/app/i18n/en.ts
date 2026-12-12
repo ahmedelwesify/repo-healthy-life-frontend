@@ -770,7 +770,7 @@ export const en: Record<string, string> = {
       cardioDeleteToday: 'Delete today’s cardio',
       cardioConfirmDeleteToday: 'Delete today’s cardio record from the server?',
       cardioWeeklyDuration: 'Weekly Duration',
-      cardioSummarySourceNote: 'Minutes come from your account on the server, for every device. Distance, calories and the activity count come from the log on this device.',
+      cardioSummarySourceNote: 'Your sessions are saved on your account, so the minutes, the calories and the count read the same on every device you sign in on.',
       cardioLocalOnly: 'Local only, not synced',
       cardioLocalOnlyNotice: 'Exercise name, date, distance, and calories are saved on this device only.',
       cardioLocalDetailsSaveError: 'The cardio duration synced, but local exercise details could not be saved on this device.',

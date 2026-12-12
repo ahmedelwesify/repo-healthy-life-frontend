@@ -771,7 +771,7 @@ export const ar: Record<string, string> = {
       cardioDeleteToday: 'حذف كارديو اليوم',
       cardioConfirmDeleteToday: 'هل تريد حذف سجل كارديو اليوم من الخادم؟',
       cardioWeeklyDuration: 'مدة الكارديو هذا الأسبوع',
-      cardioSummarySourceNote: 'الدقائق محسوبة من حسابك على السيرفر لكل الأجهزة، أما المسافة والسعرات وعدد الأنشطة فمن سجل هذا الجهاز.',
+      cardioSummarySourceNote: 'جلساتك محفوظة في حسابك، فالدقايق والسعرات والعدد بيقروا زي بعض على أي جهاز تدخل منه.',
       cardioLocalOnly: 'محلي فقط، غير متزامن',
       cardioLocalOnlyNotice: 'اسم التمرين والتاريخ والمسافة والسعرات محفوظة على هذا الجهاز فقط.',
       cardioLocalDetailsSaveError: 'تمت مزامنة مدة الكارديو، لكن تعذر حفظ تفاصيل التمرين محليًا على هذا الجهاز.',

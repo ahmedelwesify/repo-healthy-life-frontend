@@ -226,6 +226,30 @@ describe('Nutrition food log API', () => {
     expect(component.totalCalories).toBe(89);
   });
 
+  it('unmarks the plan item when its row is removed, so the two agree', async () => {
+    openPage();
+    component.plan = [{
+      id: 5, meal: 'Lunch', time: '13:00', food: 'Rice', quantity: 150,
+      calories: 195, protein: 4, carbs: 42, fat: 0.5, eaten: true,
+    } as never];
+    component.loggedFoods = [{
+      id: 'plan-5', foodId: 'plan-5', name: 'Rice', brand: '', image: null, quantity: 150, meal: 'Lunch',
+      nutrients: { calories: 195, protein: 4, carbs: 42, fat: 0.5, fiber: null, sugar: null },
+      loggedAt: new Date().toISOString(),
+    }];
+    component['recomputeLoggedFoods']();
+
+    await component.deleteFood('plan-5');
+
+    const unmark = http.expectOne((req) => req.url.endsWith('/api/nutrition/meal-plan/items/5/eaten'));
+    expect(unmark.request.method).toBe('PUT');
+    expect(unmark.request.body).toEqual({ isEaten: false });
+    unmark.flush({ succeeded: true, message: 'ok', error: null, data: null });
+
+    expect(component.plan[0].eaten).toBe(false);
+    expect(component.todayFoods.length).toBe(0);
+  });
+
   it('does not send a plan meal, which the account already counts', async () => {
     openPage();
 

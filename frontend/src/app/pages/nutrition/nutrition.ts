@@ -839,6 +839,43 @@ export class Nutrition implements OnInit, OnDestroy {
     this.pushFoodToAccount(entry);
   }
 
+  /**
+   * Unmarks the plan item this food came from, so the plan and the log agree.
+   *
+   * A meal-plan item marked as eaten is what put an entry on the account, so
+   * removing the entry without unmarking it would leave the plan claiming a food
+   * that no longer counts anywhere. One tap on the row therefore clears both.
+   */
+  private releasePlanItem(entry: LoggedFood): void {
+    const item = this.plan.find(meal =>
+      meal.eaten
+      && meal.meal === entry.meal
+      && Math.round(meal.quantity) === Math.round(entry.quantity)
+      && this.sameFoodName(meal.food, entry.name)
+    );
+
+    if (!item) {
+      return;
+    }
+
+    this.plan = this.plan.map(meal => meal.id === item.id ? { ...meal, eaten: false } : meal);
+    this.recomputeGroupedPlan();
+    this.savePlan();
+
+    this.http.put<unknown>(`${this.apiBase}/api/nutrition/meal-plan/items/${item.id}/eaten`, { isEaten: false })
+      .subscribe({
+        next: () => { this.cdr.markForCheck(); },
+        error: () => {
+          // The account did not take it, so the plan goes back to how it was and
+          // the two are left saying the same thing.
+          this.plan = this.plan.map(meal => meal.id === item.id ? { ...meal, eaten: true } : meal);
+          this.recomputeGroupedPlan();
+          this.savePlan();
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
   async deleteFood(id: string): Promise<void> {
     const entry = this.loggedFoods.find((food) => food.id === id);
     if (!entry) return;
@@ -857,6 +894,7 @@ export class Nutrition implements OnInit, OnDestroy {
       }
     }
 
+    this.releasePlanItem(entry);
     this.loggedFoods = this.loggedFoods.filter((food) => food.id !== id);
     this.recomputeLoggedFoods();
     this.saveLoggedFoods();
@@ -871,6 +909,7 @@ export class Nutrition implements OnInit, OnDestroy {
     // would disagree about what was eaten.
     for (const food of this.todayFoods) {
       if (food.entryId) void this.entries.remove(food.entryId);
+      this.releasePlanItem(food);
     }
     this.loggedFoods = this.loggedFoods.filter((food) => !todayIds.has(food.id));
     this.recomputeLoggedFoods();
