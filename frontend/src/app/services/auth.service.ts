@@ -357,23 +357,19 @@ export class AuthService {
   /**
    * True when a session is stored and its JWT has not expired.
    *
-   * The backend issues no refresh token, so an expired token can only mean the
-   * user has to sign in again. The route guard uses this, and drops a dead
-   * session instead of letting a page open and fail every request with 401.
+   * A session whose access token has run out is not thrown away here: the
+   * guard asks canRenew() first, and only a session that cannot be renewed ends
+   * with the person signing in again.
    */
   hasValidSession(): boolean {
     const session = this.user();
+    return session !== null && !this.isExpired(session.token);
+  }
 
-    if (!session) {
-      return false;
-    }
-
-    if (!this.isExpired(session.token)) {
-      return true;
-    }
-
-    this.logout();
-    return false;
+  /** True when the access token has run out but a refresh token can renew it. */
+  canRenew(): boolean {
+    const session = this.user();
+    return Boolean(session?.refreshToken) && this.isExpired(session?.token ?? '');
   }
 
   /**
