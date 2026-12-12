@@ -13,7 +13,7 @@
         <p>{{ translation.translate('ulHeroDescription') }}</p>
 
         <a routerLink="/workouts" class="back-button">
-          <span>←</span> {{ translation.translate('ulBackToWorkouts') }}
+          <span class="hl-arrow">←</span> {{ translation.translate('ulBackToWorkouts') }}
         </a>
       </div>
     </section>
@@ -98,7 +98,7 @@
                 {{ day.type === 'rest'
                   ? translation.translate('ulViewDay')
                   : translation.translate('ulViewWorkout') }}
-                <span>→</span>
+                <span class="hl-arrow">→</span>
               </button>
             </div>
           </article>

@@ -21,7 +21,7 @@
       </p>
 
       <a routerLink="/workouts" class="back-button">
-        <span>←</span>
+        <span class="hl-arrow">←</span>
         {{ translation.translate('backToWorkouts') }}
       </a>
 
@@ -152,7 +152,7 @@
                 (click)="selectDay(day.key)"
               >
                 {{ translation.translate('viewDay') }}
-                <span>→</span>
+                <span class="hl-arrow">→</span>
               </button>
 
             } @else {
@@ -163,7 +163,7 @@
                 (click)="selectDay(day.key)"
               >
                 {{ translation.translate('viewWorkout') }}
-                <span>→</span>
+                <span class="hl-arrow">→</span>
               </button>
 
             }

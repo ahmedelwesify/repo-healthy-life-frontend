@@ -794,3 +794,21 @@
 @media (max-width: 640px) {
   .reset-day { min-height: 34px; padding-inline: 12px; }
 }
+
+/* A row of day cards is one block: the button sits at the bottom of every
+   card, so cards with a longer description do not leave their buttons
+   floating at a different height than the rest of the row. */
+.day-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.day-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.day-card-content > .day-button {
+  margin-top: auto;
+}

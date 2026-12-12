@@ -237,6 +237,14 @@
   background: var(--hl-surface-subtle);
 }
 
+:host-context(html[data-theme='dark']) .photo-thumb {
+  background: var(--hl-surface-subtle);
+}
+
+:host-context(html[data-theme='dark']) .photo-thumb-empty {
+  color: var(--hl-text-secondary);
+}
+
 :host-context(html[data-theme='dark']) .photo-drop {
   background: var(--hl-surface-subtle);
   border-color: var(--hl-border-strong);

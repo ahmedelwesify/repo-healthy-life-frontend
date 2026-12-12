@@ -715,3 +715,11 @@ html[data-theme='light'] {
   background: var(--hl-primary-tint);
   color: var(--hl-primary-strong);
 }
+
+/* Direction arrows follow the reading direction: a forward arrow points left
+   in Arabic, and the back arrow points right. Mirroring the glyph keeps one
+   markup arrow correct in both languages. */
+[dir='rtl'] .hl-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
