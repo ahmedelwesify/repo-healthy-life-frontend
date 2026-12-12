@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { NutritionEntriesService, ServerNutritionEntry } from '../../services/nutrition-entries.service';
+import { VitalsService, ServerWeight } from '../../services/vitals.service';
 import { Analytics } from './analytics';
 import { DailyMetricsService, DailyMetricsSnapshot } from '../../services/daily-metrics.service';
 
@@ -50,31 +52,26 @@ function dateKey(offsetDays: number): string {
   return `${year}-${month}-${day}`;
 }
 
-function food(name: string, calories: number, protein: number, carbs: number, fat: number, loggedAt: string) {
-  return {
-    id: `food-${name}-${loggedAt}`,
-    foodId: `f-${name}`,
-    name,
-    brand: 'test',
-    image: null,
-    quantity: 1,
-    meal: 'Lunch',
-    nutrients: { calories, protein, carbs, fat, fiber: null, sugar: null },
-    loggedAt,
-  };
+function food(id: number, calories: number, protein: number, carbs: number, fat: number, date: string): ServerNutritionEntry {
+  return { id, foodId: id, foodName: 'Food', foodNameAr: null, mealType: 'lunch', mealTypeId: null,
+    grams: 100, calories, protein, carbs, fat, date, eatenAt: null };
 }
 
 describe('Analytics', () => {
   let fixture: ComponentFixture<Analytics>;
   let component: Analytics;
   let metrics: FakeDailyMetrics;
+  let accountFoods: ServerNutritionEntry[];
+  let accountWeights: ServerWeight[];
+  let failNutrition: boolean;
 
   async function create(): Promise<void> {
     fixture = TestBed.createComponent(Analytics);
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
-    // The water and sleep read resolves after the first render, so draw again.
+    await new Promise(resolve => setTimeout(resolve));
+    // Draw once the account reads and their follow-up rebuilds have completed.
     fixture.detectChanges();
   }
 
@@ -99,10 +96,19 @@ describe('Analytics', () => {
   beforeEach(async () => {
     localStorage.clear();
     metrics = new FakeDailyMetrics();
+    accountFoods = [];
+    accountWeights = [];
+    failNutrition = false;
 
     await TestBed.configureTestingModule({
       imports: [Analytics],
-      providers: [provideRouter([]), { provide: DailyMetricsService, useValue: metrics }],
+      providers: [
+        provideRouter([]),
+        { provide: DailyMetricsService, useValue: metrics },
+        { provide: NutritionEntriesService, useValue: { forDay: async (day: Date) =>
+          failNutrition ? null : accountFoods.filter(row => new Date(`${row.date}T12:00:00`).getTime() === day.getTime()) } },
+        { provide: VitalsService, useValue: { listWeight: async () => accountWeights } },
+      ],
     }).compileComponents();
   });
 
@@ -126,18 +132,11 @@ describe('Analytics', () => {
   });
 
   it('aggregates the entries logged for each day', async () => {
-    localStorage.setItem(
-      'healthy-life-nutrition-log-v1',
-      JSON.stringify([
-        food('Rice', 500, 10, 90, 5, dateKey(0)),
-        food('Chicken', 300, 40, 0, 8, dateKey(0)),
-        food('Old meal', 900, 20, 60, 20, dateKey(10)),
-      ])
-    );
-
+    accountFoods = [food(1, 500, 10, 90, 5, dateKey(0)), food(2, 300, 40, 0, 8, dateKey(0))];
+    localStorage.setItem('healthy-life-nutrition-log-v1', JSON.stringify([{ nutrients: { calories: 9000 }, loggedAt: dateKey(0) }]));
     serverMetrics({ [dateKey(0)]: 2000 }, { [dateKey(0)]: 7.5 }, { [dateKey(0)]: 30 });
-
-    localStorage.setItem('healthyLifeGoals', JSON.stringify({ waterGoal: 2, sleepGoal: 8 }));
+    metrics.snapshot.waterGoalMl = 2000;
+    localStorage.setItem('healthyLifeGoals', JSON.stringify({ waterGoal: 9 }));
 
     await create();
 
@@ -160,48 +159,24 @@ describe('Analytics', () => {
     expect(component.hasMacroData).toBe(true);
   });
 
-  it('excludes entries older than the selected range', async () => {
-    localStorage.setItem(
-      'healthy-life-nutrition-log-v1',
-      JSON.stringify([food('Old meal', 900, 20, 60, 20, dateKey(10))])
-    );
-
+  it('reports only the seven days the weekly endpoints cover', async () => {
+    accountFoods = [food(1, 900, 20, 60, 20, dateKey(10))];
     await create();
-
+    expect(component.days.length).toBe(7);
     expect(component.summary.daysWithMeals).toBe(0);
-    expect(component.summary.highestCalories).toBe(0);
+    expect(fixture.nativeElement.textContent).not.toContain(component.t('anaRange30'));
   });
 
-  it('switches between the 7 and 30 day ranges', async () => {
-    localStorage.setItem(
-      'healthy-life-nutrition-log-v1',
-      JSON.stringify([food('Meal', 600, 20, 60, 20, dateKey(20))])
-    );
-
+  it('does not treat a failed account read as an empty food log', async () => {
+    failNutrition = true;
     await create();
-
-    expect(component.rangeDays).toBe(7);
-    expect(component.days.length).toBe(7);
-    expect(component.summary.daysWithMeals).toBe(0);
-
-    component.setRange(30);
-
-    expect(component.days.length).toBe(30);
-    expect(component.summary.daysWithMeals).toBe(1);
-
-    component.setRange(7);
-
-    expect(component.days.length).toBe(7);
+    expect(component.nutritionUnavailable).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain(component.t('dashLoadFailed'));
+    expect(fixture.nativeElement.textContent).not.toContain(component.t('anaNoCalories'));
   });
 
   it('leaves a gap in the calorie line for days without meals', async () => {
-    localStorage.setItem(
-      'healthy-life-nutrition-log-v1',
-      JSON.stringify([
-        food('Meal', 600, 20, 60, 20, dateKey(4)),
-        food('Meal', 700, 20, 60, 20, dateKey(0)),
-      ])
-    );
+    accountFoods = [food(1, 600, 20, 60, 20, dateKey(4)), food(2, 700, 20, 60, 20, dateKey(0))];
 
     await create();
 
@@ -213,11 +188,9 @@ describe('Analytics', () => {
   });
 
   it('builds one connected segment when every day has meals', async () => {
-    const log = [0, 1, 2, 3, 4, 5, 6].map(offset =>
-      food(`Meal ${offset}`, 500 + offset * 10, 20, 60, 20, dateKey(offset))
+    accountFoods = [0, 1, 2, 3, 4, 5, 6].map(offset =>
+      food(offset, 500 + offset * 10, 20, 60, 20, dateKey(offset))
     );
-
-    localStorage.setItem('healthy-life-nutrition-log-v1', JSON.stringify(log));
 
     await create();
 
@@ -226,64 +199,19 @@ describe('Analytics', () => {
     expect(component.calorieDots.length).toBe(7);
   });
 
-  it('compares the selected period with the one before it', async () => {
-    const log = [
-      food('This week', 1000, 20, 60, 20, dateKey(0)),
-      food('Last week', 500, 20, 60, 20, dateKey(8)),
-    ];
-
-    localStorage.setItem('healthy-life-nutrition-log-v1', JSON.stringify(log));
-
+  it('charts the latest account weigh-in per day without a browser snapshot', async () => {
+    const record = (id: number, offset: number, stamp: string, weightKg: number) => ({
+      id, weightKg, recordedAt: `${dateKey(offset)}T${stamp}`, loggedAt: '',
+    });
+    accountWeights = [record(2, 0, '12:00:00', 80), record(1, 5, '12:00:00', 82.5),
+      record(3, 0, '08:00:00', 81), record(4, 10, '12:00:00', 84)];
+    localStorage.setItem('healthyLifeProfile', JSON.stringify({ currentWeightKg: 110 }));
     await create();
-
-    expect(component.summary.avgCalories).toBe(1000);
-    expect(component.previousSummary.avgCalories).toBe(500);
-    expect(component.calorieChangePct).toBe(100);
-    expect(component.formatPercent(component.calorieChangePct)).toBe('+100%');
-  });
-
-  it('records the profile weight once per day', async () => {
-    localStorage.setItem('healthyLifeProfile', JSON.stringify({ currentWeightKg: 82.4 }));
-
-    await create();
-
-    const stored = JSON.parse(localStorage.getItem('healthy-life-weight-history-v1') ?? '[]');
-
-    expect(stored.length).toBe(1);
-    expect(stored[0].weightKg).toBe(82.4);
-    expect(component.currentWeightKg).toBe(82.4);
-    expect(component.weightChangeKg).toBeNull();
-    expect(component.weightPoints.length).toBe(1);
-  });
-
-  it('charts weight when two days are recorded', async () => {
-    localStorage.setItem('healthyLifeProfile', JSON.stringify({ currentWeightKg: 80 }));
-    localStorage.setItem(
-      'healthy-life-weight-history-v1',
-      JSON.stringify([
-        { date: dateKey(5), weightKg: 82.5 },
-        { date: dateKey(2), weightKg: 81.4 },
-      ])
-    );
-
-    await create();
-
-    expect(component.weightPoints.length).toBe(3);
+    expect(component.weightPoints.length).toBe(2);
+    expect(component.currentWeightKg).toBe(80);
     expect(component.weightChangeKg).toBe(-2.5);
     expect(component.weightSegments.length).toBe(1);
-    expect(component.weightGrid.length).toBe(5);
-    expect(component.weightMax).toBeGreaterThan(component.weightMin);
-  });
-
-  it('does not duplicate today\'s weight snapshot', async () => {
-    localStorage.setItem('healthyLifeProfile', JSON.stringify({ currentWeightKg: 80 }));
-
-    await create();
-    await create();
-
-    const stored = JSON.parse(localStorage.getItem('healthy-life-weight-history-v1') ?? '[]');
-
-    expect(stored.length).toBe(1);
+    expect(localStorage.getItem('healthy-life-weight-history-v1')).toBeNull();
   });
 
   it('counts habit levels per day', async () => {
@@ -300,6 +228,7 @@ describe('Analytics', () => {
   it('keeps the water scale above both the goal and the biggest day', async () => {
     localStorage.setItem('healthyLifeGoals', JSON.stringify({ waterGoal: 2 }));
     serverMetrics({ [dateKey(0)]: 3000 });
+    metrics.snapshot.waterGoalMl = 2400;
 
     await create();
 

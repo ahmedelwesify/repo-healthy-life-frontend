@@ -9,6 +9,7 @@ import { AuthService } from './auth.service';
 export interface DailyMetricsSnapshot {
   /** Local YYYY-MM-DD key to millilitres of water. */
   waterByDate: Map<string, number>;
+  waterGoalMl?: number;
   /** Local YYYY-MM-DD key to hours of sleep, or null when that day has no record. */
   sleepByDate: Map<string, number | null>;
   /** Local YYYY-MM-DD key to minutes of cardio. */
@@ -105,9 +106,12 @@ export class DailyMetricsService {
 
     const waterByDate = this.parseWater(waterToday, waterWeek);
     const sleepByDate = this.parseSleep(sleepRecords);
+    const water = this.asRecord(this.unwrap(waterToday));
+    const goal = water ? this.numberField(water, 'dailyGoalMl', 'goalMl') : null;
 
     return {
       waterByDate,
+      waterGoalMl: goal !== null && goal > 0 ? goal : undefined,
       sleepByDate,
       cardioByDate: this.parseCardio(cardioWeek),
       nutritionByDate: this.parseNutrition(nutritionWeek),

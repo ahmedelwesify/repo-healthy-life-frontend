@@ -5,44 +5,8 @@ import { TranslationService } from '../../services/translation.service';
 import { CountUpDirective } from '../../shared/count-up.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { DailyMetricsService } from '../../services/daily-metrics.service';
-
-interface StoredNutritionFood {
-  id: string;
-  foodId: string;
-  name: string;
-  brand: string;
-  image: string | null;
-  quantity: number;
-  meal: 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
-  nutrients: {
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number | null;
-    sugar: number | null;
-  };
-  loggedAt: string;
-}
-
-interface CardioActivity {
-  id: number;
-  exerciseName: string;
-  duration: number;
-  distance: number | null;
-  calories: number | null;
-  date: string;
-}
-
-interface UserGoals {
-  waterGoal?: number;
-  sleepGoal?: number;
-}
-
-interface StoredProfile {
-  currentWeightKg?: number | null;
-  weight?: number | null;
-}
+import { NutritionEntriesService, ServerNutritionEntry } from '../../services/nutrition-entries.service';
+import { VitalsService } from '../../services/vitals.service';
 
 export interface WeightPoint {
   date: string;
@@ -58,8 +22,6 @@ export interface AnalyticsDay {
   carbs: number;
   fat: number;
   mealsLogged: number;
-  /** True when the calories came from the account because this browser had none. */
-  caloriesFromAccount: boolean;
   waterMl: number;
   waterLogged: boolean;
   sleepHours: number | null;
@@ -109,7 +71,7 @@ const EMPTY_SUMMARY: AnalyticsSummary = {
   daysWithMeals: 0,
   highestCalories: 0,
   waterAvgMl: 0,
-  waterGoalMl: 2500,
+  waterGoalMl: 0,
   waterGoalDays: 0,
   waterGoalPct: 0,
   sleepAvgHours: null,
@@ -138,12 +100,9 @@ export class Analytics implements OnInit, OnDestroy {
     return this.translation.translate(key);
   }
 
-  private readonly nutritionKey = 'healthy-life-nutrition-log-v1';
-  private readonly goalsKey = 'healthyLifeGoals';
-  private readonly profileKey = 'healthyLifeProfile';
-  private readonly weightHistoryKey = 'healthy-life-weight-history-v1';
-
   private readonly metrics = inject(DailyMetricsService);
+  private readonly entries = inject(NutritionEntriesService);
+  private readonly vitals = inject(VitalsService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   /** Water and sleep as the backend holds them, keyed by local YYYY-MM-DD. */
@@ -154,24 +113,24 @@ export class Analytics implements OnInit, OnDestroy {
 
   /** True when the cardio endpoint answered, so zero means zero. */
   private cardioFromServer = false;
-  /** Calories the account holds per day, from /api/nutrition/weekly. */
-  private nutritionByDate = new Map<string, number>();
+  private nutritionByDate = new Map<string, ServerNutritionEntry[]>();
+  private accountWeights: WeightPoint[] = [];
+  nutritionLoading = true;
+  nutritionUnavailable = false;
+  weightLoading = true;
+  weightUnavailable = false;
   private sleepByDate = new Map<string, number | null>();
   /** True when the water read from the API failed: the page says so instead of showing zero. */
+  metricsLoading = true;
+  cardioUnavailable = false;
   waterUnavailable = false;
   /** True when the sleep read from the API failed: the page says so instead of showing zero. */
   sleepUnavailable = false;
 
-  readonly rangeOptions = [
-    { days: 7, key: 'anaRange7' },
-    { days: 30, key: 'anaRange30' },
-  ];
-
-  rangeDays = 7;
+  readonly rangeDays = 7;
 
   days: AnalyticsDay[] = [];
   summary: AnalyticsSummary = { ...EMPTY_SUMMARY };
-  previousSummary: AnalyticsSummary = { ...EMPTY_SUMMARY };
 
   weightPoints: WeightPoint[] = [];
   currentWeightKg: number | null = null;
@@ -216,7 +175,6 @@ export class Analytics implements OnInit, OnDestroy {
   calorieGrid: ChartGridLine[] = [];
   calorieSegments: ChartSegment[] = [];
   calorieDots: ChartPoint[] = [];
-  calorieGoalY: number | null = null;
 
   waterMax = 1;
   waterGoalBottom = 0;
@@ -244,49 +202,56 @@ export class Analytics implements OnInit, OnDestroy {
     this.compactQuery?.removeEventListener('change', this.onViewportChange);
   }
 
-  setRange(days: number): void {
-    if (days === this.rangeDays) {
-      return;
-    }
-
-    this.rangeDays = days;
-    this.rebuild();
-  }
-
-  /**
-   * Water and sleep live on the backend, so the charts read them from the API
-   * instead of the localStorage keys nothing writes any more.
-   */
   private async loadServerMetrics(): Promise<void> {
-    const snapshot = await this.metrics.load();
-
-    this.waterByDate = snapshot.waterByDate;
-    this.cardioByDate = snapshot.cardioByDate;
-    this.cardioFromServer = snapshot.loadedCardio;
-    this.sleepByDate = snapshot.sleepByDate;
-    this.nutritionByDate = snapshot.nutritionByDate;
-    this.waterUnavailable = !snapshot.loadedWater;
-    this.sleepUnavailable = !snapshot.loadedSleep;
-
-    this.rebuild();
-    this.cdr.markForCheck();
+    const dates = this.days.map(day => day.date);
+    const refresh = () => {
+      this.rebuild();
+      this.cdr.markForCheck();
+    };
+    await Promise.all([
+      this.metrics.load(true).then(snapshot => {
+        this.waterByDate = snapshot.waterByDate;
+        this.waterGoalMl = snapshot.waterGoalMl ?? 0;
+        this.cardioByDate = snapshot.cardioByDate;
+        this.cardioFromServer = snapshot.loadedCardio;
+        this.cardioUnavailable = !snapshot.loadedCardio;
+        this.metricsLoading = false;
+        this.sleepByDate = snapshot.sleepByDate;
+        this.waterUnavailable = !snapshot.loadedWater;
+        this.sleepUnavailable = !snapshot.loadedSleep;
+        refresh();
+      }),
+      Promise.all(dates.map(key => this.entries.forDay(new Date(`${key}T12:00:00`)))).then(results => {
+        this.nutritionLoading = false;
+        this.nutritionUnavailable = results.some(rows => rows === null);
+        if (!this.nutritionUnavailable) {
+          this.nutritionByDate = new Map(dates.map((key, index) => [key, results[index] ?? []]));
+        }
+        refresh();
+      }),
+      this.vitals.listWeight(dates[0], dates[dates.length - 1]).then(rows => {
+        this.weightLoading = false;
+        this.weightUnavailable = rows === null;
+        const byDay = new Map<string, { weightKg: number; time: number }>();
+        for (const row of rows ?? []) {
+          const value = new Date(row.recordedAt ?? row.loggedAt);
+          const time = value.getTime();
+          if (!Number.isFinite(time) || !Number.isFinite(row.weightKg) || row.weightKg <= 0) continue;
+          const key = this.dateKey(value);
+          if (!dates.includes(key)) continue;
+          if (time >= (byDay.get(key)?.time ?? -Infinity)) byDay.set(key, { weightKg: row.weightKg, time });
+        }
+        this.accountWeights = Array.from(byDay, ([date, point]) => ({ date, weightKg: point.weightKg }))
+          .sort((a, b) => a.date.localeCompare(b.date));
+        refresh();
+      }),
+    ]);
   }
-
-  // =====================================
-  // Rebuild
-  // =====================================
 
   private rebuild(): void {
-    const loaded = this.loadDays(this.rangeDays * 2);
-
-    this.days = loaded.slice(this.rangeDays);
-    const previous = loaded.slice(0, this.rangeDays);
-
+    this.days = this.loadDays(this.rangeDays);
     this.summary = this.buildSummary(this.days);
-    this.previousSummary = this.buildSummary(previous);
-
     this.loadWeight();
-
     this.buildCalorieChart();
     this.buildWaterChart();
     this.buildWeightChart();
@@ -305,67 +270,7 @@ export class Analytics implements OnInit, OnDestroy {
     return `${year}-${month}-${day}`;
   }
 
-  private isDateOnKey(value: string, dateKey: string): boolean {
-    if (!value) {
-      return false;
-    }
-
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      return value === dateKey;
-    }
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-      return false;
-    }
-
-    return this.dateKey(date) === dateKey;
-  }
-
-  // =====================================
-  // LocalStorage
-  // =====================================
-
-  private readStorage<T>(key: string): T | null {
-    try {
-      const saved = localStorage.getItem(key);
-
-      if (!saved) {
-        return null;
-      }
-
-      return JSON.parse(saved) as T;
-    } catch {
-      return null;
-    }
-  }
-
-  private writeStorage(key: string, value: unknown): void {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch (error) {
-      console.error('Unable to save analytics data:', error);
-    }
-  }
-
-  // =====================================
-  // Day Loading
-  // =====================================
-
   loadDays(count: number): AnalyticsDay[] {
-    const nutrition = this.readStorage<StoredNutritionFood[]>(this.nutritionKey);
-    const goals = this.readStorage<UserGoals>(this.goalsKey);
-    const profile = this.readStorage<UserGoals>(this.profileKey);
-
-    const waterGoalLiters = Number(goals?.waterGoal ?? profile?.waterGoal ?? 2.5);
-    const waterGoalMl =
-      Number.isFinite(waterGoalLiters) && waterGoalLiters > 0
-        ? Math.round(waterGoalLiters * 1000)
-        : 2500;
-
-    const nutritionLog = Array.isArray(nutrition) ? nutrition : [];
-
     const days: AnalyticsDay[] = [];
     const today = new Date();
     today.setHours(12, 0, 0, 0);
@@ -377,21 +282,9 @@ export class Analytics implements OnInit, OnDestroy {
       date.setDate(date.getDate() - offset);
 
       const key = this.dateKey(date);
-      const index = count - 1 - offset;
 
-      const dailyFoods = nutritionLog.filter(food =>
-        food &&
-        typeof food.loggedAt === 'string' &&
-        this.isDateOnKey(food.loggedAt, key) &&
-        food.nutrients
-      );
-
-      const calories = dailyFoods.reduce((total, food) => {
-        const value = Number(food.nutrients.calories);
-
-        return total + (Number.isFinite(value) && value > 0 ? value : 0);
-      }, 0);
-
+      const dailyFoods = this.nutritionByDate.get(key) ?? [];
+      const calories = this.sumMacro(dailyFoods, 'calories');
       const protein = this.sumMacro(dailyFoods, 'protein');
       const carbs = this.sumMacro(dailyFoods, 'carbs');
       const fat = this.sumMacro(dailyFoods, 'fat');
@@ -405,13 +298,6 @@ export class Analytics implements OnInit, OnDestroy {
         ? this.cardioByDate.get(key) ?? 0
         : 0;
 
-      // The account counts the meal-plan items marked as eaten; food added by
-      // hand in this browser never reaches it. So the account's number is used
-      // only for a day this browser has nothing for, never to lower a day that
-      // has its own record.
-      const accountCalories = dailyFoods.length === 0 ? this.nutritionByDate.get(key) : undefined;
-      const caloriesFromAccount = accountCalories !== undefined && accountCalories > 0;
-
       const habitsLogged =
         (dailyFoods.length > 0 ? 1 : 0) +
         (waterMl > 0 ? 1 : 0) +
@@ -420,13 +306,9 @@ export class Analytics implements OnInit, OnDestroy {
 
       days.push({
         date: key,
-        axisLabel:
-          this.rangeDays === 7
-            ? date.toLocaleDateString(locale, { weekday: 'short' })
-            : `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`,
-        showAxisLabel: this.rangeDays === 7 || index % 5 === 0 || index === count - 1,
-        calories: caloriesFromAccount ? accountCalories! : calories,
-        caloriesFromAccount,
+        axisLabel: date.toLocaleDateString(locale, { weekday: 'short' }),
+        showAxisLabel: true,
+        calories,
         protein,
         carbs,
         fat,
@@ -439,19 +321,17 @@ export class Analytics implements OnInit, OnDestroy {
       });
     }
 
-    this.waterGoalMl = waterGoalMl;
-
     return days;
   }
 
-  waterGoalMl = 2500;
+  waterGoalMl = 0;
 
   private sumMacro(
-    foods: StoredNutritionFood[],
-    nutrient: 'protein' | 'carbs' | 'fat'
+    foods: ServerNutritionEntry[],
+    nutrient: 'calories' | 'protein' | 'carbs' | 'fat'
   ): number {
     return foods.reduce((total, food) => {
-      const value = Number(food.nutrients?.[nutrient]);
+      const value = Number(food[nutrient]);
 
       return total + (Number.isFinite(value) && value > 0 ? value : 0);
     }, 0);
@@ -466,11 +346,11 @@ export class Analytics implements OnInit, OnDestroy {
       return { ...EMPTY_SUMMARY };
     }
 
-    const withMeals = days.filter(day => day.mealsLogged > 0 || day.caloriesFromAccount);
+    const withMeals = days.filter(day => day.mealsLogged > 0);
     const caloriesTotal = withMeals.reduce((total, day) => total + day.calories, 0);
 
     const waterTotal = days.reduce((total, day) => total + day.waterMl, 0);
-    const waterGoalDays = days.filter(day => day.waterMl >= this.waterGoalMl).length;
+    const waterGoalDays = this.waterGoalMl > 0 ? days.filter(day => day.waterMl >= this.waterGoalMl).length : 0;
 
     const sleepDays = days.filter(day => day.sleepHours !== null);
     const sleepTotal = sleepDays.reduce((total, day) => total + (day.sleepHours ?? 0), 0);
@@ -512,42 +392,6 @@ export class Analytics implements OnInit, OnDestroy {
       consistencyPct: Math.round((daysTracked / days.length) * 100),
       daysTracked,
     };
-  }
-
-  // =====================================
-  // Period comparison
-  // =====================================
-
-  private changePercent(current: number, previous: number): number | null {
-    if (!Number.isFinite(current) || !Number.isFinite(previous) || previous <= 0) {
-      return null;
-    }
-
-    return Math.round(((current - previous) / previous) * 100);
-  }
-
-  get calorieChangePct(): number | null {
-    if (this.summary.daysWithMeals === 0 || this.previousSummary.daysWithMeals === 0) {
-      return null;
-    }
-
-    return this.changePercent(this.summary.avgCalories, this.previousSummary.avgCalories);
-  }
-
-  get waterChangePct(): number | null {
-    if (this.summary.waterAvgMl <= 0 || this.previousSummary.waterAvgMl <= 0) {
-      return null;
-    }
-
-    return this.changePercent(this.summary.waterAvgMl, this.previousSummary.waterAvgMl);
-  }
-
-  get sleepChangePct(): number | null {
-    if (this.summary.sleepAvgHours === null || this.previousSummary.sleepAvgHours === null) {
-      return null;
-    }
-
-    return this.changePercent(this.summary.sleepAvgHours, this.previousSummary.sleepAvgHours);
   }
 
   // =====================================
@@ -661,10 +505,8 @@ export class Analytics implements OnInit, OnDestroy {
   // =====================================
 
   private buildCalorieChart(): void {
-    const values = this.days.map(day => (day.mealsLogged > 0 || day.caloriesFromAccount ? day.calories : null));
-    const goal = this.daysWithCalorieGoal();
-
-    const highest = Math.max(goal ?? 0, ...values.map(value => value ?? 0), 0);
+    const values = this.days.map(day => (day.mealsLogged > 0 ? day.calories : null));
+    const highest = Math.max(...values.map(value => value ?? 0), 0);
 
     this.calorieMax = this.niceCeil(highest > 0 ? highest : 1000);
 
@@ -675,71 +517,6 @@ export class Analytics implements OnInit, OnDestroy {
     this.calorieGrid = this.buildGrid(0, this.calorieMax, value =>
       Math.round(value).toLocaleString('en-US')
     );
-    this.calorieGoalY =
-      goal !== null && goal > 0 ? this.chartY(goal, 0, this.calorieMax) : null;
-  }
-
-  /**
-   * The calorie goal drawn on the chart.
-   *
-   * Nothing ever wrote targetCalories or dailyCalorieGoal, so the line could
-   * not appear. The goal is computed from the same profile the Nutrition page
-   * uses (Mifflin-St Jeor with the activity factor and the +/-500 goal shift),
-   * so both pages show one number.
-   */
-  private daysWithCalorieGoal(): number | null {
-    const profile = this.readStorage<{
-      dateOfBirth?: string;
-      heightCm?: number;
-      currentWeightKg?: number;
-      gender?: number;
-      activityLevel?: number;
-      goal?: number;
-    }>(this.profileKey);
-
-    if (!profile) {
-      return null;
-    }
-
-    const height = Number(profile.heightCm);
-    const weight = Number(profile.currentWeightKg);
-    const gender = Number(profile.gender);
-    const activityLevel = Number(profile.activityLevel);
-    const goal = Number(profile.goal);
-    const age = this.ageFromBirthDate(profile.dateOfBirth);
-
-    const activityFactors: Record<number, number> = { 1: 1.2, 2: 1.375, 3: 1.55, 4: 1.725, 5: 1.9 };
-    const multiplier = activityFactors[activityLevel];
-
-    if (!(height > 0) || !(weight > 0) || (gender !== 1 && gender !== 2) || multiplier === undefined || age < 0) {
-      return null;
-    }
-
-    const bmr = 10 * weight + 6.25 * height - 5 * age + (gender === 1 ? 5 : -161);
-    const tdee = bmr * multiplier;
-    const target = goal === 1 ? tdee - 500 : goal === 3 ? tdee + 500 : tdee;
-
-    return target > 0 ? Math.round(target) : null;
-  }
-
-  private ageFromBirthDate(value: string | undefined): number {
-    if (!value) {
-      return -1;
-    }
-
-    const birthDate = new Date(`${value.slice(0, 10)}T00:00:00`);
-
-    if (Number.isNaN(birthDate.getTime())) {
-      return -1;
-    }
-
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const birthdayNotReached =
-      today.getMonth() < birthDate.getMonth() ||
-      (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate());
-
-    return birthdayNotReached ? age - 1 : age;
   }
 
   get calorieAxisLabels(): Array<{ x: number; label: string; show: boolean }> {
@@ -788,52 +565,7 @@ export class Analytics implements OnInit, OnDestroy {
   // =====================================
 
   private loadWeight(): void {
-    const raw = this.readStorage<WeightPoint[]>(this.weightHistoryKey);
-
-    const history: WeightPoint[] = Array.isArray(raw)
-      ? raw.filter(
-          point =>
-            point &&
-            typeof point.date === 'string' &&
-            Number.isFinite(Number(point.weightKg)) &&
-            Number(point.weightKg) >= 20 &&
-            Number(point.weightKg) <= 300
-        ).map(point => ({ date: point.date, weightKg: Number(point.weightKg) }))
-      : [];
-
-    const profile = this.readStorage<StoredProfile>(this.profileKey);
-    const current = Number(profile?.currentWeightKg ?? profile?.weight);
-
-    let changed = false;
-
-    if (Number.isFinite(current) && current >= 20 && current <= 300) {
-      const todayKey = this.dateKey();
-      const last = history[history.length - 1];
-
-      if (!last) {
-        history.push({ date: todayKey, weightKg: current });
-        changed = true;
-      } else if (last.date === todayKey) {
-        if (Math.abs(last.weightKg - current) > 0.05) {
-          history[history.length - 1] = { date: todayKey, weightKg: current };
-          changed = true;
-        }
-      } else {
-        // The last entry is from an earlier day, so today's weight is a new point.
-        history.push({ date: todayKey, weightKg: current });
-        changed = true;
-      }
-    }
-
-    const trimmed = history.sort((a, b) => a.date.localeCompare(b.date)).slice(-365);
-
-    if (changed) {
-      this.writeStorage(this.weightHistoryKey, trimmed);
-    }
-
-    const rangeStart = this.days.length > 0 ? this.days[0].date : this.dateKey();
-
-    this.weightPoints = trimmed.filter(point => point.date >= rangeStart);
+    this.weightPoints = this.accountWeights;
 
     const lastPoint = this.weightPoints[this.weightPoints.length - 1];
     this.currentWeightKg = lastPoint ? lastPoint.weightKg : null;

@@ -8,18 +8,8 @@
       <p class="topbar-sub">{{ t('anaSubtitle') }}</p>
     </div>
 
-    <div class="range-switch" role="group" [attr.aria-label]="t('anaRangeLabel')">
-      @for (option of rangeOptions; track option.days) {
-        <button
-          type="button"
-          class="range-option"
-          [class.active]="rangeDays === option.days"
-          [attr.aria-pressed]="rangeDays === option.days"
-          (click)="setRange(option.days)"
-        >
-          {{ t(option.key) }}
-        </button>
-      }
+    <div class="range-switch">
+      <span class="range-option active">{{ t('anaRange7') }}</span>
     </div>
   </header>
 
@@ -33,24 +23,20 @@
           <span class="kpi-label">{{ t('anaAvgCalories') }}</span>
         </div>
 
+        @if (nutritionLoading || nutritionUnavailable) {
+          <div class="kpi-value"><strong>{{ nutritionLoading ? t('anaLoadingAccount') : t('dashLoadFailed') }}</strong></div>
+        } @else {
         <div class="kpi-value">
           <strong class="hl-primary-metric" [hlCountUp]="summary.avgCalories"></strong>
           <span>{{ t('unitKcal') }}</span>
         </div>
 
         <div class="kpi-foot">
-          @if (calorieChangePct !== null) {
-            <span
-              class="kpi-delta"
-              dir="ltr"
-              [class.up]="calorieChangePct > 0"
-              [class.down]="calorieChangePct < 0"
-            >{{ formatPercent(calorieChangePct) }}</span>
-          }
           <span class="kpi-caption">
             <span dir="ltr">{{ summary.daysWithMeals }}/{{ summary.days }}</span> {{ t('anaDaysLogged') }}
           </span>
         </div>
+        }
       </article>
 
       <article class="kpi-card kpi-water" hlReveal [hlRevealDelay]="40">
@@ -74,16 +60,10 @@
           </div>
 
           <div class="kpi-foot">
-            @if (waterChangePct !== null) {
-              <span
-                class="kpi-delta"
-                dir="ltr"
-                [class.up]="waterChangePct > 0"
-                [class.down]="waterChangePct < 0"
-              >{{ formatPercent(waterChangePct) }}</span>
-            }
             <span class="kpi-caption">
-              {{ summary.waterGoalPct }}% {{ t('anaGoalDays') }}
+              @if (summary.waterGoalMl > 0) {
+                {{ summary.waterGoalPct }}% {{ t('anaGoalDays') }}
+              }
             </span>
           </div>
         }
@@ -110,14 +90,6 @@
           </div>
 
           <div class="kpi-foot">
-            @if (sleepChangePct !== null) {
-              <span
-                class="kpi-delta"
-                dir="ltr"
-                [class.up]="sleepChangePct > 0"
-                [class.down]="sleepChangePct < 0"
-              >{{ formatPercent(sleepChangePct) }}</span>
-            }
             <span class="kpi-caption">
               <span dir="ltr">{{ summary.sleepNights }}/{{ summary.days }}</span> {{ t('anaNightsLogged') }}
             </span>
@@ -165,6 +137,7 @@
           <p class="section-description">{{ t('anaCaloriesChartSub') }}</p>
         </div>
 
+        @if (!nutritionLoading && !nutritionUnavailable) {
         <div class="panel-metrics">
           <div class="panel-metric">
             <span>{{ t('anaHighestDay') }}</span>
@@ -175,9 +148,12 @@
             <strong>{{ summary.avgCalories }}</strong>
           </div>
         </div>
+        }
       </div>
 
-      @if (summary.daysWithMeals === 0) {
+      @if (nutritionLoading || nutritionUnavailable) {
+        <div class="empty-state" role="status">{{ nutritionLoading ? t('anaLoadingAccount') : t('dashLoadFailedHint') }}</div>
+      } @else if (summary.daysWithMeals === 0) {
         <div class="empty-state">
           <span class="empty-state-icon" aria-hidden="true"><hl-icon name="apple" /></span>
           <div class="empty-state-copy">
@@ -220,16 +196,6 @@
             >{{ line.label }}</text>
           }
 
-          @if (calorieGoalY !== null) {
-            <line
-              class="goal-line"
-              [attr.x1]="chart.left"
-              [attr.x2]="chart.width - chart.right"
-              [attr.y1]="calorieGoalY"
-              [attr.y2]="calorieGoalY"
-            ></line>
-          }
-
           @for (segment of calorieSegments; track $index) {
             @if (segment.area) {
               <path class="series-area" [attr.d]="segment.area"></path>
@@ -256,10 +222,6 @@
         <div class="chart-legend">
           <span class="legend-dot calories-legend"></span>
           <span>{{ t('anaDailyCalories') }}</span>
-          @if (calorieGoalY !== null) {
-            <span class="legend-dash"></span>
-            <span>{{ t('anaCalorieGoal') }}</span>
-          }
           <span class="legend-note">{{ t('anaGapNote') }}</span>
         </div>
       }
@@ -279,7 +241,7 @@
             <p class="section-description">{{ t('anaWaterChartSub') }}</p>
           </div>
 
-          @if (!waterUnavailable) {
+          @if (!waterUnavailable && summary.waterGoalMl > 0) {
             <div class="panel-metrics">
               <div class="panel-metric">
                 <span>{{ t('anaGoalDaysShort') }}</span>
@@ -309,7 +271,9 @@
         } @else {
           <div class="water-chart" [class.dense]="rangeDays > 7">
             <div class="water-plot">
-              <div class="water-goal-line" [style.bottom.%]="waterGoalBottom"></div>
+              @if (summary.waterGoalMl > 0) {
+                <div class="water-goal-line" [style.bottom.%]="waterGoalBottom"></div>
+              }
 
               <div
                 class="water-bars"
@@ -320,7 +284,7 @@
                     <div
                       class="water-bar"
                       [class.empty]="day.waterMl === 0"
-                      [class.met]="day.waterMl >= summary.waterGoalMl"
+                      [class.met]="summary.waterGoalMl > 0 && day.waterMl >= summary.waterGoalMl"
                       [style.height.%]="waterBarHeight(day)"
                       [attr.title]="day.date + ' — ' + (day.waterMl / 1000).toFixed(2) + ' L'"
                     ></div>
@@ -342,8 +306,10 @@
           <div class="chart-legend">
             <span class="legend-dot water-legend"></span>
             <span>{{ t('anaDailyWater') }}</span>
+            @if (summary.waterGoalMl > 0) {
             <span class="legend-dash"></span>
             <span>{{ t('anaWaterGoalLegend') }} {{ (summary.waterGoalMl / 1000).toFixed(1) }} {{ t('anaLitersShort') }}</span>
+            }
           </div>
         }
       </article>
@@ -368,14 +334,16 @@
           }
         </div>
 
-        @if (weightPoints.length < 2) {
+        @if (weightLoading || weightUnavailable) {
+          <div class="empty-state" role="status">{{ weightLoading ? t('anaLoadingAccount') : t('dashLoadFailedHint') }}</div>
+        } @else if (weightPoints.length < 2) {
           <div class="empty-state">
             <span class="empty-state-icon" aria-hidden="true"><hl-icon name="scale" /></span>
             <div class="empty-state-copy">
               <strong>{{ t('anaNoWeight') }}</strong>
               <p>{{ t('anaNoWeightSub') }}</p>
             </div>
-            <a class="empty-state-link" routerLink="/profile">{{ t('anaOpenProfile') }}</a>
+            <a class="empty-state-link" routerLink="/medical">{{ t('anaOpenMedical') }}</a>
           </div>
         } @else {
           <svg
@@ -447,7 +415,9 @@
           </div>
         </div>
 
-        @if (!hasMacroData) {
+        @if (nutritionLoading || nutritionUnavailable) {
+          <div class="empty-state" role="status">{{ nutritionLoading ? t('anaLoadingAccount') : t('dashLoadFailedHint') }}</div>
+        } @else if (!hasMacroData) {
           <div class="empty-state">
             <span class="empty-state-icon" aria-hidden="true"><hl-icon name="utensils" /></span>
             <div class="empty-state-copy">
@@ -497,12 +467,16 @@
           <div class="panel-metrics">
             <div class="panel-metric">
               <span>{{ t('anaDaysTracked') }}</span>
-              <strong dir="ltr">{{ summary.daysTracked }}/{{ summary.days }}</strong>
+              <strong dir="ltr">{{ nutritionLoading || metricsLoading || nutritionUnavailable || waterUnavailable || sleepUnavailable || cardioUnavailable ? "—" : summary.daysTracked + "/" + summary.days }}</strong>
             </div>
           </div>
         </div>
 
-        @if (summary.daysTracked === 0) {
+        @if (nutritionLoading || metricsLoading) {
+          <div class="empty-state" role="status">{{ t('anaLoadingAccount') }}</div>
+        } @else if (nutritionUnavailable || waterUnavailable || sleepUnavailable || cardioUnavailable) {
+          <div class="empty-state" role="status">{{ t('dashLoadFailedHint') }}</div>
+        } @else if (summary.daysTracked === 0) {
           <div class="empty-state">
             <span class="empty-state-icon" aria-hidden="true"><hl-icon name="chart" /></span>
             <div class="empty-state-copy">
