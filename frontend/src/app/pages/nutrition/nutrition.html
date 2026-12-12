@@ -25,9 +25,12 @@
         </div>
       </div>
 
-      <div class="message-box error-message" *ngIf="profileMessage" role="alert">
-        {{ profileMessage }}
-        <a routerLink="/complete-profile">{{ t('nutritionCompleteProfile') }}</a>
+      <div class="message-box profile-notice" *ngIf="profileMessageKey"
+        [class.error-message]="profileMessageKey === 'nutProfileReadError'"
+        [class.info-message]="profileMessageKey !== 'nutProfileReadError'"
+        [attr.role]="profileMessageKey === 'nutProfileReadError' ? 'alert' : 'status'">
+        {{ t(profileMessageKey) }}
+        <a routerLink="/complete-profile">{{ t('nutritionCompleteProfile') }} <span class="hl-arrow" aria-hidden="true">→</span></a>
       </div>
 
       <ng-container *ngIf="profile">
@@ -92,26 +95,34 @@
     <!-- Daily food log summary -->
     <section class="nutrition-summary" aria-label="Today's nutrition summary">
       <article class="summary-card">
-        <div class="summary-icon"><hl-icon name="flame" [size]="16" /></div>
-        <p>{{ t('nutritionAccountCaloriesToday') }}</p>
+        <div class="summary-card-head">
+          <p>{{ t('nutritionAccountCaloriesToday') }}</p>
+          <div class="summary-icon"><hl-icon name="flame" [size]="16" /></div>
+        </div>
         <h3>{{ totalCalories | number:'1.0-0' }}</h3>
         <span>{{ t('nutritionKcalConsumed') }}</span>
       </article>
       <article class="summary-card">
-        <div class="summary-icon"><hl-icon name="dumbbell" [size]="16" /></div>
-        <p>{{ t('nutritionProtein') }}</p>
+        <div class="summary-card-head">
+          <p>{{ t('nutritionProtein') }}</p>
+          <div class="summary-icon"><hl-icon name="dumbbell" [size]="16" /></div>
+        </div>
         <h3><bdi dir="auto">{{ totalProtein | number:'1.0-1' }} {{ t('unitG') }}</bdi></h3>
         <span>{{ t('nutritionLoggedTotal') }}</span>
       </article>
       <article class="summary-card">
-        <div class="summary-icon"><hl-icon name="leaf" [size]="16" /></div>
-        <p>{{ t('nutritionCarbs') }}</p>
+        <div class="summary-card-head">
+          <p>{{ t('nutritionCarbsLabel') }}</p>
+          <div class="summary-icon"><hl-icon name="leaf" [size]="16" /></div>
+        </div>
         <h3><bdi dir="auto">{{ totalCarbs | number:'1.0-1' }} {{ t('unitG') }}</bdi></h3>
         <span>{{ t('nutritionLoggedTotal') }}</span>
       </article>
       <article class="summary-card">
-        <div class="summary-icon"><hl-icon name="apple" [size]="16" /></div>
-        <p>{{ t('nutritionFat') }}</p>
+        <div class="summary-card-head">
+          <p>{{ t('nutritionFat') }}</p>
+          <div class="summary-icon"><hl-icon name="apple" [size]="16" /></div>
+        </div>
         <h3><bdi dir="auto">{{ totalFat | number:'1.0-1' }} {{ t('unitG') }}</bdi></h3>
         <span>{{ t('nutritionLoggedTotal') }}</span>
       </article>

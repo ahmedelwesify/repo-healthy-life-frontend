@@ -198,6 +198,11 @@
 
 .error-message { color:var(--hl-red-33); background:var(--hl-red-97); border:1px solid var(--hl-red-88); }
 
+.info-message { color:var(--hl-text-secondary); background:var(--hl-surface); border:1px solid var(--hl-border); }
+
+.profile-notice a { font-weight:600; text-decoration:underline; text-underline-offset:2px; }
+.info-message a { color:var(--hl-primary-strong); }
+
 .validation-message { color:var(--hl-red-36); font-size: 11px; }
 
 .loading-spinner { width:27px; height:27px; border:3px solid var(--hl-blue-90-b); border-top-color:var(--green); border-radius:50%; animation:nutrition-spin .8s linear infinite; }
@@ -1081,8 +1086,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 :host-context(html[data-theme='dark']) .success-message {border-color:var(--hl-blue-25-b);background:#21242d;color:var(--hl-blue-78);}
 :host-context(html[data-theme='dark']) .target-card.calorie-target {background:var(--hl-surface-subtle);}
 
-/* One icon badge per card, in the same corner on every page. */
-.target-icon, .summary-icon { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; }
+/* Reserve a separate column for the badge in both reading directions. */
+.summary-card-head, .target-card-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.summary-card-head { margin-bottom: 6px; }
+.summary-card-head p { margin: 0; text-transform: uppercase; overflow-wrap: anywhere; }
+.target-card-top .target-icon { grid-row: 1; grid-column: 2; }
+.target-card-top .target-caption { grid-row: 1; grid-column: 1; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .summary-icon { width: 30px; height: 30px; }
+}
 .target-card, .summary-card, .welcome-card, .content-card { position: relative; }
 
 /* ---------- Barcode ---------- */

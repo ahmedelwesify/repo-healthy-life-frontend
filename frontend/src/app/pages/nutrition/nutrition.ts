@@ -270,7 +270,7 @@ export class Nutrition implements OnInit, OnDestroy {
   activity: ActivityLevel = 'moderate';
   goal: Goal = 'maintain';
 
-  profileMessage = '';
+  profileMessageKey: 'nutProfileNeeded' | 'nutProfileDobMissing' | 'nutProfileIncomplete' | 'nutProfileReadError' | null = null;
   message = '';
   reminderMessage = '';
 
@@ -1338,7 +1338,7 @@ export class Nutrition implements OnInit, OnDestroy {
   loadProfile(): void {
     const savedProfile = localStorage.getItem('healthyLifeProfile');
     if (!savedProfile) {
-      this.profileMessage = this.t('nutProfileNeeded');
+      this.profileMessageKey = 'nutProfileNeeded';
       return;
     }
 
@@ -1366,7 +1366,7 @@ export class Nutrition implements OnInit, OnDestroy {
       const goal = Number(data['goal']);
 
       if (!dateOfBirth) {
-        this.profileMessage = this.t('nutProfileDobMissing');
+        this.profileMessageKey = 'nutProfileDobMissing';
         return;
       }
 
@@ -1378,7 +1378,7 @@ export class Nutrition implements OnInit, OnDestroy {
         ![1, 2, 3, 4, 5].includes(activityLevel) ||
         ![1, 2, 3].includes(goal)
       ) {
-        this.profileMessage = this.t('nutProfileIncomplete');
+        this.profileMessageKey = 'nutProfileIncomplete';
         return;
       }
 
@@ -1400,9 +1400,9 @@ export class Nutrition implements OnInit, OnDestroy {
       this.gender = String(gender);
       this.activity = this.normalizeActivity(activityLevel);
       this.goal = this.normalizeGoal(goal);
-      this.profileMessage = '';
+      this.profileMessageKey = null;
     } catch {
-      this.profileMessage = this.t('nutProfileReadError');
+      this.profileMessageKey = 'nutProfileReadError';
     }
   }
 
