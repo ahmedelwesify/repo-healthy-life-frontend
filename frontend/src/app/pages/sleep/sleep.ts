@@ -8,6 +8,7 @@ import { API_BASE } from '../../config/app-config';
 import { TranslationService } from '../../services/translation.service';
 import { trackByIdentity } from '../../shared/track-by';
 import { ConfirmService } from '../../services/confirm.service';
+import { dateLabel } from '../../shared/date-label';
 
 interface SleepRecord {
   id: number;
@@ -349,6 +350,11 @@ export class Sleep implements OnInit {
   errorMessage = '';
   formError = '';
   formMessage = '';
+
+  /** A record's day as the reader writes dates, not the stored ISO day. */
+  dateText(value: string | null | undefined): string {
+    return dateLabel(value, this.translationService.language());
+  }
 
   t(key: string): string {
     return this.translationService.translate(key);

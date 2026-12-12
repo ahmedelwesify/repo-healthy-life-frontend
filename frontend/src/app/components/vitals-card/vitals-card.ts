@@ -14,6 +14,7 @@ import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
 import { Chart, buildChart } from './chart';
 import { ConfirmService } from '../../services/confirm.service';
+import { dateLabel } from '../../shared/date-label';
 
 export type VitalsKind = 'blood_pressure' | 'blood_sugar' | 'weight';
 
@@ -66,6 +67,11 @@ export class VitalsCard implements OnDestroy, OnInit {
 
   constructor(public translation: TranslationService) {
     this.reminderTimer = setInterval(() => this.remind(), REMINDER_CHECK_MS);
+  }
+
+  /** A reading's day as the reader writes dates, not the stored ISO day. */
+  dateText(value: string | null | undefined): string {
+    return dateLabel(value, this.translation.language());
   }
 
   t(key: string): string {

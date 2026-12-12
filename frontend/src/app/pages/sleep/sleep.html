@@ -170,7 +170,7 @@
           </thead>
           <tbody>
             <tr *ngFor="let record of records; trackBy: trackByIdentity">
-              <td>{{ record.date }}</td>
+              <td>{{ dateText(record.date) }}</td>
               <td>{{ record.sleepTime }}</td>
               <td>{{ record.wakeTime }}</td>
               <td><strong>{{ formatDuration(record.duration) }}</strong></td>

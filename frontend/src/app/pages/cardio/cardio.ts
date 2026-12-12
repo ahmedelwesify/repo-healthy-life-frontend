@@ -9,6 +9,7 @@ import { API_BASE } from '../../config/app-config';
 import { CardioService, SaveCardioSession, ServerCardioSession } from '../../services/cardio.service';
 import { trackByIdentity } from '../../shared/track-by';
 import { ConfirmService } from '../../services/confirm.service';
+import { dateLabel } from '../../shared/date-label';
 
 interface CardioExercise {
 id: number;
@@ -257,6 +258,11 @@ private sessionToActivity(session: ServerCardioSession): CardioActivity {
 private activityTypeFor(exercise: CardioExercise): SaveCardioSession['activityType'] {
   const category = exercise.category.toLowerCase();
   return category === 'outdoor' || category === 'bodyweight' ? category : 'indoor';
+}
+
+/** The session's own day, written the way the reader writes dates. */
+dateText(value: string | null): string {
+  return dateLabel(value, this.translation.language());
 }
 
 private getLocalToday(): string {

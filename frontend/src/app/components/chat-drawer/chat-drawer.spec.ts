@@ -5,6 +5,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ChatDrawer } from './chat-drawer';
 import { TranslationService } from '../../services/translation.service';
 import { AI_BASE } from '../../config/app-config';
+import { DashboardService } from '../../services/dashboard.service';
 
 describe('ChatDrawer', () => {
   let fixture: ComponentFixture<ChatDrawer>;
@@ -19,7 +20,11 @@ describe('ChatDrawer', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [ChatDrawer],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: DashboardService, useValue: { load: () => Promise.resolve({ data: null, message: null, profileIncomplete: false }) } },
+      ],
     });
 
     httpMock = TestBed.inject(HttpTestingController);
@@ -55,7 +60,8 @@ describe('ChatDrawer', () => {
     });
 
     expect(drawer.greeting).toBe('أهلاً أحمد، تحب نتكلم في إيه النهاردة؟');
-    expect(drawer.chips).toEqual(['آكل إيه بعد التمرين؟', 'فاضل لي كام مية؟']);
+    // The water-left question is dropped until the coach can answer it.
+    expect(drawer.chips).toEqual(['آكل إيه بعد التمرين؟']);
   });
 
   it('capitalises a name that was saved in lower case', () => {
@@ -128,7 +134,8 @@ describe('ChatDrawer', () => {
 
     // Still a welcome with the name, and three questions to tap.
     expect(drawer.greeting).toContain('أحمد');
-    expect(drawer.chips.length).toBe(3);
+    // Three offered, minus the one about today's water.
+    expect(drawer.chips.length).toBe(2);
     expect(drawer.chips[0]).toBe(translation.translate('chatSuggest1'));
   });
 
@@ -137,7 +144,8 @@ describe('ChatDrawer', () => {
     httpMock.expectOne(`${aiBase}/v1/chat/welcome`).flush({});
 
     expect(drawer.greeting).toBe(translation.translate('chatWelcome'));
-    expect(drawer.chips.length).toBe(3);
+    // Three offered, minus the one about today's water.
+    expect(drawer.chips.length).toBe(2);
   });
 
   it('shows a typing state and then the reply', () => {

@@ -130,6 +130,22 @@ export interface DailyPlan {
 }
 
 /** Body of POST /v1/chat. Not streamed: one reply comes back when it is ready. */
+/**
+ * What the account holds for today, sent with the question.
+ *
+ * The coach used to be told nothing about the reader's day, so it answered from
+ * an empty log of its own. These are the account's own numbers, taken from the
+ * dashboard the page already loads.
+ */
+export interface ChatToday {
+  date: string;
+  water_ml: number | null;
+  water_goal_ml: number | null;
+  calories_consumed: number | null;
+  calories_target: number | null;
+  meals: number | null;
+}
+
 export interface ChatReply {
   reply: string;
   lang?: string;
@@ -547,11 +563,12 @@ export class AiService {
    * like "ساعدني" land on the question before it. The browser sends no user
    * id: the backend reads it from the JWT.
    */
-  chat(message: string, lang: 'ar' | 'en', profile: ChatProfile | null): Observable<ChatReply> {
+  chat(message: string, lang: 'ar' | 'en', profile: ChatProfile | null, today: ChatToday | null = null): Observable<ChatReply> {
     return this.http.post<ChatReply>(`${this.baseUrl}/v1/chat`, {
       message,
       lang,
       profile,
+      today,
       include_log_context: true,
     });
   }

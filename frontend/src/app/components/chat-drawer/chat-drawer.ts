@@ -3,10 +3,11 @@ import { ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, inject 
 import { FormsModule } from '@angular/forms';
 import { Subscription, timeout } from 'rxjs';
 
-import { AiService, ChatProfile, ChatReply } from '../../services/ai.service';
+import { AiService, ChatProfile, ChatReply, ChatToday } from '../../services/ai.service';
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
 import { trackByIdentity } from '../../shared/track-by';
+import { DashboardService } from '../../services/dashboard.service';
 
 /**
  * A reply that has not arrived by now is not coming: the service loads its
@@ -34,6 +35,10 @@ interface ChatMessage {
 })
 export class ChatDrawer implements OnDestroy {
   private readonly ai = inject(AiService);
+  private readonly dashboard = inject(DashboardService);
+
+  /** The account's own today, sent with the question once it has been read. */
+  private todaySnapshot: ChatToday | null = null;
   private readonly translation = inject(TranslationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -73,11 +78,21 @@ export class ChatDrawer implements OnDestroy {
    * otherwise the app's own three, so there is always something to tap.
    */
   get chips(): string[] {
-    if (this.welcomeSuggestions.length) {
-      return this.welcomeSuggestions;
-    }
+    const offered = this.welcomeSuggestions.length
+      ? this.welcomeSuggestions
+      : ['chatSuggest1', 'chatSuggest2', 'chatSuggest3'].map((key) => this.t(key));
 
-    return ['chatSuggest1', 'chatSuggest2', 'chatSuggest3'].map((key) => this.t(key));
+    // The coach cannot see today's log yet, so a chip asking what is left of
+    // today's water would only invite the wrong answer.
+    return offered.filter((chip) => !this.asksAboutTodaysLog(chip));
+  }
+
+  /** True for a suggestion the coach has no data to answer today. */
+  private asksAboutTodaysLog(chip: string): boolean {
+    const text = chip.toLowerCase();
+    const asksWater = text.includes('water') || chip.includes('مية');
+
+    return asksWater && (text.includes('left') || text.includes('remain') || chip.includes('فاضل') || chip.includes('باقي'));
   }
 
   /** The greeting the drawer shows before anything is asked. */
@@ -222,6 +237,7 @@ export class ChatDrawer implements OnDestroy {
     this.isOpen = true;
     this.errorKey = '';
     this.loadWelcome();
+    this.loadToday();
     this.cdr.markForCheck();
     this.scrollToEnd();
   }
@@ -246,7 +262,7 @@ export class ChatDrawer implements OnDestroy {
     this.scrollToEnd();
 
     this.pending = this.ai
-      .chat(message, this.translation.language(), this.profile())
+      .chat(message, this.translation.language(), this.profile(), this.todaySnapshot)
       .pipe(timeout(REPLY_TIMEOUT_MS))
       .subscribe({
         next: (reply: ChatReply) => {
@@ -268,6 +284,32 @@ export class ChatDrawer implements OnDestroy {
 
   ngOnDestroy(): void {
     this.pending?.unsubscribe();
+  }
+
+  /**
+   * Today as the account has it, read once when the drawer opens.
+   *
+   * The read is a plain dashboard GET, the same one the Dashboard shows, so the
+   * coach is told the account's own water and calories instead of guessing. Null
+   * until it arrives, or when the read fails: a question sent in that moment
+   * carries no snapshot rather than a made-up number.
+   */
+  private loadToday(): void {
+    void this.dashboard.load().then((result) => {
+      if (!result.data) {
+        return;
+      }
+
+      const data = result.data;
+      this.todaySnapshot = {
+        date: data.date,
+        water_ml: data.water.consumedMl,
+        water_goal_ml: data.water.dailyGoalMl,
+        calories_consumed: data.nutrition.consumedCalories,
+        calories_target: data.nutrition.targetCalories,
+        meals: data.nutrition.entriesCount,
+      };
+    });
   }
 
   /** The profile the service asks for, built from the cached one, field by field. */
