@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Observable } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -522,6 +523,29 @@ describe('FoodPhotoCard', () => {
     const water = httpMock.expectOne((req) => req.url.endsWith('/api/Water'));
     expect(water.request.body).toEqual({ amountMl: 500 });
     water.flush({ succeeded: true, data: null });
+  });
+
+  it('refuses to open the microphone when voice logging is off in Settings', () => {
+    localStorage.setItem('healthyLifeSettings', JSON.stringify({ voiceLogging: false }));
+    const status = vi.spyOn(card['ai'], 'voiceStatus');
+
+    card.startRecording();
+
+    expect(status).not.toHaveBeenCalled();
+    expect(card.voiceError).toBe(translation.translate('voiceOffInSettings'));
+  });
+
+  it('asks the service for the microphone again once voice logging is back on', () => {
+    localStorage.setItem('healthyLifeSettings', JSON.stringify({ voiceLogging: false }));
+    card.startRecording();
+    expect(card.voiceError).toBe(translation.translate('voiceOffInSettings'));
+
+    localStorage.setItem('healthyLifeSettings', JSON.stringify({ voiceLogging: true }));
+    const status = vi.spyOn(card['ai'], 'voiceStatus').mockReturnValue(new Observable<{ available: boolean }>((sub: { next: (v: { available: boolean }) => void; complete: () => void }) => { sub.next({ available: false }); sub.complete(); }));
+
+    card.startRecording();
+
+    expect(status).toHaveBeenCalled();
   });
 
 });

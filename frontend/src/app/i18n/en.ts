@@ -1065,6 +1065,7 @@ export const en: Record<string, string> = {
       voiceTextMealNotLogged: 'A typed meal is not added to the log yet. Log it from Nutrition, or use a photo.',
       voiceTextNothingUnderstood: 'I could not tell what that was. Try naming the food or the amount.',
       voiceTextWaterLogged: 'Added to today\'s water log.',
+      voiceOffInSettings: 'Voice logging is off in Settings. Turn it on there to use the microphone.',
       voiceTextWaterRange: 'Enter 50 to 2,000 ml per entry. Nothing was saved.',
       voiceTextWaterAskAmount: 'I did not catch the amount, so nothing was saved. Write it like: I drank 500 ml of water.',
       voiceTextWaterFailed: 'I understood the amount but could not save it. Add it on the Water page.',

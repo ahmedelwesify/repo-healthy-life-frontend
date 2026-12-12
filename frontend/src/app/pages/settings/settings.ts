@@ -32,6 +32,9 @@ export class Settings implements OnDestroy {
 
   profileVisibility: 'private' | 'public' = 'private';
 
+  /** Off means the microphone in Nutrition refuses to start. */
+  voiceLogging = true;
+
   /** The person's own name in Arabic, used by the Arabic coach welcome. */
   nameAr = '';
 
@@ -89,6 +92,8 @@ export class Settings implements OnDestroy {
 
       this.profileVisibility =
         settings.profileVisibility === 'public' ? 'public' : 'private';
+
+      this.voiceLogging = settings.voiceLogging !== false;
     } catch (error) {
       console.error('Unable to load saved settings:', error);
     }
@@ -104,6 +109,7 @@ export class Settings implements OnDestroy {
       workoutReminders: this.workoutReminders,
       weeklyReports: this.weeklyReports,
       profileVisibility: this.profileVisibility,
+      voiceLogging: this.voiceLogging,
     };
 
     try {
@@ -202,6 +208,7 @@ export class Settings implements OnDestroy {
     this.weeklyReports = true;
 
     this.profileVisibility = 'private';
+    this.voiceLogging = true;
     this.showResetConfirmation = false;
 
     this.saveSettings();

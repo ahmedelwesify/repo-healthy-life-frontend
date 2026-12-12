@@ -1066,6 +1066,7 @@ export const ar: Record<string, string> = {
       voiceTextMealNotLogged: 'الوجبة المكتوبة مش بتتسجل في السجل لسه. سجّلها من التغذية أو بصورة.',
       voiceTextNothingUnderstood: 'مش فاهم الجملة. جرّب تكتب اسم الأكل أو الكمية.',
       voiceTextWaterLogged: 'اتضاف لسجل المية النهارده.',
+      voiceOffInSettings: 'تسجيل الصوت مقفول من الإعدادات. افتحه من هناك عشان تستخدم الميكروفون.',
       voiceTextWaterRange: 'اكتب من 50 إلى 2000 مل في التسجيل الواحد. مفيش حاجة اتحفظت.',
       voiceTextWaterAskAmount: 'مس معايا الكمية، فمفيش حاجة اتحفظت. اكتبها كده: شربت 500 مل مية.',
       voiceTextWaterFailed: 'فهمت الكمية بس مش قادر أحفظها. ضيفها من صفحة المية.',

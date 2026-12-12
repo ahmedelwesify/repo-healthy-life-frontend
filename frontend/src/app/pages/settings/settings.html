@@ -147,32 +147,7 @@
         
         
         
-        <div class="setting-row">
-          <div class="setting-row-icon"><hl-icon name="chart" [size]="16" /></div>
-
-          <div class="setting-description">
-            <h3>
-              {{ language === 'ar' ? 'التقرير الأسبوعي' : 'Weekly Progress Report' }}
-            </h3>
-
-            <p>
-              {{
-                language === 'ar'
-                  ? 'راجع ملخص تقدمك كل أسبوع.'
-                  : 'Get a summary of your progress each week.'
-              }}
-            </p>
-          </div>
-
-          <label class="toggle-switch">
-            <input
-              type="checkbox"
-              [(ngModel)]="weeklyReports"
-              [attr.aria-label]="language === 'ar' ? 'التقرير الأسبوعي' : 'Weekly reports'">
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </section>
+              </section>
 
       <!-- Language -->
       <section class="settings-card">
@@ -507,3 +482,29 @@
 
     </div>
 </div>
+        <div class="setting-row">
+          <div class="setting-row-icon"><hl-icon name="mic" [size]="16" /></div>
+
+          <div class="setting-description">
+            <h3>
+              {{ language === 'ar' ? 'تسجيل الصوت' : 'Voice Logging' }}
+            </h3>
+
+            <p>
+              {{
+                language === 'ar'
+                  ? 'لما تقفله، الميكروفون مش هيشتغل في صفحة التغذية.'
+                  : 'When this is off, the microphone in Nutrition does not start.'
+              }}
+            </p>
+          </div>
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="voiceLogging"
+              [attr.aria-label]="language === 'ar' ? 'تسجيل الصوت' : 'Voice logging'">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+

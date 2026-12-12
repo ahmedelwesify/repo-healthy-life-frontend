@@ -18,6 +18,7 @@ import { API_BASE } from '../../config/app-config';
 import { TranslationService } from '../../services/translation.service';
 import { trackByIdentity } from '../../shared/track-by';
 import { HlIcon } from '../../shared/hl-icon';
+import { voiceLoggingEnabled } from '../../shared/feature-settings';
 
 type PhotoMeal = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 
@@ -482,6 +483,14 @@ export class FoodPhotoCard implements OnDestroy {
    */
   startRecording(): void {
     if (this.isRecording || this.isUploading) {
+      return;
+    }
+
+    // The Settings switch decides whether the microphone may open at all. It is
+    // read here, at the moment of use, so turning it off stops the next attempt.
+    if (!voiceLoggingEnabled()) {
+      this.voiceError = this.t('voiceOffInSettings');
+      this.cdr.markForCheck();
       return;
     }
 
