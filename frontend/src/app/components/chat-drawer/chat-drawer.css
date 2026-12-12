@@ -75,7 +75,9 @@
   max-width: 88%;
   padding: 9px 12px;
   border-radius: 12px;
-  background: var(--hl-cyan-95);
+  /* The page's own surface token, so the bubble follows the theme: the fixed
+     light grey left near-white text on a light bubble in dark mode. */
+  background: var(--hl-surface-subtle);
   color: var(--hl-text);
   font-size: 12.5px;
   line-height: 1.7;
