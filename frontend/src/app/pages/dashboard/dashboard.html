@@ -60,9 +60,9 @@
                       </span>
 
                       <span class="notification-item-body">
-                        <span class="notification-item-title" dir="auto">{{ item.title }}</span>
-                        @if (item.message) {
-                          <span class="notification-item-message" dir="auto">{{ item.message }}</span>
+                        <span class="notification-item-title" dir="auto">{{ notificationTitle(item) }}</span>
+                        @if (notificationMessage(item)) {
+                          <span class="notification-item-message" dir="auto">{{ notificationMessage(item) }}</span>
                         }
                         <span class="notification-item-time">{{ relativeTime(item.createdAt) }}</span>
                       </span>

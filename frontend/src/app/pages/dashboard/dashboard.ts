@@ -220,6 +220,14 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   /** Marks the notification read, closes the panel, then follows its link. */
+  notificationTitle(item: AppNotification): string {
+    return this.translation.language() === 'en' ? item.titleEn || item.title : item.title || item.titleEn || '';
+  }
+
+  notificationMessage(item: AppNotification): string {
+    return this.translation.language() === 'en' ? item.messageEn || item.message : item.message || item.messageEn || '';
+  }
+
   async openNotification(item: AppNotification, event: Event): Promise<void> {
     event.stopPropagation();
 

@@ -16,6 +16,8 @@ export interface AppNotification {
   id: number;
   title: string;
   message: string;
+  titleEn?: string;
+  messageEn?: string;
   type: string;
   isRead: boolean;
   link: string | null;
@@ -108,6 +110,8 @@ export class NotificationsService {
       id: Number(row['id']) || 0,
       title: this.text(row['title']),
       message: this.text(row['message']),
+      titleEn: this.text(row['titleEn']).trim(),
+      messageEn: this.text(row['messageEn']).trim(),
       type: this.text(row['type']).toLowerCase(),
       isRead: row['isRead'] === true,
       link: this.text(row['link']) || null,
