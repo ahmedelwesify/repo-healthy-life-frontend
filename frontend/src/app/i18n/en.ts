@@ -1321,6 +1321,7 @@ export const en: Record<string, string> = {
       sleepStorageError: 'Unable to save data in this browser. Please check your browser storage settings.',
       sleepLoading: 'Loading your sleep records...',
       sleepApiError: 'Could not load or save sleep data. Please try again.',
+      sleepErrorDuplicateDay: 'This day already has a sleep record. Open it in the table below and edit it instead.',
       sleepApiAuthError: 'Please sign in again to load your sleep data.',
       sleepApiReadError: 'The server returned sleep data in an unexpected format.',
       sleepHourShort: 'h',

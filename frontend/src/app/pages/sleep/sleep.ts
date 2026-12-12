@@ -80,7 +80,7 @@ export class Sleep implements OnInit {
     this.loadSleepData();
   }
 
-  private loadSleepData(): void {
+  private loadSleepData(onLoaded?: () => void): void {
     this.isLoading = true;
     this.errorMessage = '';
     let pending = 3;
@@ -88,6 +88,7 @@ export class Sleep implements OnInit {
       pending -= 1;
       if (pending === 0) {
         this.isLoading = false;
+        onLoaded?.();
         this.cdr.markForCheck();
       }
     };
@@ -160,16 +161,9 @@ export class Sleep implements OnInit {
     if (!Array.isArray(data)) throw new Error('Unrecognized sleep records response');
 
     const records: SleepRecord[] = [];
-    this.hasPendingRecord = false;
     for (const item of data) {
       const record = this.parseRecord(item);
       if (!record) continue;
-      // A record whose bedtime is still ahead has not happened yet, so it is not
-      // shown as a night of sleep and not counted in the averages.
-      if (new Date(`${record.date}T${record.sleepTime}:00`).getTime() > Date.now()) {
-        this.hasPendingRecord = true;
-        continue;
-      }
       records.push(record);
     }
 
@@ -252,9 +246,49 @@ export class Sleep implements OnInit {
       && (value as Record<string, unknown>)['succeeded'] === false;
   }
 
-  private getApiErrorMessage(error: unknown): string {
+  /**
+   * The message for a failed sleep call.
+   *
+   * The backend answers in Arabic only, whatever language the app is in, so its
+   * own words are shown when the reader is reading Arabic. In English they would
+   * be unreadable, so the app's translated line is used instead, and the caller
+   * says which case it was.
+   */
+  private getApiErrorMessage(error: unknown, fallbackKey = 'sleepApiError'): string {
     const status = (error as { status?: number } | null)?.status;
-    return status === 401 || status === 403 ? this.t('sleepApiAuthError') : this.t('sleepApiError');
+
+    if (status === 401 || status === 403) {
+      return this.t('sleepApiAuthError');
+    }
+
+    const backend = this.backendMessage(error);
+
+    if (backend && this.translationService.language() === 'ar') {
+      return backend;
+    }
+
+    return this.t(fallbackKey);
+  }
+
+  /** The backend's own sentence from its envelope, when it sent one. */
+  private backendMessage(error: unknown): string {
+    const body = (error as { error?: unknown } | null)?.error;
+
+    if (!body || typeof body !== 'object') {
+      return '';
+    }
+
+    const envelope = body as Record<string, unknown>;
+    const errors = Array.isArray(envelope['error']) ? envelope['error'] : [];
+    const first = errors.find((line): line is string => typeof line === 'string' && line.trim().length > 0);
+
+    if (first) {
+      return first;
+    }
+
+    const message = envelope['message'];
+
+    return typeof message === 'string' ? message.trim() : '';
   }
 
   private saveToApi(id: number | null, body: { sleepDate: string; bedtime: string; wakeTime: string; quality: number }): void {
@@ -273,6 +307,18 @@ export class Sleep implements OnInit {
         this.loadSleepData();
       },
       error: error => {
+        // A create the account refused usually means the day already has a record
+        // the page had not seen yet. Reading the list again settles it, so the
+        // message names that case instead of saying only that something went wrong.
+        if (id === null) {
+          this.loadSleepData(() => {
+            const existing = this.records.some(record => record.date === this.sleepDate);
+            this.formError = this.getApiErrorMessage(error, existing ? 'sleepErrorDuplicateDay' : 'sleepApiError');
+            this.cdr.markForCheck();
+          });
+          return;
+        }
+
         this.formError = this.getApiErrorMessage(error);
         this.cdr.markForCheck();
       },
@@ -335,16 +381,14 @@ export class Sleep implements OnInit {
   sleepQuality = 'Good';
 
   records: SleepRecord[] = [];
-  /** True when the server holds a record that starts in the future. */
-  private hasPendingRecord = false;
 
-  /** The server's totals include that record, so they are not used while one exists. */
+  /** The server's totals, which count every saved record. */
   private get summary(): SleepSummary {
-    return this.hasPendingRecord ? {} : this.serverSummary;
+    return this.serverSummary;
   }
 
   private get weekly(): SleepWeekly | null {
-    return this.hasPendingRecord ? null : this.serverWeekly;
+    return this.serverWeekly;
   }
 
   editingId: number | null = null;

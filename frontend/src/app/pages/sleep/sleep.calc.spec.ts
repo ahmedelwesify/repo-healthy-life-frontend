@@ -128,6 +128,48 @@ describe('Sleep calculations', () => {
     expect(byId(9)).toBe('Excellent');
   });
 
+  it('shows a record saved for today, even when its bedtime is still ahead', () => {
+    const component = create(false);
+    component.ngOnInit();
+    // Today's own record, saved with tonight's bedtime: it is a saved record and
+    // belongs in the table like any other.
+    http.expectOne(request => request.url.endsWith('/api/Sleep')).flush({ succeeded: true, message: 'ok', error: null, data: [
+      { id: 20, sleepDate: `${isoDaysAgo(0)}T00:00:00`, bedtime: '23:00:00', wakeTime: '07:00:00', quality: 2, durationMinutes: 480 },
+    ] });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/summary')).flush({ succeeded: true, data: { averageSleepMinutes: 480, dailySleepGoalMinutes: 480, recordsCount: 1, goalPercent: 100, status: 'WithinRange' } });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/weekly')).flush({ succeeded: true, data: { averageMinutes: 480, days: [] } });
+
+    expect(component.records.map(record => record.id)).toEqual([20]);
+    expect(component.records[0].date).toBe(isoDaysAgo(0));
+  });
+
+  it('names the real reason when the day already has a record', () => {
+    const component = create(false);
+    component.ngOnInit();
+    http.expectOne(request => request.url.endsWith('/api/Sleep')).flush({ succeeded: true, data: [] });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/summary')).flush({ succeeded: true, data: { averageSleepMinutes: 0, dailySleepGoalMinutes: 480, recordsCount: 0, goalPercent: 0, status: 'NoData' } });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/weekly')).flush({ succeeded: true, data: { averageMinutes: null, days: [] } });
+
+    component.sleepDate = isoDaysAgo(0);
+    component.sleepTime = '23:00';
+    component.wakeTime = '07:00';
+    component.sleepQuality = 'Good';
+    component.saveSleep();
+
+    http.expectOne(request => request.url.endsWith('/api/Sleep') && request.method === 'POST').flush(
+      { succeeded: false, message: 'حدث خطأ اثناء معالجة الطلب', error: ['عندك سجل نوم لليوم ده بالفعل'], data: null },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    // The page asks the account whether the day has a record, then says so.
+    http.expectOne(request => request.url.endsWith('/api/Sleep')).flush({ succeeded: true, data: [
+      { id: 21, sleepDate: `${isoDaysAgo(0)}T00:00:00`, bedtime: '23:00:00', wakeTime: '07:00:00', quality: 3, durationMinutes: 480 },
+    ] });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/summary')).flush({ succeeded: true, data: { averageSleepMinutes: 480, dailySleepGoalMinutes: 480, recordsCount: 1, goalPercent: 100, status: 'WithinRange' } });
+    http.expectOne(request => request.url.endsWith('/api/Sleep/weekly')).flush({ succeeded: true, data: { averageMinutes: 480, days: [] } });
+
+    expect(component.formError).toBe(translation.translate('sleepErrorDuplicateDay'));
+  });
+
   it('refuses a future date', () => {
     const component = create();
     component.sleepDate = isoDaysAgo(-2);

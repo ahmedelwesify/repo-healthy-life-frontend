@@ -1322,6 +1322,7 @@ export const ar: Record<string, string> = {
       sleepStorageError: 'تعذر حفظ البيانات في هذا المتصفح. يرجى التحقق من إعدادات التخزين.',
       sleepLoading: 'جارٍ تحميل سجلات النوم...',
       sleepApiError: 'تعذر تحميل بيانات النوم أو حفظها. حاول مرة أخرى.',
+      sleepErrorDuplicateDay: 'اليوم ده عنده سجل نوم بالفعل. افتحه من الجدول تحت وعدّله بدل ما تضيف واحد جديد.',
       sleepApiAuthError: 'سجّل الدخول مرة أخرى لتحميل بيانات النوم.',
       sleepApiReadError: 'أعاد الخادم بيانات النوم بتنسيق غير متوقع.',
       sleepHourShort: 'س',
