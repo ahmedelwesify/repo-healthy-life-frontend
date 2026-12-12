@@ -9,7 +9,7 @@ import { FoodPhotoCard, FoodPhotoLogPayload } from '../../components/food-photo-
 import { ProfileCacheService } from '../../services/profile-cache.service';
 import { AiService, BarcodeLookup } from '../../services/ai.service';
 import { AuthError, AuthService } from '../../services/auth.service';
-import { FoodLogService, SaveFoodLogEntry } from '../../services/food-log.service';
+import { NutritionEntriesService, SaveNutritionEntry, ServerNutritionEntry } from '../../services/nutrition-entries.service';
 import { API_BASE } from '../../config/app-config';
 import { trackByIdentity } from '../../shared/track-by';
 
@@ -91,8 +91,10 @@ interface LoggedFood {
   meal: MealType;
   nutrients: Nutrients;
   loggedAt: string;
-  /** The account's row for this food, once it has one. */
-  serverId?: number;
+  /** The account's nutrition entry for this food, once it has one. */
+  entryId?: number;
+  /** True when the account cannot hold this food, so it lives here only. */
+  localOnly?: boolean;
 }
 
 interface UserProfile {
@@ -176,7 +178,7 @@ export class Nutrition implements OnInit, OnDestroy {
   private readonly profileCache = inject(ProfileCacheService);
   private readonly auth = inject(AuthService);
   private readonly ai = inject(AiService);
-  private readonly foodLog = inject(FoodLogService);
+  private readonly entries = inject(NutritionEntriesService);
   private readonly apiBase = API_BASE;
 
   constructor(public translation: TranslationService) {}
@@ -343,6 +345,7 @@ export class Nutrition implements OnInit, OnDestroy {
     this.loadProfile();
     this.loadPlan();
     this.loadAccountToday();
+    this.loadAccountEntries();
     this.loadReminderSettings();
     this.startReminderChecker();
     void this.refreshProfileCache();
@@ -843,10 +846,10 @@ export class Nutrition implements OnInit, OnDestroy {
     // A food the account holds is deleted there too, and the row only goes when
     // that worked: a row that disappears while the account keeps the food would
     // be a lie about what is stored.
-    if (entry.serverId) {
+    if (entry.entryId) {
       if (!window.confirm(this.t('nutritionRemoveConfirm'))) return;
 
-      const removed = await this.foodLog.remove(entry.serverId);
+      const removed = await this.entries.remove(entry.entryId);
       if (!removed) {
         this.storageMessage = this.t('nutritionRemoveFailed');
         this.cdr.markForCheck();
@@ -867,7 +870,7 @@ export class Nutrition implements OnInit, OnDestroy {
     // Clearing the day clears the account's rows for it as well, or the two
     // would disagree about what was eaten.
     for (const food of this.todayFoods) {
-      if (food.serverId) void this.foodLog.remove(food.serverId);
+      if (food.entryId) void this.entries.remove(food.entryId);
     }
     this.loggedFoods = this.loggedFoods.filter((food) => !todayIds.has(food.id));
     this.recomputeLoggedFoods();
@@ -944,6 +947,61 @@ export class Nutrition implements OnInit, OnDestroy {
    * Reads today's totals from the account once, for a browser with no log.
    * A failed read leaves the page exactly as it was: its own log is still there.
    */
+  /**
+   * The account's entries for today, added to the log as rows of their own.
+   *
+   * The account is the store the dashboard and the summaries count, so a food
+   * logged on another device belongs here too. A row already in this browser's
+   * log is not added twice: it is the same entry, matched by its id.
+   */
+  private loadAccountEntries(): void {
+    void this.entries.forDay(new Date()).then((rows) => {
+      if (!rows) return;
+
+      const known = new Set(this.loggedFoods.map(food => food.entryId).filter((id): id is number => typeof id === 'number'));
+      const missing = rows.filter(row => !known.has(row.id));
+      if (!missing.length) {
+        this.cdr.markForCheck();
+        return;
+      }
+
+      const fromAccount: LoggedFood[] = missing.map((row) => ({
+        id: `entry-${row.id}`,
+        foodId: String(row.foodId),
+        name: row.foodName ?? this.t('nutritionEntryFallbackName'),
+        brand: '',
+        image: null,
+        quantity: row.grams,
+        meal: this.mealFromApi(row.mealType),
+        nutrients: {
+          calories: row.calories,
+          protein: row.protein,
+          carbs: row.carbs,
+          fat: row.fat,
+          fiber: null,
+          sugar: null,
+        },
+        loggedAt: row.eatenAt ?? new Date().toISOString(),
+        entryId: row.id,
+      }));
+
+      this.loggedFoods = [...fromAccount, ...this.loggedFoods];
+      this.recomputeLoggedFoods();
+      this.saveLoggedFoods();
+      this.cdr.markForCheck();
+    });
+  }
+
+  /** The account's meal word as this page's meal. */
+  private mealFromApi(meal: string | null): MealType {
+    switch ((meal ?? '').toLowerCase()) {
+      case 'breakfast': return 'Breakfast';
+      case 'lunch': return 'Lunch';
+      case 'dinner': return 'Dinner';
+      default: return 'Snack';
+    }
+  }
+
   private loadAccountToday(): void {
     this.http.get<unknown>(`${this.apiBase}/api/nutrition/today-summary`).subscribe({
       next: (response) => {
@@ -1029,36 +1087,53 @@ export class Nutrition implements OnInit, OnDestroy {
     const body = this.accountEntryFor(entry);
 
     if (!body) {
-      this.accountSave = 'local';
-      this.cdr.markForCheck();
+      // No FoodItems row behind this food, so the account cannot hold it: a photo
+      // estimate, a barcode lookup or a meal-plan item. It stays here and the card
+      // says so instead of pretending it was saved.
+      this.markLocalOnly(entry);
       return;
     }
 
     this.accountSave = 'saving';
     this.cdr.markForCheck();
-    void this.foodLog.save(body).then((saved) => {
+    void this.entries.create(body).then((saved) => {
       this.accountSave = saved ? 'saved' : 'local';
 
-      // Remember the account's row so removing the food can remove it there too.
       if (saved && typeof saved.id === 'number') {
         this.loggedFoods = this.loggedFoods.map((food) =>
-          food.id === entry.id ? { ...food, serverId: saved.id } : food
+          food.id === entry.id ? { ...food, entryId: saved.id, localOnly: false } : food
         );
+        this.recomputeLoggedFoods();
         this.saveLoggedFoods();
+      } else {
+        this.markLocalOnly(entry);
       }
 
       this.cdr.markForCheck();
     });
   }
 
-  /** The POST body for a logged food, or null when the backend would refuse it. */
-  private accountEntryFor(entry: LoggedFood): SaveFoodLogEntry | null {
-    const grams = Math.round(entry.quantity);
-    const calories = Math.round(entry.nutrients.calories);
-    const name = entry.name.trim().slice(0, 150);
-    const meal = entry.meal.toLowerCase();
+  private markLocalOnly(entry: LoggedFood): void {
+    this.accountSave = 'local';
+    this.loggedFoods = this.loggedFoods.map((food) =>
+      food.id === entry.id ? { ...food, localOnly: true } : food
+    );
+    this.recomputeLoggedFoods();
+    this.saveLoggedFoods();
+    this.cdr.markForCheck();
+  }
 
-    if (!name || grams < 1 || grams > 5000 || calories < 0 || calories > 20000) {
+  /** The POST body for a logged food, or null when the account cannot hold it. */
+  private accountEntryFor(entry: LoggedFood): SaveNutritionEntry | null {
+    const grams = Math.round(entry.quantity);
+    const meal = entry.meal.toLowerCase();
+    const foodId = Number(entry.foodId);
+
+    if (!Number.isFinite(foodId) || foodId < 1) {
+      return null;
+    }
+
+    if (grams < 1 || grams > 5000) {
       return null;
     }
 
@@ -1066,16 +1141,7 @@ export class Nutrition implements OnInit, OnDestroy {
       return null;
     }
 
-    const foodId = Number(entry.foodId);
-
-    return {
-      date: entry.loggedAt,
-      meal,
-      foodId: Number.isFinite(foodId) && foodId > 0 ? foodId : null,
-      name,
-      grams,
-      calories,
-    };
+    return { foodId, grams, mealType: meal, eatenAt: entry.loggedAt };
   }
 
   private localDateKey(date: Date): string {

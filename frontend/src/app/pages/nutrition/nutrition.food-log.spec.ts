@@ -33,6 +33,8 @@ describe('Nutrition food log API', () => {
       .forEach((request) => request.flush({ succeeded: true, data: { consumedCalories: 0 } }));
     http.match((req) => req.url.endsWith('/api/Profile'))
       .forEach((request) => request.flush({ succeeded: true, message: 'ok', error: null, data: null }));
+    http.match((req) => req.url.endsWith('/api/nutrition/entries'))
+      .forEach((request) => request.flush({ succeeded: true, message: 'ok', error: null, data: [] }));
     http.verify();
     localStorage.clear();
     translation.setLanguage('en');
@@ -47,6 +49,8 @@ describe('Nutrition food log API', () => {
       .flush({ succeeded: true, message: 'ok', error: null, data: { consumedCalories: 0 } });
     http.match((req) => req.url.endsWith('/api/Profile'))
       .forEach((request) => request.flush({ succeeded: true, message: 'ok', error: null, data: null }));
+    http.match((req) => req.url.endsWith('/api/nutrition/entries'))
+      .forEach((request) => request.flush({ succeeded: true, message: 'ok', error: null, data: [] }));
   }
 
   function pickAFood(): void {
@@ -67,15 +71,13 @@ describe('Nutrition food log API', () => {
 
     component.addFoodToLog();
 
-    const post = http.expectOne((req) => req.url.endsWith('/api/food-log') && req.method === 'POST');
+    const post = http.expectOne((req) => req.url.endsWith('/api/nutrition/entries') && req.method === 'POST');
     expect(post.request.body).toMatchObject({
-      meal: 'breakfast',
       foodId: 12,
-      name: 'Foul medames',
       grams: 200,
-      calories: 220,
+      mealType: 'breakfast',
     });
-    expect(typeof post.request.body.date).toBe('string');
+    expect(typeof post.request.body.eatenAt).toBe('string');
     post.flush({ succeeded: true, message: 'ok', error: null, data: { id: 41 } });
 
     await Promise.resolve();
@@ -91,7 +93,7 @@ describe('Nutrition food log API', () => {
 
     component.addFoodToLog();
 
-    http.expectOne((req) => req.url.endsWith('/api/food-log')).flush(
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries')).flush(
       { succeeded: false, message: 'بيانات الطلب غير صحيحة', error: ['bad'], data: null },
       { status: 400, statusText: 'Bad Request' },
     );
@@ -108,7 +110,7 @@ describe('Nutrition food log API', () => {
     openPage();
     pickAFood();
     component.addFoodToLog();
-    http.expectOne((req) => req.url.endsWith('/api/food-log')).flush(
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries')).flush(
       { succeeded: true, message: 'ok', error: null, data: { id: 41 } },
     );
     await Promise.resolve();
@@ -117,7 +119,7 @@ describe('Nutrition food log API', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const done = component.deleteFood(component.todayFoods[0].id);
 
-    http.expectOne((req) => req.url.endsWith('/api/food-log/41') && req.method === 'DELETE')
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries/41') && req.method === 'DELETE')
       .flush({ succeeded: true, message: 'ok', error: null, data: 'deleted' });
 
     await done;
@@ -130,7 +132,7 @@ describe('Nutrition food log API', () => {
     openPage();
     pickAFood();
     component.addFoodToLog();
-    http.expectOne((req) => req.url.endsWith('/api/food-log')).flush(
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries')).flush(
       { succeeded: true, message: 'ok', error: null, data: { id: 41 } },
     );
     await Promise.resolve();
@@ -139,7 +141,7 @@ describe('Nutrition food log API', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const done = component.deleteFood(component.todayFoods[0].id);
 
-    http.expectOne((req) => req.url.endsWith('/api/food-log/41')).flush(
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries/41')).flush(
       { succeeded: false, message: 'no', error: ['bad'], data: null },
       { status: 400, statusText: 'Bad Request' },
     );
@@ -155,7 +157,7 @@ describe('Nutrition food log API', () => {
     openPage();
     pickAFood();
     component.addFoodToLog();
-    http.expectOne((req) => req.url.endsWith('/api/food-log')).flush(
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries')).flush(
       { succeeded: false, message: 'no', error: ['bad'], data: null },
       { status: 400, statusText: 'Bad Request' },
     );
@@ -170,6 +172,38 @@ describe('Nutrition food log API', () => {
     confirm.mockRestore();
     http.expectNone((req) => req.method === 'DELETE');
     expect(component.todayFoods.length).toBe(0);
+  });
+
+  it('marks a food with no food id as local only and sends nothing', async () => {
+    openPage();
+    component.addPhotoEstimate({
+      dishId: 3, name: 'Koshari plate', quantity: 300,
+      nutrients: { calories: 450, protein: 15, carbs: 70, fat: 12, fiber: null, sugar: null },
+      meal: 'Lunch',
+    } as never);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    http.expectNone((req) => req.url.endsWith('/api/nutrition/entries') && req.method === 'POST');
+    expect(component.todayFoods[0].localOnly).toBe(true);
+    expect(component.logSaveLine).toBe(translation.translate('nutritionLogLocalOnly'));
+  });
+
+  it('shows the account\'s own entries for today', async () => {
+    openPage();
+    http.expectNone((req) => req.url.endsWith('/api/nutrition/entries') && req.method === 'GET');
+    // The page asked once on init; the answer is what the merge test needs.
+    component['loadAccountEntries']();
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/entries') && req.method === 'GET').flush({
+      succeeded: true, message: 'ok', error: null,
+      data: [{ id: 77, foodId: 12, foodName: 'Bananas', mealType: 'breakfast', grams: 100, calories: 89, protein: 1.1, carbs: 22.8, fat: 0.3, date: '2026-12-12', eatenAt: null }],
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    expect(component.todayFoods.some((food) => food.entryId === 77)).toBe(true);
+    expect(component.totalCalories).toBeGreaterThan(0);
   });
 
   it('does not send a plan meal, which the account already counts', async () => {
@@ -189,7 +223,7 @@ describe('Nutrition food log API', () => {
     (component as never as { syncPlannedMealToLog: (meal: unknown) => void })
       .syncPlannedMealToLog(component.plan[0]);
 
-    http.expectNone((req) => req.url.endsWith('/api/food-log'));
+    http.expectNone((req) => req.url.endsWith('/api/nutrition/entries'));
     expect(component.todayFoods.length).toBe(1);
   });
 });

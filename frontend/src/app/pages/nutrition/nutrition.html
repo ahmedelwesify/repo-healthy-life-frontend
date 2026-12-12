@@ -513,6 +513,7 @@
               <strong>{{ food.name }}</strong>
               <span class="food-figures" dir="ltr">{{ food.quantity | number:'1.0-0' }} {{ t('unitG') }} · {{ food.nutrients.calories | number:'1.0-0' }} {{ t('unitKcal') }}</span>
               <span class="food-figures" dir="ltr">P {{ food.nutrients.protein | number:'1.0-1' }} {{ t('unitG') }} · C {{ food.nutrients.carbs | number:'1.0-1' }} {{ t('unitG') }} · F {{ food.nutrients.fat | number:'1.0-1' }} {{ t('unitG') }}</span>
+              <span class="local-only-note" *ngIf="food.localOnly" dir="auto">{{ t('nutritionLocalOnlyRow') }}</span>
             </div>
             <button type="button" class="remove-button" (click)="deleteFood(food.id)" [attr.aria-label]="t('nutritionRemove') + foodLabel(food.name)"><hl-icon name="close" [size]="16" /></button>
           </article>
