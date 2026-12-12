@@ -444,6 +444,27 @@ export class AuthService {
       );
   }
 
+  /**
+   * Ends the session: POST /api/Auth/logout revokes the refresh token, then the
+   * session is forgotten here.
+   *
+   * The request is sent first, while the stored token is still there to carry
+   * it, and the local session is cleared straight after so signing out never
+   * waits on the network. A backend that refuses changes nothing on this
+   * device: the person asked to sign out.
+   */
+  signOut(): void {
+    const session = this.user();
+
+    if (session?.refreshToken) {
+      this.http
+        .post<unknown>(`${this.baseUrl}/api/Auth/logout`, { refreshToken: session.refreshToken })
+        .subscribe({ error: () => undefined });
+    }
+
+    this.logout();
+  }
+
   /** Forgets the session in memory and in the browser. */
   logout(): void {
     this.user.set(null);

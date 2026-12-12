@@ -616,9 +616,10 @@ export class Profile implements OnInit {
   }
 
   logout(): void {
-    // Clear the JWT and the stored session before leaving, otherwise the app
-    // stays signed in and every page keeps loading the user's data.
-    this.auth.logout();
+    // The backend is told while the stored token is still there, then the
+    // session is cleared, otherwise the app stays signed in and every page
+    // keeps loading the user's data.
+    this.auth.signOut();
     void this.router.navigate(['/login']);
   }
 

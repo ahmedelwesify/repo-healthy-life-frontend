@@ -43,12 +43,12 @@ this.isSidebarOpen = false;
 /**
  * Ends the session and returns to the sign-in page.
  *
- * Same order as the sign-out on My Profile: the stored JWT goes first, so no
- * page can keep loading the previous user's data, then the route changes.
+ * Same order as the sign-out on My Profile: the backend is told while the
+ * stored token is still there, the session is cleared, then the route changes.
  */
 signOut(): void {
 this.closeSidebar();
-this.auth.logout();
+this.auth.signOut();
 void this.router.navigate(['/login']);
 }
 

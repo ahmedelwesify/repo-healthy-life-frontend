@@ -281,4 +281,31 @@ describe('AuthService', () => {
     expect(signedIn.getToken()).toBeNull();
     expect(localStorage.getItem(AuthService.STORAGE_KEY)).toBeNull();
   });
+
+  it('revokes the refresh token before forgetting the session on sign-out', () => {
+    service.login('ahmed@example.com', 'secret123').subscribe();
+    httpMock.expectOne(loginUrl).flush({
+      succeeded: true, message: 'ok', error: null,
+      data: { ...session, refreshToken: 'refresh-abc' },
+    });
+
+    service.signOut();
+
+    const revoke = httpMock.expectOne(`${apiBase}/api/Auth/logout`);
+    expect(revoke.request.method).toBe('POST');
+    expect(revoke.request.body).toEqual({ refreshToken: 'refresh-abc' });
+    // The session is gone from this device at once, whatever the backend says.
+    expect(service.getToken()).toBeNull();
+    revoke.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('signs out locally without calling the backend when there is nothing to revoke', () => {
+    service.login('ahmed@example.com', 'secret123').subscribe();
+    httpMock.expectOne(loginUrl).flush({ succeeded: true, message: 'ok', error: null, data: session });
+
+    service.signOut();
+
+    httpMock.expectNone(`${apiBase}/api/Auth/logout`);
+    expect(service.getToken()).toBeNull();
+  });
 });
