@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 
 import { Settings } from './settings';
 import { AuthService } from '../../services/auth.service';
+import { TranslationService } from '../../services/translation.service';
 
 /**
  * The password form's four cases. The page must not ask the server for a change
@@ -15,6 +16,7 @@ describe('Settings password change', () => {
 
   function create(): Settings {
     calls = [];
+    localStorage.clear();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [Settings],
@@ -32,6 +34,7 @@ describe('Settings password change', () => {
       ],
     });
 
+    TestBed.inject(TranslationService).setLanguage('en');
     const fixture = TestBed.createComponent(Settings);
     fixture.detectChanges();
 

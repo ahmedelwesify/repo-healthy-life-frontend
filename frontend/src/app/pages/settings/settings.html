@@ -197,34 +197,7 @@
           </select>
         </div>
 
-        <div class="setting-row">
-          <div class="setting-row-icon"><hl-icon name="user" [size]="16" /></div>
-
-          <div class="setting-description">
-            <h3>
-              {{ language === 'ar' ? 'اسمك بالعربي' : 'Your name in Arabic' }}
-            </h3>
-
-            <p>
-              {{
-                language === 'ar'
-                  ? 'بيظهر في ترحيب المدرب لما التطبيق عربي. لو سيبته فاضي بنستخدم الاسم المحفوظ.'
-                  : 'Shown in the coach welcome when the app is in Arabic. Leave it empty to use the saved name.'
-              }}
-            </p>
-          </div>
-
-          <input
-            class="setting-select"
-            type="text"
-            maxlength="40"
-            dir="auto"
-            [ngModel]="nameAr"
-            (ngModelChange)="setNameAr($event)"
-            [placeholder]="language === 'ar' ? 'مثال: أحمد' : 'For example: أحمد'"
-            [attr.aria-label]="language === 'ar' ? 'اسمك بالعربي' : 'Your name in Arabic'">
-        </div>
-      </section>
+              </section>
 
       <!-- Privacy -->
       <section class="settings-card">
@@ -273,6 +246,32 @@
                 : 'Access rules need backend support, which is why there is no choice here today.'
             }}
           </p>
+        </div>
+
+<div class="setting-row">
+          <div class="setting-row-icon"><hl-icon name="mic" [size]="16" /></div>
+
+          <div class="setting-description">
+            <h3>
+              {{ language === 'ar' ? 'تسجيل الصوت' : 'Voice Logging' }}
+            </h3>
+
+            <p>
+              {{
+                language === 'ar'
+                  ? 'لما تقفله، الميكروفون مش هيشتغل في صفحة التغذية.'
+                  : 'When this is off, the microphone in Nutrition does not start.'
+              }}
+            </p>
+          </div>
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="voiceLogging"
+              [attr.aria-label]="language === 'ar' ? 'تسجيل الصوت' : 'Voice logging'">
+            <span class="toggle-slider"></span>
+          </label>
         </div>
       </section>
 
@@ -482,29 +481,4 @@
 
     </div>
 </div>
-        <div class="setting-row">
-          <div class="setting-row-icon"><hl-icon name="mic" [size]="16" /></div>
-
-          <div class="setting-description">
-            <h3>
-              {{ language === 'ar' ? 'تسجيل الصوت' : 'Voice Logging' }}
-            </h3>
-
-            <p>
-              {{
-                language === 'ar'
-                  ? 'لما تقفله، الميكروفون مش هيشتغل في صفحة التغذية.'
-                  : 'When this is off, the microphone in Nutrition does not start.'
-              }}
-            </p>
-          </div>
-
-          <label class="toggle-switch">
-            <input
-              type="checkbox"
-              [(ngModel)]="voiceLogging"
-              [attr.aria-label]="language === 'ar' ? 'تسجيل الصوت' : 'Voice logging'">
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
+        
