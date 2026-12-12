@@ -759,6 +759,7 @@ export const ar: Record<string, string> = {
       cardioErrorSave: 'تعذر حفظ النشاط. حاول مرة أخرى.',
       cardioErrorLoad: 'تعذر تحميل الأنشطة المحفوظة.',
       cardioApiError: 'تعذر تحميل بيانات الكارديو أو حفظها. حاول مرة أخرى.',
+      cardioSessionFallbackName: 'جلسة كارديو',
       cardioApiValidationError: 'رفض الخادم مدة الكارديو. أدخل إجماليًا يوميًا من 5 إلى 300 دقيقة.',
       cardioApiAuthError: 'سجّل الدخول مرة أخرى لتحميل بيانات الكارديو.',
       cardioApiReadError: 'أعاد الخادم بيانات الكارديو بتنسيق غير متوقع.',

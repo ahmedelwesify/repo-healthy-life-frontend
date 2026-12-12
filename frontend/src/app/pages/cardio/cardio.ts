@@ -6,6 +6,7 @@ import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslationService } from '../../services/translation.service';
 import { API_BASE } from '../../config/app-config';
+import { CardioService, SaveCardioSession, ServerCardioSession } from '../../services/cardio.service';
 import { trackByIdentity } from '../../shared/track-by';
 
 interface CardioExercise {
@@ -80,6 +81,7 @@ export class Cardio implements OnInit {
 readonly translation = inject(TranslationService);
 private readonly http = inject(HttpClient);
 private readonly cdr = inject(ChangeDetectorRef);
+  private readonly cardio = inject(CardioService);
 private readonly apiBase = API_BASE;
 private readonly activitiesStorageKey = 'healthyLifeCardioActivities';
 private todayState: TodayCardio | null = null;
@@ -96,7 +98,7 @@ ngOnInit(): void {
 private loadCardioData(): void {
   this.isLoading = true;
   this.apiError = '';
-  let pending = 2;
+  let pending = 3;
   const finish = (): void => {
     pending -= 1;
     if (pending === 0) {
@@ -111,6 +113,17 @@ private loadCardioData(): void {
       finish();
     },
     error: error => { this.apiError = this.getApiErrorMessage(error); finish(); },
+  });
+  // The week's sessions, so the history below is what the account holds rather
+  // than only what this browser remembers.
+  this.cardio.list(this.daysAgo(6), this.getLocalToday()).then(sessions => {
+    if (sessions) {
+      this.recentActivities = sessions
+        .map(session => this.sessionToActivity(session))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      this.persistActivities();
+    }
+    finish();
   });
   this.http.get<unknown>(`${this.apiBase}/api/Cardio/weekly`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
     next: response => {
@@ -211,19 +224,35 @@ get weekDays(): CardioWeekDay[] { return this.weeklyDays ?? []; }
  * read failed, so the card can say so instead of showing a confident zero.
  */
 get weekTotalMinutes(): number | null {
-  // The history below is this account's own log, so the week's minutes can never
-  // read lower than what that log already shows for the same seven days.
+  // The account sums the week from its own sessions, so nothing is added to it
+  // here. Null when that read failed, so the card can say so rather than show a
+  // confident zero.
+  return this.serverWeeklyTotal;
+}
+
+private daysAgo(days: number): string {
   const now = new Date();
-  const days = new Set<string>();
-  for (let offset = 0; offset < 7; offset++) {
-    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
-    days.add(`${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`);
-  }
-  const logged = this.recentActivities
-    .filter(activity => days.has(activity.date.slice(0, 10)))
-    .reduce((total, activity) => total + activity.duration, 0);
-  if (this.serverWeeklyTotal === null) return logged > 0 ? logged : null;
-  return Math.max(this.serverWeeklyTotal, logged);
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+}
+
+/** A session the account holds, in the shape this page lists. */
+private sessionToActivity(session: ServerCardioSession): CardioActivity {
+  return {
+    id: session.id,
+    exerciseName: session.activityId ?? this.translation.translate('cardioSessionFallbackName'),
+    intensity: 'Moderate',
+    duration: session.durationMinutes,
+    distance: session.distanceKm,
+    calories: session.calories,
+    date: session.date ?? this.getLocalToday(),
+  };
+}
+
+/** The account's word for the kind of exercise the reader picked. */
+private activityTypeFor(exercise: CardioExercise): SaveCardioSession['activityType'] {
+  const category = exercise.category.toLowerCase();
+  return category === 'outdoor' || category === 'bodyweight' ? category : 'indoor';
 }
 
 private getLocalToday(): string {
@@ -383,6 +412,8 @@ activityDuration = 30;
 activityDistance: number | null = null;
 activityDate = this.getLocalToday();
 activityMessage = '';
+  /** True while the account is taking the session. */
+  isSavingActivity = false;
 
 // User activity history is loaded from LocalStorage.
 recentActivities: CardioActivity[] = [];
@@ -849,72 +880,79 @@ saveActivity(): void {
     return;
   }
 
+  const exercise = this.selectedExercise;
   const newActivity: CardioActivity = {
-    id: Date.now(), exerciseName: this.selectedExercise.name, intensity: this.selectedExercise.type,
+    id: Date.now(), exerciseName: exercise.name, intensity: exercise.type,
     duration: this.activityDuration, distance: this.activityDistance,
-    calories: this.estimateCalories(this.selectedExercise.type, this.activityDuration, this.activityDistance, this.selectedExercise.name), date: this.activityDate,
+    calories: this.estimateCalories(exercise.type, this.activityDuration, this.activityDistance, exercise.name), date: this.activityDate,
   };
-  const previousActivities = this.recentActivities;
-  const todayLocalMinutes = previousActivities
-    .filter(activity => activity.date === this.activityDate)
-    .reduce((total, activity) => total + activity.duration, 0);
-  const todayServerMinutes = this.todayState?.durationMinutes ?? 0;
-  const totalTodayMinutes = Math.max(todayLocalMinutes, todayServerMinutes) + this.activityDuration;
-  if (totalTodayMinutes > 300) {
+
+  // The day's limit is checked against what the account already holds for that
+  // day, plus this session, once - never against a local copy of the same
+  // minutes added on top of the server's sum.
+  const todayServerMinutes = this.activityDate === this.getLocalToday()
+    ? (this.todayState?.durationMinutes ?? 0)
+    : 0;
+  if (todayServerMinutes + this.activityDuration > 300) {
     this.activityMessage = this.translation.translate('cardioDailyDurationLimitError');
     this.cdr.markForCheck();
     return;
   }
-  this.recentActivities = [newActivity, ...previousActivities];
-  if (!this.persistActivities()) {
-    this.recentActivities = previousActivities;
-    this.cdr.markForCheck();
-    return;
-  }
 
+  const body: SaveCardioSession = {
+    activityType: this.activityTypeFor(exercise),
+    durationMinutes: this.activityDuration,
+    distanceKm: this.activityDistance,
+    calories: newActivity.calories,
+    activityId: exercise.name.slice(0, 50),
+    performedAt: this.performedAtFor(this.activityDate),
+  };
+
+  this.isSavingActivity = true;
   this.activityMessage = '';
-  this.http.put<unknown>(`${this.apiBase}/api/Cardio/today`, { durationMinutes: totalTodayMinutes }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-    next: response => {
-      if (this.isApiFailure(response)) {
-        this.activityMessage = this.translation.translate('cardioApiError');
-        this.recentActivities = previousActivities;
-        this.persistActivities();
-        this.cdr.markForCheck();
-        return;
-      }
-      this.selectedExercise = null;
-      this.activityDuration = 30;
-      this.activityDistance = null;
-      this.activityDate = this.getLocalToday();
-      this.loadCardioData();
+  this.cdr.markForCheck();
+  void this.cardio.create(body).then(saved => {
+    this.isSavingActivity = false;
+
+    if (!saved) {
+      this.activityMessage = this.translation.translate('cardioApiError');
       this.cdr.markForCheck();
-    },
-    error: error => {
-      this.activityMessage = this.getApiErrorMessage(error);
-      this.recentActivities = previousActivities;
-      this.persistActivities();
-      this.cdr.markForCheck();
-    },
+      return;
+    }
+
+    this.selectedExercise = null;
+    this.activityDuration = 30;
+    this.activityDistance = null;
+    this.activityDate = this.getLocalToday();
+    this.loadCardioData();
+    this.cdr.markForCheck();
   });
+}
+
+/** The moment the session happened, as an ISO instant the backend can place. */
+private performedAtFor(date: string): string {
+  const today = this.getLocalToday();
+  const now = new Date();
+  const time = date === today
+    ? now
+    : new Date(`${date}T12:00:00`);
+  return time.toISOString();
 }
 
 deleteTodayActivity(): void {
   if (!window.confirm(this.translation.translate('cardioConfirmDeleteToday'))) return;
   this.apiError = '';
-  this.http.delete<unknown>(`${this.apiBase}/api/Cardio/today`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-    next: response => {
-      if (this.isApiFailure(response)) {
-        this.apiError = this.translation.translate('cardioApiError');
-        this.cdr.markForCheck();
-        return;
-      }
-      this.todayState = { isDone: false, durationMinutes: null };
-      this.recentActivities = this.recentActivities.filter(activity => activity.date !== this.getLocalToday());
-      this.persistActivities();
-      this.loadCardioData();
-      this.cdr.markForCheck();
-    },
-    error: error => { this.apiError = this.getApiErrorMessage(error); this.cdr.markForCheck(); },
+  const today = this.recentActivities.filter(activity => activity.date === this.getLocalToday());
+  if (!today.length) {
+    this.loadCardioData();
+    return;
+  }
+  void Promise.all(today.map(activity => this.cardio.remove(activity.id))).then(results => {
+    if (results.some(removed => !removed)) {
+      this.apiError = this.translation.translate('cardioApiError');
+    }
+    this.loadCardioData();
+    this.cdr.markForCheck();
   });
 }
 
