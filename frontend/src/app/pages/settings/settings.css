@@ -1411,3 +1411,35 @@ padding: 24px 20px;
 
 .settings-page .password-hint.is-error { color: var(--hl-danger); }
 .settings-page .password-hint.is-ok { color: var(--hl-success); }
+
+/* The field and its show/hide control sit on one line, the way a password form
+   is expected to read. */
+.settings-page .password-input-wrap {
+  position: relative;
+  display: block;
+}
+
+.settings-page .password-input-wrap input {
+  padding-inline-end: 40px;
+}
+
+.settings-page .password-eye {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hl-text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.settings-page .password-eye:hover {
+  background: var(--hl-surface-subtle);
+}

@@ -35,6 +35,14 @@ export class Settings implements OnDestroy {
   /** Off means the microphone in Nutrition refuses to start. */
   voiceLogging = true;
 
+  /** Which password fields are shown in clear text. */
+  showPassword: Record<string, boolean> = {};
+
+  togglePasswordVisibility(field: string): void {
+    this.showPassword[field] = !this.showPassword[field];
+    this.cdr.markForCheck();
+  }
+
   /** The person's own name in Arabic, used by the Arabic coach welcome. */
   nameAr = '';
 

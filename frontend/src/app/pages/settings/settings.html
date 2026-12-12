@@ -315,18 +315,28 @@
           <div class="password-form">
             <label class="password-field">
               <span>{{ language === 'ar' ? 'كلمة المرور الحالية' : 'Current password' }}</span>
+              <span class="password-input-wrap">
               <input
-                type="password"
+                [type]="showPassword['current'] ? 'text' : 'password'"
                 autocomplete="current-password"
                 [(ngModel)]="currentPassword"
                 (ngModelChange)="onPasswordInput()"
                 [attr.placeholder]="language === 'ar' ? 'كلمة المرور الحالية' : 'Current password'" />
-            </label>
+              <button
+                type="button"
+                class="password-eye"
+                (click)="togglePasswordVisibility('current')"
+                [attr.aria-label]="showPassword['current'] ? (language === 'ar' ? 'اخفي كلمة المرور' : 'Hide password') : (language === 'ar' ? 'اظهر كلمة المرور' : 'Show password')">
+                {{ showPassword['current'] ? '🙈' : '👁' }}
+              </button>
+              </span>
+              </label>
 
             <label class="password-field">
               <span>{{ language === 'ar' ? 'كلمة المرور الجديدة' : 'New password' }}</span>
+              <span class="password-input-wrap">
               <input
-                type="password"
+                [type]="showPassword['new'] ? 'text' : 'password'"
                 autocomplete="new-password"
                 [(ngModel)]="newPassword"
                 (ngModelChange)="onPasswordInput()"
@@ -339,17 +349,34 @@
                     : 'At least 8 characters.'
                 }}
               </small>
-            </label>
+              <button
+                type="button"
+                class="password-eye"
+                (click)="togglePasswordVisibility('new')"
+                [attr.aria-label]="showPassword['new'] ? (language === 'ar' ? 'اخفي كلمة المرور' : 'Hide password') : (language === 'ar' ? 'اظهر كلمة المرور' : 'Show password')">
+                {{ showPassword['new'] ? '🙈' : '👁' }}
+              </button>
+              </span>
+              </label>
 
             <label class="password-field">
               <span>{{ language === 'ar' ? 'تأكيد كلمة المرور الجديدة' : 'Confirm new password' }}</span>
+              <span class="password-input-wrap">
               <input
-                type="password"
+                [type]="showPassword['confirm'] ? 'text' : 'password'"
                 autocomplete="new-password"
                 [(ngModel)]="confirmPassword"
                 (ngModelChange)="onPasswordInput()"
                 [attr.placeholder]="language === 'ar' ? 'اكتبها تاني' : 'Type it again'" />
-            </label>
+              <button
+                type="button"
+                class="password-eye"
+                (click)="togglePasswordVisibility('confirm')"
+                [attr.aria-label]="showPassword['confirm'] ? (language === 'ar' ? 'اخفي كلمة المرور' : 'Hide password') : (language === 'ar' ? 'اظهر كلمة المرور' : 'Show password')">
+                {{ showPassword['confirm'] ? '🙈' : '👁' }}
+              </button>
+              </span>
+              </label>
 
             <div class="password-actions">
               <button
