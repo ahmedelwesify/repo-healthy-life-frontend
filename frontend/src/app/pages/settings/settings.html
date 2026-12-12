@@ -136,8 +136,8 @@
             <p>
               {{
                 language === 'ar'
-                  ? 'التذكيرات دي لسه مش بتتبعت. هتلاقيها هنا بمفتاح تشغيل لما تشتغل.'
-                  : 'These reminders are not sent yet. Each one will get a switch here when it works.'
+                  ? 'التذكيرات دي بتتحفظ على جهازك، ومفيش إشعارات بتتبعت من التطبيق.'
+                  : 'These reminders are saved on this device; the app does not send notifications.'
               }}
             </p>
           </div>
@@ -159,6 +159,14 @@
               }}
             </p>
           </div>
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="emailNotifications"
+              [attr.aria-label]="language === 'ar' ? 'إشعارات البريد الإلكتروني' : 'Email notifications'">
+            <span class="toggle-slider"></span>
+          </label>
         </div>
 
         <div class="setting-row">
@@ -177,6 +185,14 @@
               }}
             </p>
           </div>
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="waterReminders"
+              [attr.aria-label]="language === 'ar' ? 'تذكير بشرب المياه' : 'Water reminders'">
+            <span class="toggle-slider"></span>
+          </label>
         </div>
 
         <div class="setting-row">
@@ -195,6 +211,14 @@
               }}
             </p>
           </div>
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="sleepReminders"
+              [attr.aria-label]="language === 'ar' ? 'تذكير بالنوم' : 'Sleep reminders'">
+            <span class="toggle-slider"></span>
+          </label>
         </div>
 
         <div class="setting-row">
@@ -213,6 +237,14 @@
               }}
             </p>
           </div>
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="workoutReminders"
+              [attr.aria-label]="language === 'ar' ? 'تذكير بالتمارين' : 'Workout reminders'">
+            <span class="toggle-slider"></span>
+          </label>
         </div>
 
         <div class="setting-row">
@@ -231,6 +263,14 @@
               }}
             </p>
           </div>
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="weeklyReports"
+              [attr.aria-label]="language === 'ar' ? 'التقرير الأسبوعي' : 'Weekly reports'">
+            <span class="toggle-slider"></span>
+          </label>
         </div>
       </section>
 
