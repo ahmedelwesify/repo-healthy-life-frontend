@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -12,7 +13,7 @@ describe('WaterTracker', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [WaterTracker],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(WaterTracker);
@@ -25,6 +26,14 @@ describe('WaterTracker', () => {
   });
 
   afterEach(() => httpTesting.verify());
+
+  it('links the first-run profile prompt to My Profile', () => {
+    component.profileIncomplete = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('.profile-needed a');
+    expect(link?.getAttribute('href')).toBe('/profile');
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

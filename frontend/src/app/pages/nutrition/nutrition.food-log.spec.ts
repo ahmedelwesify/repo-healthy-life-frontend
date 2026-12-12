@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -22,7 +23,7 @@ describe('Nutrition food log API', () => {
     localStorage.setItem('healthyLifeAuth', JSON.stringify({ token: 'test-token', userId: 'user-1' }));
     TestBed.configureTestingModule({
       imports: [Nutrition],
-      providers: [
+      providers: [provideRouter([]),
         { provide: ConfirmService, useValue: { ask: (message: string) => { asked.push(message); return Promise.resolve(confirmAnswer); } } },
 provideHttpClient(), provideHttpClientTesting()],
     });

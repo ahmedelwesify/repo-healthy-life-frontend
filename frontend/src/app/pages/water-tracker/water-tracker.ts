@@ -3,6 +3,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 
 import { API_BASE } from '../../config/app-config';
@@ -46,6 +47,7 @@ interface TodayWaterData {
   imports: [
     CommonModule,
     FormsModule,
+    RouterLink,
     DatePipe,
     RevealDirective, HlIcon],
   templateUrl: './water-tracker.html',

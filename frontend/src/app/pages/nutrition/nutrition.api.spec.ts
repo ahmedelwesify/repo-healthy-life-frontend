@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -16,7 +17,7 @@ describe('Nutrition meal plan API', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [Nutrition],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
     translation = TestBed.inject(TranslationService);
@@ -32,6 +33,15 @@ describe('Nutrition meal plan API', () => {
     http.verify();
     localStorage.clear();
     translation.setLanguage('en');
+  });
+
+  it('links the first-run profile prompt to Complete Profile', () => {
+    fixture.detectChanges();
+    http.expectOne((req) => req.url.endsWith('/api/nutrition/meal-plan'))
+      .flush({}, { status: 404, statusText: 'Not Found' });
+    const notice = fixture.nativeElement.querySelector('.profile-notice');
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.querySelector('a').getAttribute('href')).toBe('/complete-profile');
   });
 
   it('treats a 404 as the clean no-plan state', () => {

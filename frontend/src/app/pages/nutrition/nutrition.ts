@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { TranslationService } from '../../services/translation.service';
 import { FoodPhotoCard, FoodPhotoLogPayload } from '../../components/food-photo-card/food-photo-card';
@@ -158,6 +159,7 @@ interface SavedPlan {
   imports: [
     CommonModule,
     FormsModule,
+    RouterLink,
     FoodPhotoCard, HlIcon],
   templateUrl: './nutrition.html',
   styleUrl: './nutrition.css',

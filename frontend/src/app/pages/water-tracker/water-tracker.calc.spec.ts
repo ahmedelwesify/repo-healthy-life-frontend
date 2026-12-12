@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -28,7 +29,7 @@ describe('WaterTracker calculations and API integration', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [WaterTracker],
-      providers: [
+      providers: [provideRouter([]),
         { provide: ConfirmService, useValue: { ask: (message: string) => { asked.push(message); return Promise.resolve(confirmAnswer); } } },
 provideHttpClient(), provideHttpClientTesting()],
     });
