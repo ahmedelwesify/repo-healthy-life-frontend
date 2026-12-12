@@ -75,7 +75,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         isRetriable(error) ? timer(RETRY_DELAY_MS) : throwError(() => error),
     }),
     catchError((error: unknown) => {
-      if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
+      // A 401 from the AI proxy may mean its upstream rejected the call,
+      // not that the app session expired. Let the feature show its own error.
+      if (ai || !(error instanceof HttpErrorResponse) || error.status !== 401) {
         return throwError(() => error);
       }
 

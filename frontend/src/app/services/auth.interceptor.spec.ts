@@ -74,6 +74,17 @@ describe('authInterceptor', () => {
     request.flush({});
   });
 
+  it('forwards an AI 401 without refreshing or clearing the app session', () => {
+    localStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify({ ...session, refreshToken: 'refresh-example' }));
+    const onError = vi.fn();
+    http.post(`${aiBase}/v1/chat`, {}).subscribe({ error: onError });
+    httpMock.expectOne(`${aiBase}/v1/chat`).flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ status: 401 }));
+    httpMock.expectNone(`${apiBase}/api/Auth/refresh`);
+    expect(TestBed.inject(AuthService).getToken()).toBe(session.token);
+  });
+
   it('leaves other URLs alone', () => {
     signIn();
 
