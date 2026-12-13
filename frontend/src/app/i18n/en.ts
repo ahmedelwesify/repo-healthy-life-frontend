@@ -756,7 +756,7 @@ export const en: Record<string, string> = {
       cardioDistanceOptional: 'Distance (Kilometers) - Optional',
       cardioEnterDistance: 'Enter distance',
       cardioActivityDate: 'Activity Date',
-      cardioCaloriesNotice: 'Calories are estimated locally from exercise intensity and your saved weight when available; estimates are not synced.',
+      cardioCaloriesNotice: 'Calories are estimated from the exercise intensity and your saved weight when available, and the estimate is saved with the session.',
       cardioEditSession: 'Edit session duration',
       cardioEditDurationRange: 'Enter a whole number from 1 to 600 minutes.',
       cardioSaveActivity: 'Save Activity',
@@ -1217,7 +1217,7 @@ export const en: Record<string, string> = {
       nutritionGoalMaintain: 'Weight Maintenance',
       nutritionGoalGain: 'Weight Gain',
       nutritionActivityLow: 'Low',
-      nutritionActivityModerate: 'Moderate',
+      nutritionActivityModerate: 'Moderately Active',
       nutritionActivityHigh: 'High',
       nutritionFooter: 'Healthy Life · Small choices, healthier habits.',
       // Water Tracker

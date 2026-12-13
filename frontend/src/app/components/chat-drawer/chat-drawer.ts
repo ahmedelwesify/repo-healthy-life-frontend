@@ -362,7 +362,11 @@ export class ChatDrawer implements OnDestroy {
       ? `- Cardio today: ${data.cardio.durationMinutes} minutes`
       : '- Cardio today: none logged');
 
-    lines.push('Answer with these numbers when the question is about today.');
+    lines.push(
+      'Rules for this answer: use only the figures above for anything about me, my day, my goal or my log.',
+      'Never replace one of my numbers with a population default, a recommended range or a typical value.',
+      'If a figure I ask about is not listed above, say it is not logged yet instead of estimating it.',
+    );
 
     return lines.join('\n');
   }

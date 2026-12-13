@@ -757,7 +757,7 @@ export const ar: Record<string, string> = {
       cardioDistanceOptional: 'المسافة (بالكيلومترات) - اختياري',
       cardioEnterDistance: 'أدخل المسافة',
       cardioActivityDate: 'تاريخ النشاط',
-      cardioCaloriesNotice: 'يتم تقدير السعرات محليًا حسب شدة التمرين ووزنك المحفوظ إن توفر، ولا تتم مزامنة التقديرات.',
+      cardioCaloriesNotice: 'السعرات متقدّرة حسب شدة التمرين ووزنك المحفوظ إن توفر، والتقدير بيتحفظ مع الجلسة.',
       cardioEditSession: 'تعديل مدة الجلسة',
       cardioEditDurationRange: 'اكتب عدد دقايق صحيح من 1 إلى 600.',
       cardioSaveActivity: 'حفظ النشاط',
