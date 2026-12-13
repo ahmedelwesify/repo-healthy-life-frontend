@@ -1170,6 +1170,7 @@ export const en: Record<string, string> = {
       nutritionPlanSummaryOver: 'Plan total {total} kcal against a target of {target} kcal, {gap} kcal above the target.',
       nutritionPlanSummaryEven: 'Plan total {total} kcal, which matches the target of {target} kcal.',
       nutritionPlanSummaryNoTarget: 'Plan total {total} kcal. No calorie target is known for this profile.',
+      nutritionPlanPortionLimit: 'This plan stops {gap} kcal short of your {target} kcal target: every food you picked is already at its largest portion. Add a calorie-dense item such as oats, nuts or olive oil, or one more snack, to close the gap.',
       nutritionClearSearch: 'Clear search',
       nutritionFiber: 'Fiber',
       nutritionSugar: 'Sugar',

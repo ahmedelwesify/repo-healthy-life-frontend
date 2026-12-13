@@ -195,6 +195,31 @@ export class Nutrition implements OnInit, OnDestroy {
   }
 
   /**
+   * One line when the plan cannot reach the target with the foods it has.
+   *
+   * The server sizes every item up to its own portion cap and stops there, so a
+   * plan that comes back below the target is one whose foods have run out of
+   * room: no item in the selection can be grown any further. The line says how
+   * far short it lands and one concrete way to close the gap. It changes
+   * neither number: the target stays the profile's target and the total stays
+   * the sum of the rows.
+   */
+  get planPortionLimitNotice(): string {
+    if (!this.generated || this.plan.length === 0) return '';
+
+    const target = this.dailyTarget;
+    const total = this.planTotalCalories;
+    if (target <= 0) return '';
+
+    const gap = Math.round((target - total) * 10) / 10;
+    if (gap < 1) return '';
+
+    return this.t('nutritionPlanPortionLimit')
+      .replace('{gap}', this.formatKcal(gap))
+      .replace('{target}', this.formatKcal(target));
+  }
+
+  /**
    * The sum of the numbers the table prints, rounded the same way, so the line
    * under the plan can never disagree with the rows above it.
    */

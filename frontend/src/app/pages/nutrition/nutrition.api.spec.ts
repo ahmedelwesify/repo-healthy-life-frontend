@@ -286,6 +286,71 @@ describe('Nutrition meal plan API', () => {
     expect(component.displayPlanNotice).not.toContain('الخطة بتغطي');
   });
 
+  it('says up front when the plan cannot reach the target at its portion caps', () => {
+    fixture.detectChanges();
+    const request = http.expectOne((req) => req.url.endsWith('/api/nutrition/meal-plan'));
+    request.flush({
+      succeeded: true,
+      message: 'ok',
+      error: null,
+      data: {
+        targetCalories: 2924,
+        plannedCalories: 2000,
+        notice: null,
+        createdAt: '2026-12-13T20:45:00',
+        meals: [
+          {
+            mealType: 'Breakfast',
+            scheduledTime: '08:00',
+            remindMe: false,
+            items: [
+              { id: 230, foodItemId: 3, foodName: 'Eggs', quantityInGrams: 250, calories: 500, protein: 40, carbs: 3, fat: 35, isEaten: false },
+              { id: 231, foodItemId: 4, foodName: 'Bread', quantityInGrams: 138, calories: 500, protein: 12, carbs: 60, fat: 6, isEaten: false },
+            ],
+          },
+          {
+            mealType: 'Lunch',
+            scheduledTime: '14:00',
+            remindMe: false,
+            items: [
+              { id: 232, foodItemId: 2, foodName: 'Chicken', quantityInGrams: 300, calories: 500, protein: 90, carbs: 0, fat: 11, isEaten: false },
+              { id: 233, foodItemId: 1, foodName: 'Rice', quantityInGrams: 350, calories: 500, protein: 9, carbs: 98, fat: 1, isEaten: false },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(component.generated).toBe(true);
+    expect(component.planTotalCalories).toBe(2000);
+    expect(component.dailyTarget).toBe(2924);
+    // The gap is the target minus the rows, and the line says why it exists.
+    expect(component.planPortionLimitNotice).toContain('924');
+    expect(component.planPortionLimitNotice).toContain('2,924');
+    expect(component.planPortionLimitNotice).toContain('largest portion');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('924');
+
+    // A plan that reaches the target says nothing at all.
+    component.plan = component.plan.map((item) => ({ ...item, calories: 800 }));
+    expect(component.planTotalCalories).toBe(3200);
+    expect(component.planPortionLimitNotice).toBe('');
+
+    // Landing exactly on the target is not a shortfall either.
+    component.plan = component.plan.map((item) => ({ ...item, calories: 731 }));
+    expect(component.planTotalCalories).toBe(2924);
+    expect(component.planPortionLimitNotice).toBe('');
+
+    translation.setLanguage('ar');
+    component.plan = component.plan.map((item) => ({ ...item, calories: 500 }));
+    expect(component.planPortionLimitNotice).toBe(
+      translation.translate('nutritionPlanPortionLimit')
+        .replace('{gap}', '924')
+        .replace('{target}', '2,924'),
+    );
+    expect(component.planPortionLimitNotice).toContain('أقصى حصة');
+  });
+
   it('posts selected backend IDs without date or userId and reports 400/415 clearly', async () => {
     component.favoriteBreakfast = ['Eggs', 'Bread'];
     component.favoriteLunch = ['Chicken', 'Rice'];

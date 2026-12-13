@@ -472,6 +472,7 @@
         </div>
         <button type="button" class="secondary-button" (click)="generatePlan()">↻ {{ t('nutritionGenerateAgain') }}</button>
       </div>
+      <p class="plan-limit-notice" *ngIf="planPortionLimitNotice" role="status" dir="auto">{{ planPortionLimitNotice }}</p>
       <div class="table-wrapper">
         <table class="meal-plan-table">
           <thead>

@@ -1171,6 +1171,7 @@ export const ar: Record<string, string> = {
       nutritionPlanSummaryOver: 'إجمالي الخطة {total} سعرة مقابل هدف {target} سعرة، أي أعلى من الهدف بـ{gap} سعرة.',
       nutritionPlanSummaryEven: 'إجمالي الخطة {total} سعرة، وهو مطابق لهدف {target} سعرة.',
       nutritionPlanSummaryNoTarget: 'إجمالي الخطة {total} سعرة. لا يوجد هدف سعرات معروف لهذا الملف.',
+      nutritionPlanPortionLimit: 'الخطة أقل من هدفك بـ{gap} سعرة من أصل {target} سعرة: كل طعام اخترته وصل بالفعل إلى أقصى حصة له. أضف طعامًا عالي السعرات مثل الشوفان أو المكسرات أو زيت الزيتون، أو وجبة خفيفة إضافية، لتغطية الفرق.',
       nutritionClearSearch: 'مسح البحث',
       nutritionFiber: 'الألياف',
       nutritionSugar: 'السكريات',

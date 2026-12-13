@@ -193,6 +193,7 @@
 .nutrition-notice p,.information-only-note p { margin: 0; color:var(--hl-text-secondary); font-size: 11px; line-height:1.7; }
 
 .source-note,.helper-text { margin: 12px 0 0; color:var(--muted); font-size: 11px; line-height:1.6; }
+.plan-limit-notice { margin: 0 0 12px; padding: 12px 14px; border:1px solid var(--hl-blue-90-b); border-radius:10px; background:var(--hl-surface-subtle); color:var(--hl-blue-25-c); font-size: 11px; line-height:1.7; }
 
 .message-box,.message { margin-top: 16px; padding: 12px 16px; border-radius:9px; font-size: 13px; line-height:1.6; }
 
