@@ -9,7 +9,8 @@ describe('Weight history mutations', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem('healthyLifeAuth', JSON.stringify({ token: 'test-session', userId: 'test-user' }));
+    sessionStorage.clear();
+    sessionStorage.setItem('healthyLifeAuth', JSON.stringify({ token: 'test-session', userId: 'test-user' }));
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     vitals = TestBed.inject(VitalsService);
     http = TestBed.inject(HttpTestingController);
@@ -18,6 +19,7 @@ describe('Weight history mutations', () => {
   afterEach(() => {
     http.verify();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('updates the specified record with only its new weight', async () => {

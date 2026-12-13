@@ -39,15 +39,16 @@ describe('Dashboard workout signal', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     // The workout state belongs to the signed-in account.
-    localStorage.setItem(
-      'healthyLifeAuth',
+    sessionStorage.setItem('healthyLifeAuth',
       JSON.stringify({ token: 'test-token', userId: 'user-1', userName: 'A', email: 'a@example.com', role: 'User' }),
     );
   });
 
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('shows the empty workout state when nothing is logged today', () => {

@@ -39,6 +39,7 @@ describe('MedicationsCard taken doses', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     removedDoses = [];
     list = [{
       id: 7,
@@ -64,6 +65,7 @@ describe('MedicationsCard taken doses', () => {
 
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('marks the dose the account recorded today as taken', async () => {

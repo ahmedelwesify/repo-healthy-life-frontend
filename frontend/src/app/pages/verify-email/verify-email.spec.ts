@@ -102,7 +102,7 @@ describe('VerifyEmail', () => {
       http.expectOne(url).flush(ok);
     }
 
-    afterEach(() => localStorage.removeItem('healthyLifeAuth'));
+    afterEach(() => sessionStorage.removeItem('healthyLifeAuth'));
 
     it('signs in with the held credentials and opens Complete Profile', () => {
       const { component, http } = create('a@b.co');
@@ -116,7 +116,7 @@ describe('VerifyEmail', () => {
       login.flush(session);
 
       expect(navigate).toHaveBeenCalledWith('/complete-profile');
-      expect(JSON.parse(localStorage.getItem('healthyLifeAuth') ?? '{}').token).toBe('t');
+      expect(JSON.parse(sessionStorage.getItem('healthyLifeAuth') ?? '{}').token).toBe('t');
       expect(sessionStorage.getItem('healthyLifeRegistrationCredentials')).toBeNull();
       expect(TestBed.inject(RegistrationCredentials).take('a@b.co')).toBeNull();
       http.verify();

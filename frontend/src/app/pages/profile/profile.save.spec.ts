@@ -42,6 +42,7 @@ describe('Profile save', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     localStorage.setItem(
       'healthyLifeRegistration',
       JSON.stringify({
@@ -73,6 +74,7 @@ describe('Profile save', () => {
   afterEach(() => {
     http.verify();
     localStorage.clear();
+    sessionStorage.clear();
     vi.restoreAllMocks();
   });
 

@@ -36,6 +36,7 @@ describe('Sleep calculations', () => {
     confirmAnswer = true;
     asked.length = 0;
     localStorage.clear();
+    sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [Sleep],
       providers: [
@@ -50,6 +51,7 @@ provideHttpClient(), provideHttpClientTesting()],
     http.verify();
     vi.restoreAllMocks();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('calculates duration within the same day', () => {

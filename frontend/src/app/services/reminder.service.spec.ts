@@ -62,6 +62,7 @@ describe('Reminders', () => {
 
   it('raises the in-app card from what Settings stored', () => {
     localStorage.clear();
+    sessionStorage.clear();
     localStorage.setItem(
       'healthyLifeSettings',
       JSON.stringify({ reminders: { sleep: { enabled: true, time: '22:30' } } }),
@@ -86,6 +87,7 @@ describe('Reminders', () => {
 
   it('says nothing when no reminder is switched on', () => {
     localStorage.clear();
+    sessionStorage.clear();
     localStorage.setItem('healthyLifeSettings', JSON.stringify({ reminders: {} }));
 
     TestBed.resetTestingModule();
@@ -98,6 +100,7 @@ describe('Reminders', () => {
 
   it('reads and writes the Water page record Settings shows', () => {
     localStorage.clear();
+    sessionStorage.clear();
     writeWaterReminder({ enabled: true, intervalMinutes: 30 });
 
     expect(readWaterReminder()).toEqual({ enabled: true, intervalMinutes: 30 });
@@ -109,6 +112,7 @@ describe('Reminders', () => {
 
   it('turns one meal reminder off without touching the others', () => {
     localStorage.clear();
+    sessionStorage.clear();
     localStorage.setItem('healthyLifeMealReminders', JSON.stringify({
       enabled: { breakfast: true, lunch: true, dinner: false, snack: false },
       times: { breakfast: '08:00', lunch: '14:00', dinner: '20:00', snack: '17:00' },

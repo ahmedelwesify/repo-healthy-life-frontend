@@ -13,6 +13,7 @@ describe('Register', () => {
     // files: a spec that left Arabic behind made this one look for English
     // text in an Arabic page. Start every case from a known state.
     localStorage.clear();
+    sessionStorage.clear();
 
     await TestBed.configureTestingModule({
       imports: [Register],

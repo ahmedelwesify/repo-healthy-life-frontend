@@ -34,12 +34,14 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     service = createService();
   });
 
   afterEach(() => {
     httpMock.verify();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('posts the credentials to /api/auth/login', () => {
@@ -75,7 +77,7 @@ describe('AuthService', () => {
     expect(service.isLoggedIn()).toBe(true);
     expect(service.getToken()).toBe('jwt-token');
     expect(service.currentUser()?.userName).toBe('Ahmed Elwesify');
-    expect(JSON.parse(localStorage.getItem(AuthService.STORAGE_KEY) ?? '{}')).toEqual(session);
+    expect(JSON.parse(sessionStorage.getItem(AuthService.STORAGE_KEY) ?? '{}')).toEqual(session);
   });
 
   it('posts the Google ID token to /api/Auth/google-login and keeps the session', () => {
@@ -95,7 +97,7 @@ describe('AuthService', () => {
 
     expect(received).toEqual(session);
     expect(service.getToken()).toBe('jwt-token');
-    expect(JSON.parse(localStorage.getItem(AuthService.STORAGE_KEY) ?? '{}')).toEqual(session);
+    expect(JSON.parse(sessionStorage.getItem(AuthService.STORAGE_KEY) ?? '{}')).toEqual(session);
   });
 
   it('fails the Google sign-in with the API message when the token is refused', () => {
@@ -179,7 +181,7 @@ describe('AuthService', () => {
   });
 
   it('restores a saved session on startup', () => {
-    localStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify(session));
+    sessionStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify(session));
 
     const restored = createService();
 
@@ -189,7 +191,7 @@ describe('AuthService', () => {
   });
 
   it('starts signed out when the saved session is broken', () => {
-    localStorage.setItem(AuthService.STORAGE_KEY, '{not valid json');
+    sessionStorage.setItem(AuthService.STORAGE_KEY, '{not valid json');
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const restored = createService();
@@ -219,7 +221,7 @@ describe('AuthService', () => {
     expect((error as AuthError).message).toBe('البريد الإلكتروني أو كلمة السر غير صحيحة');
     expect((error as AuthError).status).toBe(400);
     expect(service.isLoggedIn()).toBe(false);
-    expect(localStorage.getItem(AuthService.STORAGE_KEY)).toBeNull();
+    expect(sessionStorage.getItem(AuthService.STORAGE_KEY)).toBeNull();
   });
 
   it('throws AuthError when a 200 response says succeeded: false', () => {
@@ -272,14 +274,14 @@ describe('AuthService', () => {
   });
 
   it('logout clears the session from memory and storage', () => {
-    localStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify(session));
+    sessionStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify(session));
     const signedIn = createService();
 
     signedIn.logout();
 
     expect(signedIn.isLoggedIn()).toBe(false);
     expect(signedIn.getToken()).toBeNull();
-    expect(localStorage.getItem(AuthService.STORAGE_KEY)).toBeNull();
+    expect(sessionStorage.getItem(AuthService.STORAGE_KEY)).toBeNull();
   });
 
   it('revokes the refresh token before forgetting the session on sign-out', () => {

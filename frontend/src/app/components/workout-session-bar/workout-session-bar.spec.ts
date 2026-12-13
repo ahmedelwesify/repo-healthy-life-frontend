@@ -41,10 +41,12 @@ describe('WorkoutSessionBar', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('shows the start button before a session begins', () => {

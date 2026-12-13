@@ -17,10 +17,12 @@ describe('BroSplit workout progress', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('starts a training day with nothing completed', () => {

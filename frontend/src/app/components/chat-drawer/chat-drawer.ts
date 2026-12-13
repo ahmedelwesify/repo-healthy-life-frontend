@@ -144,7 +144,19 @@ export class ChatDrawer implements OnDestroy {
       return this.asName(fromProfile);
     }
 
-    const handle = String(read('healthyLifeAuth')?.['userName'] ?? '').trim();
+    // The session lives in sessionStorage now, so it is read from there rather
+    // than through the localStorage helper above.
+    const session = ((): Record<string, unknown> | null => {
+      try {
+        const raw = sessionStorage.getItem('healthyLifeAuth');
+
+        return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+      } catch {
+        return null;
+      }
+    })();
+
+    const handle = String(session?.['userName'] ?? '').trim();
 
     return handle && !handle.includes('@') ? this.asName(handle) : '';
   }

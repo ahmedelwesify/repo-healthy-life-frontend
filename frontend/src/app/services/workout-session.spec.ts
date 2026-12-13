@@ -14,11 +14,13 @@ describe('WorkoutSessionService', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     service = createService();
   });
 
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('starts with no active session and nothing trained today', () => {

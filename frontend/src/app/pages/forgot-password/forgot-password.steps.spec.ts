@@ -22,6 +22,7 @@ describe('ForgotPassword steps (live API)', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [ForgotPassword],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
@@ -36,6 +37,7 @@ describe('ForgotPassword steps (live API)', () => {
   afterEach(() => {
     http.verify();
     localStorage.clear();
+    sessionStorage.clear();
     vi.restoreAllMocks();
   });
 

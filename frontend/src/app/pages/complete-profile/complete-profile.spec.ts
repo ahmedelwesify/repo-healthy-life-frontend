@@ -15,7 +15,8 @@ describe('CompleteProfile', () => {
 
   beforeEach(async () => {
     localStorage.clear();
-    localStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify({
+    sessionStorage.clear();
+    sessionStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify({
       token: 'jwt-token', userId: 'user-1', userName: 'Ahmed', email: 'ahmed@example.com', role: 'User',
     }));
     localStorage.setItem('healthyLifeRegistration', JSON.stringify({ dateOfBirth: '2000-05-17' }));
@@ -40,6 +41,7 @@ describe('CompleteProfile', () => {
   afterEach(() => {
     http.verify();
     localStorage.clear();
+    sessionStorage.clear();
     vi.restoreAllMocks();
   });
 

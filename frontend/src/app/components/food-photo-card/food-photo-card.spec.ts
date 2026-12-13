@@ -47,6 +47,7 @@ describe('FoodPhotoCard', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     URL.createObjectURL = vi.fn(() => 'blob:meal');
     URL.revokeObjectURL = vi.fn();
 
@@ -65,6 +66,7 @@ describe('FoodPhotoCard', () => {
   afterEach(() => {
     httpMock.verify();
     localStorage.clear();
+    sessionStorage.clear();
     vi.useRealTimers();
   });
 

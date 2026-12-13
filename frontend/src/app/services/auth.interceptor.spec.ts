@@ -39,17 +39,19 @@ describe('authInterceptor', () => {
   function signIn(): void {
     // AuthService reads the saved session when it is first created, which
     // happens inside the interceptor on the first request.
-    localStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify(session));
+    sessionStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify(session));
   }
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     http = createClient();
   });
 
   afterEach(() => {
     httpMock.verify();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('adds the Bearer header to backend requests when signed in', () => {
@@ -75,7 +77,7 @@ describe('authInterceptor', () => {
   });
 
   it('forwards an AI 401 without refreshing or clearing the app session', () => {
-    localStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify({ ...session, refreshToken: 'refresh-example' }));
+    sessionStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify({ ...session, refreshToken: 'refresh-example' }));
     const onError = vi.fn();
     http.post(`${aiBase}/v1/chat`, {}).subscribe({ error: onError });
     httpMock.expectOne(`${aiBase}/v1/chat`).flush(null, { status: 401, statusText: 'Unauthorized' });
@@ -106,8 +108,7 @@ describe('authInterceptor', () => {
   });
 
   it('never doubles a Bearer prefix that is already in the token', () => {
-    localStorage.setItem(
-      AuthService.STORAGE_KEY,
+    sessionStorage.setItem(AuthService.STORAGE_KEY,
       JSON.stringify({ ...session, token: 'Bearer jwt-token' }),
     );
 

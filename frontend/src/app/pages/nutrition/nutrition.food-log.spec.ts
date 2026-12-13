@@ -19,8 +19,9 @@ describe('Nutrition food log API', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
     localStorage.clear();
+    sessionStorage.clear();
     // A signed-in session, so the food log has a token to send.
-    localStorage.setItem('healthyLifeAuth', JSON.stringify({ token: 'test-token', userId: 'user-1' }));
+    sessionStorage.setItem('healthyLifeAuth', JSON.stringify({ token: 'test-token', userId: 'user-1' }));
     TestBed.configureTestingModule({
       imports: [Nutrition],
       providers: [provideRouter([]),
@@ -44,6 +45,7 @@ provideHttpClient(), provideHttpClientTesting()],
       .forEach((request) => request.flush({ succeeded: true, message: 'ok', error: null, data: [] }));
     http.verify();
     localStorage.clear();
+    sessionStorage.clear();
     translation.setLanguage('en');
   });
 

@@ -32,8 +32,9 @@ provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     localStorage.clear();
+    sessionStorage.clear();
     // A signed-in session, so the cardio service has a token to send.
-    localStorage.setItem('healthyLifeAuth', JSON.stringify({ token: 'test-token', userId: 'user-1' }));
+    sessionStorage.setItem('healthyLifeAuth', JSON.stringify({ token: 'test-token', userId: 'user-1' }));
     fixture = TestBed.createComponent(Cardio);
     component = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
@@ -47,6 +48,7 @@ provideHttpClient(), provideHttpClientTesting()],
     http.match(() => true).forEach(request => request.flush({ succeeded: true, message: 'ok', error: null, data: [] }));
     http.verify();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('parses the empty today, weekly and session envelopes', () => {

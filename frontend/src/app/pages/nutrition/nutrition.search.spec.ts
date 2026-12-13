@@ -15,6 +15,7 @@ describe('Nutrition FoodSearch API', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
     localStorage.clear();
+    sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [Nutrition],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
@@ -32,6 +33,7 @@ describe('Nutrition FoodSearch API', () => {
       .forEach((request) => request.flush({ succeeded: true, data: { consumedCalories: 0 } }));
     http.verify();
     localStorage.clear();
+    sessionStorage.clear();
     translation.setLanguage('en');
   });
 

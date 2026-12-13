@@ -26,6 +26,7 @@ describe('Nutrition', () => {
 
   it('logs a looked-up product only when the service sent its numbers', () => {
     localStorage.clear();
+    sessionStorage.clear();
     const before = component.loggedFoods.length;
 
     component.barcodeView = {

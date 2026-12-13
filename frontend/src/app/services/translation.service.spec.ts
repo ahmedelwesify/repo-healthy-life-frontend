@@ -12,10 +12,12 @@ describe('TranslationService', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     document.documentElement.lang = 'en';
     document.documentElement.dir = 'ltr';
   });

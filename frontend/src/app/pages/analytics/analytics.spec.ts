@@ -95,6 +95,7 @@ describe('Analytics', () => {
 
   beforeEach(async () => {
     localStorage.clear();
+    sessionStorage.clear();
     metrics = new FakeDailyMetrics();
     accountFoods = [];
     accountWeights = [];

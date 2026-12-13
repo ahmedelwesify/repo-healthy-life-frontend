@@ -27,6 +27,7 @@ describe('WaterTracker calculations and API integration', () => {
     confirmAnswer = true;
     asked.length = 0;
     localStorage.clear();
+    sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [WaterTracker],
       providers: [provideRouter([]),
@@ -40,6 +41,7 @@ provideHttpClient(), provideHttpClientTesting()],
   afterEach(() => {
     httpTesting.verify();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('uses 2500 ml as the default goal', async () => {

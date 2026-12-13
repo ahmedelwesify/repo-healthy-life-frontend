@@ -54,6 +54,7 @@ describe('MedicineGuideCard', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [MedicineGuideCard],

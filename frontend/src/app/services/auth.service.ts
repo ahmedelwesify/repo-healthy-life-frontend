@@ -144,8 +144,25 @@ function envelopeMessage(envelope: UnknownRecord | null): string {
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  /** localStorage key; follows the app's healthyLife* naming. */
+  /** Storage key; follows the app's healthyLife* naming. */
   static readonly STORAGE_KEY = 'healthyLifeAuth';
+
+  /**
+   * Where the session is kept.
+   *
+   * sessionStorage, not localStorage: a refresh in the tab someone is already
+   * using keeps them signed in, while a new tab, a reopened browser or a return
+   * visit tomorrow starts at the login page. A browser that refuses storage
+   * still works for the open tab, because the session in memory is the one
+   * every request carries.
+   */
+  private static sessionStore(): Storage | null {
+    try {
+      return window.sessionStorage;
+    } catch {
+      return null;
+    }
+  }
 
   /**
    * Changes the signed-in user's password.
@@ -490,6 +507,9 @@ export class AuthService {
     parkUserData();
 
     try {
+      AuthService.sessionStore()?.removeItem(AuthService.STORAGE_KEY);
+      // A session an older build kept in localStorage would outlive the tab,
+      // which is what this app no longer does. It is dropped here too.
       localStorage.removeItem(AuthService.STORAGE_KEY);
     } catch (error) {
       console.error('Unable to clear the saved session:', error);
@@ -535,7 +555,7 @@ export class AuthService {
     this.user.set(session);
 
     try {
-      localStorage.setItem(AuthService.STORAGE_KEY, JSON.stringify(session));
+      AuthService.sessionStore()?.setItem(AuthService.STORAGE_KEY, JSON.stringify(session));
     } catch (error) {
       // The session still works for this tab; only the persistence failed.
       console.error('Unable to save the session:', error);
@@ -544,7 +564,11 @@ export class AuthService {
 
   private restore(): AuthUser | null {
     try {
-      const saved = localStorage.getItem(AuthService.STORAGE_KEY);
+      // Sessions saved by an older build lived in localStorage, across tabs and
+      // restarts. They are not honoured: the visit starts at the login page.
+      localStorage.removeItem(AuthService.STORAGE_KEY);
+
+      const saved = AuthService.sessionStore()?.getItem(AuthService.STORAGE_KEY) ?? null;
 
       if (!saved) {
         return null;
@@ -562,7 +586,7 @@ export class AuthService {
       // An expired token is only the end of the session when there is nothing
       // to renew it with: with a refresh token the guard renews it first.
       if (this.isExpired(token) && !refreshToken) {
-        localStorage.removeItem(AuthService.STORAGE_KEY);
+        AuthService.sessionStore()?.removeItem(AuthService.STORAGE_KEY);
         return null;
       }
 

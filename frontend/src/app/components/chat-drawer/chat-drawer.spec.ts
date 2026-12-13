@@ -17,6 +17,7 @@ describe('ChatDrawer', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [ChatDrawer],
@@ -169,7 +170,7 @@ describe('ChatDrawer', () => {
   });
 
   it('sends the signed-in user id so the coach keeps the thread', () => {
-    localStorage.setItem('healthyLifeAuth', JSON.stringify({ token: 'x', userId: 'user-42' }));
+    sessionStorage.setItem('healthyLifeAuth', JSON.stringify({ token: 'x', userId: 'user-42' }));
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [ChatDrawer],

@@ -18,6 +18,7 @@ describe('Change password page', () => {
   function create(): ChangePassword {
     calls = [];
     localStorage.clear();
+    sessionStorage.clear();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [ChangePassword],
