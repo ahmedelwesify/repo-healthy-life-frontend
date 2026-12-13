@@ -1,11 +1,20 @@
 import { HlIcon } from '../../shared/hl-icon';
 import {
+  MEAL_KEYS,
+  MealKey,
+  MealReminderState,
   ReminderKind,
   ReminderRules,
   ReminderService,
+  WaterReminderState,
   cloneReminders,
+  readMealReminders,
   readReminders,
+  readWaterReminder,
+  writeMealReminderEnabled,
+  writeWaterReminder,
 } from '../../services/reminder.service';
+import { MedicationsService, ServerMedication } from '../../services/medications.service';
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -29,6 +38,7 @@ export class Settings implements OnDestroy {
 
   /** The service that raises a reminder while the app is open. */
   private readonly reminderService = inject(ReminderService);
+  private readonly medications = inject(MedicationsService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   theme: Theme = 'light';
@@ -45,8 +55,20 @@ export class Settings implements OnDestroy {
   /** Off means the microphone in Nutrition refuses to start. */
   voiceLogging = true;
 
-  /** The water, sleep and exercise reminders, with their times. */
+  /** The sleep and exercise reminders, which nothing else defines. */
   reminders: ReminderRules = cloneReminders();
+
+  /** The Water page's reminder, shown here and controlled from here. */
+  waterReminder: WaterReminderState = readWaterReminder();
+
+  /** The Nutrition page's per-meal reminders, shown here and controlled here. */
+  mealReminders: MealReminderState = readMealReminders();
+
+  /** Every medicine on the account, with its own times and reminder switch. */
+  medicines: ServerMedication[] = [];
+
+  /** True once the medicine list has answered, so the row can say "none yet". */
+  medicinesLoaded = false;
 
   /** What the browser said about notifications, so the card can be honest. */
   reminderPermission: NotificationPermission | 'unsupported' = 'default';
@@ -61,6 +83,7 @@ export class Settings implements OnDestroy {
 
   constructor() {
     this.loadSettings();
+    this.loadMedicines();
     this.nameAr = this.readNameAr();
 
     // Keep the selected language synchronized with the shared service.
@@ -104,6 +127,8 @@ export class Settings implements OnDestroy {
       this.voiceLogging = settings.voiceLogging !== false;
 
       this.reminders = readReminders(settings.reminders);
+      this.waterReminder = readWaterReminder();
+      this.mealReminders = readMealReminders();
     } catch (error) {
       console.error('Unable to load saved settings:', error);
     }
@@ -239,6 +264,86 @@ export class Settings implements OnDestroy {
 
   confirmReset(): void {
     this.resetSettings();
+  }
+
+  /** Turns the Water page's reminder on or off, writing that page's own record. */
+  async toggleWaterReminder(enabled: boolean): Promise<void> {
+    this.waterReminder = { ...this.waterReminder, enabled };
+    writeWaterReminder(this.waterReminder);
+
+    if (enabled) {
+      this.reminderPermission = await this.reminderService.askPermission();
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** Turns one meal's reminder on or off in the record Nutrition reads. */
+  async toggleMealReminder(meal: MealKey, enabled: boolean): Promise<void> {
+    this.mealReminders = writeMealReminderEnabled(meal, enabled);
+
+    if (enabled) {
+      this.reminderPermission = await this.reminderService.askPermission();
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** Turns a medicine's reminder on or off on the medicine itself. */
+  async toggleMedicineReminder(medicine: ServerMedication, enabled: boolean): Promise<void> {
+    const updated = await this.medications.update(medicine.id, {
+      name: medicine.name ?? '',
+      dose: medicine.dose ?? '',
+      times: medicine.times ?? [],
+      note: medicine.note ?? '',
+      remind: enabled,
+    });
+
+    if (updated) {
+      this.medicines = this.medicines.map((item) => (item.id === updated.id ? updated : item));
+    }
+
+    if (enabled) {
+      this.reminderPermission = await this.reminderService.askPermission();
+    }
+
+    this.cdr.markForCheck();
+  }
+
+  /** The meal rows in the order the Nutrition page lists them. */
+  get mealRows(): MealKey[] {
+    return MEAL_KEYS;
+  }
+
+  /** "Every 30 minutes", the Water page's own interval. */
+  get waterIntervalLabel(): string {
+    const minutes = this.waterReminder.intervalMinutes;
+
+    return this.language === 'ar'
+      ? `كل ${minutes} دقيقة`
+      : `Every ${minutes} minutes`;
+  }
+
+  /** The time a meal reminder fires, as Nutrition has it. */
+  mealTime(meal: MealKey): string {
+    return this.mealReminders.times[meal];
+  }
+
+  /** A medicine's own times, or a plain statement that it has none. */
+  medicineTimes(medicine: ServerMedication): string {
+    const times = medicine.times ?? [];
+
+    if (times.length === 0) {
+      return this.language === 'ar' ? 'من غير وقت محدد' : 'No time set';
+    }
+
+    return times.join(', ');
+  }
+
+  private loadMedicines(): void {
+    void this.medications.list().then((list) => {
+      this.medicines = list ?? [];
+      this.medicinesLoaded = true;
+      this.cdr.markForCheck();
+    });
   }
 
   /**

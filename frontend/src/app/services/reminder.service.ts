@@ -2,7 +2,7 @@ import { ApplicationRef, Injectable, inject, signal } from '@angular/core';
 
 import { TranslationService } from './translation.service';
 
-export type ReminderKind = 'water' | 'sleep' | 'exercise';
+export type ReminderKind = 'sleep' | 'exercise';
 
 export interface ReminderRule {
   enabled: boolean;
@@ -14,7 +14,6 @@ export type ReminderRules = Record<ReminderKind, ReminderRule>;
 
 /** Off by default: nothing fires until the reader turns a reminder on. */
 export const DEFAULT_REMINDERS: ReminderRules = {
-  water: { enabled: false, time: '10:00' },
   sleep: { enabled: false, time: '22:30' },
   exercise: { enabled: false, time: '18:00' },
 };
@@ -32,7 +31,6 @@ export interface ReminderNotice {
 /** A copy the Settings page can edit without touching the defaults. */
 export function cloneReminders(source: ReminderRules = DEFAULT_REMINDERS): ReminderRules {
   return {
-    water: { ...source.water },
     sleep: { ...source.sleep },
     exercise: { ...source.exercise },
   };
@@ -51,7 +49,7 @@ export function readReminders(raw: unknown): ReminderRules {
   const source = (raw ?? {}) as Partial<Record<ReminderKind, Partial<ReminderRule>>>;
   const rules = cloneReminders();
 
-  for (const kind of ['water', 'sleep', 'exercise'] as ReminderKind[]) {
+  for (const kind of ['sleep', 'exercise'] as ReminderKind[]) {
     const saved = source[kind];
     if (!saved) {
       continue;
@@ -64,6 +62,122 @@ export function readReminders(raw: unknown): ReminderRules {
   }
 
   return rules;
+}
+
+/**
+ * The Water page's own reminder.
+ *
+ * Settings does not keep a second copy of it: the switch and the interval on
+ * this page and the ones on the Water page are the same stored value, so the
+ * two can never disagree. The Water page owns the timer that fires it.
+ */
+export const WATER_REMINDER_KEY = 'healthyLifeWaterReminders';
+
+export interface WaterReminderState {
+  enabled: boolean;
+  /** Minutes between nudges. */
+  intervalMinutes: number;
+}
+
+export const DEFAULT_WATER_REMINDER: WaterReminderState = { enabled: false, intervalMinutes: 60 };
+
+export function readWaterReminder(): WaterReminderState {
+  try {
+    const raw = localStorage.getItem(WATER_REMINDER_KEY);
+    if (!raw) {
+      return { ...DEFAULT_WATER_REMINDER };
+    }
+
+    const saved = JSON.parse(raw) as { enabled?: unknown; intervalMinutes?: unknown };
+    const interval = Number(saved.intervalMinutes);
+
+    return {
+      enabled: saved.enabled === true,
+      intervalMinutes: Number.isFinite(interval) && interval >= 5 && interval <= 480
+        ? Math.round(interval)
+        : DEFAULT_WATER_REMINDER.intervalMinutes,
+    };
+  } catch {
+    return { ...DEFAULT_WATER_REMINDER };
+  }
+}
+
+export function writeWaterReminder(state: WaterReminderState): void {
+  try {
+    localStorage.setItem(WATER_REMINDER_KEY, JSON.stringify({
+      enabled: state.enabled,
+      intervalMinutes: state.intervalMinutes,
+    }));
+  } catch {
+    // A browser that refuses storage leaves the switch as it was drawn.
+  }
+}
+
+/**
+ * The Nutrition page's per-meal reminders, stored under the same key that page
+ * already writes, so a switch here and a switch there are one value.
+ */
+export const MEAL_REMINDER_KEY = 'healthyLifeMealReminders';
+
+export type MealKey = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+export const MEAL_KEYS: MealKey[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+
+export interface MealReminderState {
+  enabled: Record<MealKey, boolean>;
+  times: Record<MealKey, string>;
+}
+
+const DEFAULT_MEAL_TIMES: Record<MealKey, string> = {
+  breakfast: '08:00',
+  lunch: '14:00',
+  dinner: '20:00',
+  snack: '17:00',
+};
+
+export function readMealReminders(): MealReminderState {
+  const state: MealReminderState = {
+    enabled: { breakfast: false, lunch: false, dinner: false, snack: false },
+    times: { ...DEFAULT_MEAL_TIMES },
+  };
+
+  try {
+    const raw = localStorage.getItem(MEAL_REMINDER_KEY);
+    if (!raw) {
+      return state;
+    }
+
+    const saved = JSON.parse(raw) as {
+      enabled?: Partial<Record<MealKey, unknown>>;
+      times?: Partial<Record<MealKey, unknown>>;
+    };
+
+    for (const meal of MEAL_KEYS) {
+      state.enabled[meal] = saved.enabled?.[meal] === true;
+      const time = saved.times?.[meal];
+      if (typeof time === 'string' && TIME_PATTERN.test(time)) {
+        state.times[meal] = time;
+      }
+    }
+  } catch {
+    return state;
+  }
+
+  return state;
+}
+
+/** Turns one meal's reminder on or off without disturbing the other three. */
+export function writeMealReminderEnabled(meal: MealKey, enabled: boolean): MealReminderState {
+  const state = readMealReminders();
+  state.enabled[meal] = enabled;
+
+  try {
+    localStorage.setItem(MEAL_REMINDER_KEY, JSON.stringify({ enabled: state.enabled, times: state.times }));
+  } catch {
+    // As above: the page keeps showing what was clicked.
+  }
+
+  return state;
 }
 
 /** Local calendar day, the key a reminder remembers it already fired on. */
@@ -94,7 +208,7 @@ export function dueReminders(
   const today = localDay(now);
   const time = clockTime(now);
 
-  return (['water', 'sleep', 'exercise'] as ReminderKind[]).filter(
+  return (['sleep', 'exercise'] as ReminderKind[]).filter(
     (kind) => rules[kind].enabled && rules[kind].time === time && firedOn[kind] !== today,
   );
 }
@@ -258,12 +372,6 @@ export class ReminderService {
     const ar = this.translation.language() === 'ar';
 
     switch (kind) {
-      case 'water':
-        return {
-          kind,
-          title: ar ? 'وقت المياه' : 'Time for water',
-          body: ar ? 'اشرب كوباية مياه عشان تفضل قريب من هدفك.' : 'Drink a glass of water to stay near your goal.',
-        };
       case 'sleep':
         return {
           kind,

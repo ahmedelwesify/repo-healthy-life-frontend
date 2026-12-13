@@ -150,25 +150,19 @@
             <p>
               {{
                 language === 'ar'
-                  ? 'تنبيه يومي تشرب مياه في الوقت اللي تختاره.'
-                  : 'A daily nudge to drink water at the time you pick.'
+                  ? 'تنبيه يشرب مياه على الفاصل اللي ظبطته في صفحة المياه.'
+                  : 'A nudge to drink water at the interval you set on the Water Tracker page.'
               }}
             </p>
           </div>
 
-          <input
-            type="time"
-            class="reminder-time"
-            [disabled]="!reminders.water.enabled"
-            [(ngModel)]="reminders.water.time"
-            (ngModelChange)="onReminderTimeChange()"
-            [attr.aria-label]="language === 'ar' ? 'وقت تذكير المياه' : 'Water reminder time'" />
+          <span class="reminder-source">{{ waterIntervalLabel }}</span>
 
           <label class="toggle-switch">
             <input
               type="checkbox"
-              [ngModel]="reminders.water.enabled"
-              (ngModelChange)="toggleReminder('water', $event)"
+              [ngModel]="waterReminder.enabled"
+              (ngModelChange)="toggleWaterReminder($event)"
               [attr.aria-label]="language === 'ar' ? 'تذكير المياه' : 'Water reminder'">
             <span class="toggle-slider"></span>
           </label>
@@ -238,6 +232,76 @@
               [attr.aria-label]="language === 'ar' ? 'تذكير التمرين' : 'Exercise reminder'">
             <span class="toggle-slider"></span>
           </label>
+        </div>
+
+        <div class="setting-row" *ngFor="let meal of mealRows">
+          <div class="setting-row-icon"><hl-icon name="utensils" [size]="16" /></div>
+
+          <div class="setting-description">
+            <h3>{{ meal === 'breakfast' ? (language === 'ar' ? 'تذكير الفطار' : 'Breakfast reminder') : meal === 'lunch' ? (language === 'ar' ? 'تذكير الغدا' : 'Lunch reminder') : meal === 'dinner' ? (language === 'ar' ? 'تذكير العشا' : 'Dinner reminder') : (language === 'ar' ? 'تذكير السناك' : 'Snack reminder') }}</h3>
+
+            <p>
+              {{
+                language === 'ar'
+                  ? 'وقته متظبط في صفحة التغذية، والتنبيه بييجي في نفس الوقت.'
+                  : 'Its time is set on the Nutrition page, and the nudge comes at that time.'
+              }}
+            </p>
+          </div>
+
+          <span class="reminder-source">{{ mealTime(meal) }}</span>
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [ngModel]="mealReminders.enabled[meal]"
+              (ngModelChange)="toggleMealReminder(meal, $event)"
+              [attr.aria-label]="language === 'ar' ? 'تذكير الوجبة' : 'Meal reminder'">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row" *ngFor="let medicine of medicines">
+          <div class="setting-row-icon"><hl-icon name="heart" [size]="16" /></div>
+
+          <div class="setting-description">
+            <h3>{{ medicine.name || (language === 'ar' ? 'دوا' : 'Medicine') }}</h3>
+
+            <p>
+              {{
+                language === 'ar'
+                  ? 'الوقت جاي من صفحة الصحة مع الدوا نفسه.'
+                  : 'The time comes from the Medical page, with the medicine itself.'
+              }}
+            </p>
+          </div>
+
+          <span class="reminder-source">{{ medicineTimes(medicine) }}</span>
+
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [ngModel]="medicine.remind"
+              (ngModelChange)="toggleMedicineReminder(medicine, $event)"
+              [attr.aria-label]="language === 'ar' ? 'تذكير الدوا' : 'Medicine reminder'">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row" *ngIf="medicinesLoaded && medicines.length === 0">
+          <div class="setting-row-icon"><hl-icon name="heart" [size]="16" /></div>
+
+          <div class="setting-description">
+            <h3>{{ language === 'ar' ? 'تذكير الدوا' : 'Medicine reminder' }}</h3>
+
+            <p>
+              {{
+                language === 'ar'
+                  ? 'مفيش أدوية على حسابك لسه. ضيفها من صفحة الصحة ووقتها هيتقرا من هناك.'
+                  : 'No medicines on your account yet. Add one on the Medical page and its time is read from there.'
+              }}
+            </p>
+          </div>
         </div>
 
         <div
