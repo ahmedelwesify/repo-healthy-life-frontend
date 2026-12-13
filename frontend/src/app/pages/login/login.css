@@ -85,10 +85,6 @@
   color: var(--hl-text-secondary);
 }
 
-:host-context(html[data-theme='dark']) .remember {
-  color: var(--hl-text-muted);
-}
-
 :host-context(html[data-theme='dark']) .divider {
   color: var(--hl-text-muted);
 }
@@ -428,41 +424,6 @@
   flex-shrink: 0;
 }
 
-/* ---------- Remember Me ---------- */
-
-.form-options {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  margin: 0 0 24px;
-}
-
-.remember {
-  display: inline-flex;
-  align-items: center;
-
-  gap: 8px;
-
-  color: var(--hl-neutral-33);
-
-  font-size: 13px;
-
-  cursor: pointer;
-  user-select: none;
-}
-
-.remember input {
-  width: 16px;
-  height: 16px;
-
-  margin: 0;
-
-  accent-color: var(--hl-primary-strong);
-
-  cursor: pointer;
-}
-
 /* ---------- Sign In Button ---------- */
 
 .submit-btn {
@@ -732,10 +693,6 @@
   .form-group input {
     height: 49px;
     font-size: 15px;
-  }
-
-  .remember {
-    font-size: 13px;
   }
 
   .submit-btn {
