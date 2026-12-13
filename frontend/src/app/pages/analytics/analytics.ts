@@ -236,7 +236,11 @@ export class Analytics implements OnInit, OnDestroy {
         }
         refresh();
       }),
-      this.vitals.listWeight(dates[0], dates[dates.length - 1]).then(rows => {
+      // No from/to here on purpose: the server reads `to` as the start of that
+      // day, so a reading logged today at 19:00 fell outside the range and the
+      // card asked for a second measurement the reader had already entered.
+      // The window is applied below, on the days this page actually charts.
+      this.vitals.listWeight().then(rows => {
         this.weightLoading = false;
         this.weightUnavailable = rows === null;
         // Every reading in the window is a point. The backend stamps a reading
