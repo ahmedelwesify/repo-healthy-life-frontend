@@ -343,10 +343,14 @@ export class ChatDrawer implements OnDestroy {
     const nutrition = data.nutrition;
     const lines: string[] = [`My Healthy Life log for ${data.date} (these are the real figures; use them, do not estimate):`];
 
-    const waterGoal = litres(data.water.dailyGoalMl);
+    const waterGoalMl = data.water.dailyGoalMl;
+    const waterGoal = litres(waterGoalMl);
     lines.push(data.water.entriesCount > 0
-      ? `- Water today: ${litres(data.water.consumedMl)} L drunk${waterGoal ? ` of a ${waterGoal} L goal` : ''}`
-      : `- Water today: nothing logged yet${waterGoal ? ` (goal ${waterGoal} L)` : ''}`);
+      ? `- Water drunk today: ${data.water.consumedMl} ml (${litres(data.water.consumedMl)} L)`
+      : '- Water drunk today: nothing logged yet');
+    lines.push(waterGoalMl === null
+      ? '- Water goal today: not set on my profile'
+      : `- Water goal today: ${waterGoalMl} ml (${waterGoal} L). Quote this figure; it is not weight x 35 and must not be recalculated.`);
 
     const calorieTarget = nutrition.targetCalories === null ? '' : ` of a ${nutrition.targetCalories} kcal target`;
     lines.push(nutrition.entriesCount > 0
