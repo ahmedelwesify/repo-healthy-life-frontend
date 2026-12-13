@@ -199,7 +199,7 @@ describe('Analytics', () => {
     expect(component.calorieDots.length).toBe(7);
   });
 
-  it('charts the latest account weigh-in per day without a browser snapshot', async () => {
+  it('charts every account weigh-in in the window, including two on one day', async () => {
     const record = (id: number, offset: number, stamp: string, weightKg: number) => ({
       id, weightKg, recordedAt: `${dateKey(offset)}T${stamp}`, loggedAt: '',
     });
@@ -207,7 +207,10 @@ describe('Analytics', () => {
       record(3, 0, '08:00:00', 81), record(4, 10, '12:00:00', 84)];
     localStorage.setItem('healthyLifeProfile', JSON.stringify({ currentWeightKg: 110 }));
     await create();
-    expect(component.weightPoints.length).toBe(2);
+    // Two readings on today are two points now: the backend stamps both with
+    // today, so dropping one per day hid a reading the reader had entered.
+    expect(component.weightPoints.length).toBe(3);
+    expect(component.weightPoints[1].time).toBe('08:00');
     expect(component.currentWeightKg).toBe(80);
     expect(component.weightChangeKg).toBe(-2.5);
     expect(component.weightSegments.length).toBe(1);

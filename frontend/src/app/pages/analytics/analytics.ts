@@ -9,7 +9,10 @@ import { NutritionEntriesService, ServerNutritionEntry } from '../../services/nu
 import { VitalsService } from '../../services/vitals.service';
 
 export interface WeightPoint {
+  /** The calendar day the reading was stamped with, "yyyy-MM-dd". */
   date: string;
+  /** The reading's own clock time, "HH:MM", so a second reading on the same day can be told apart. */
+  time: string;
   weightKg: number;
 }
 
@@ -236,17 +239,21 @@ export class Analytics implements OnInit, OnDestroy {
       this.vitals.listWeight(dates[0], dates[dates.length - 1]).then(rows => {
         this.weightLoading = false;
         this.weightUnavailable = rows === null;
-        const byDay = new Map<string, { weightKg: number; time: number }>();
+        // Every reading in the window is a point. The backend stamps a reading
+        // with the moment it was logged, so several readings can share a day;
+        // keeping only one per day hid them and left the card asking for a
+        // second measurement the reader had already entered.
+        const points: WeightPoint[] = [];
         for (const row of rows ?? []) {
           const value = new Date(row.recordedAt ?? row.loggedAt);
           const time = value.getTime();
           if (!Number.isFinite(time) || !Number.isFinite(row.weightKg) || row.weightKg <= 0) continue;
           const key = this.dateKey(value);
           if (!dates.includes(key)) continue;
-          if (time >= (byDay.get(key)?.time ?? -Infinity)) byDay.set(key, { weightKg: row.weightKg, time });
+          points.push({ date: key, time: this.clockKey(value), weightKg: row.weightKg });
         }
-        this.accountWeights = Array.from(byDay, ([date, point]) => ({ date, weightKg: point.weightKg }))
-          .sort((a, b) => a.date.localeCompare(b.date));
+        this.accountWeights = points.sort((a, b) =>
+          a.date === b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date));
         refresh();
       }),
     ]);
@@ -638,10 +645,39 @@ export class Analytics implements OnInit, OnDestroy {
       ];
     }
 
+    // A second reading on the same day is labelled with its time, so the axis
+    // never claims two different days where there was only one.
+    const lastLabel = last.date === first.date
+      ? this.formatShortTime(last.time)
+      : this.formatShortDate(last.date);
+
     return [
       { x: this.chartX(0, count), label: this.formatShortDate(first.date), anchor: 'start' },
-      { x: this.chartX(count - 1, count), label: this.formatShortDate(last.date), anchor: 'end' },
+      { x: this.chartX(count - 1, count), label: lastLabel, anchor: 'end' },
     ];
+  }
+
+  /** "HH:MM" of a reading, the label a same-day second point gets. */
+  private clockKey(value: Date): string {
+    return `${String(value.getHours()).padStart(2, '0')}:${String(value.getMinutes()).padStart(2, '0')}`;
+  }
+
+  private formatShortTime(time: string): string {
+    const [hourText, minuteText] = time.split(':');
+    const hour = Number(hourText);
+    const minute = Number(minuteText);
+
+    if (!Number.isFinite(hour) || !Number.isFinite(minute)) {
+      return time;
+    }
+
+    const isPm = hour >= 12;
+    const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+    const minutePart = String(minute).padStart(2, '0');
+
+    return this.translation.language() === 'ar'
+      ? `${hour12}:${minutePart} ${isPm ? 'م' : 'ص'}`
+      : `${hour12}:${minutePart} ${isPm ? 'PM' : 'AM'}`;
   }
 
   private formatShortDate(dateKey: string): string {
