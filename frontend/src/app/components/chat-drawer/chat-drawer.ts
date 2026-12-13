@@ -7,7 +7,7 @@ import { AiService, ChatProfile, ChatReply, ChatToday } from '../../services/ai.
 import { TranslationService } from '../../services/translation.service';
 import { HlIcon } from '../../shared/hl-icon';
 import { trackByIdentity } from '../../shared/track-by';
-import { DashboardService } from '../../services/dashboard.service';
+import { DashboardData, DashboardService } from '../../services/dashboard.service';
 
 /**
  * A reply that has not arrived by now is not coming: the service loads its
@@ -39,6 +39,9 @@ export class ChatDrawer implements OnDestroy {
 
   /** The account's own today, sent with the question once it has been read. */
   private todaySnapshot: ChatToday | null = null;
+
+  /** The same dashboard read, kept so the question can carry the numbers too. */
+  private todayData: DashboardData | null = null;
   private readonly translation = inject(TranslationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -262,7 +265,7 @@ export class ChatDrawer implements OnDestroy {
     this.scrollToEnd();
 
     this.pending = this.ai
-      .chat(message, this.translation.language(), this.profile(), this.todaySnapshot)
+      .chat(this.withTodayContext(message), this.translation.language(), this.profile(), this.todaySnapshot)
       .pipe(timeout(REPLY_TIMEOUT_MS))
       .subscribe({
         next: (reply: ChatReply) => {
@@ -301,6 +304,7 @@ export class ChatDrawer implements OnDestroy {
       }
 
       const data = result.data;
+      this.todayData = data;
       this.todaySnapshot = {
         date: data.date,
         water_ml: data.water.consumedMl,
@@ -310,6 +314,57 @@ export class ChatDrawer implements OnDestroy {
         meals: data.nutrition.entriesCount,
       };
     });
+  }
+
+  /**
+   * The question plus the account's own numbers for today.
+   *
+   * The same figures travel in `today`, but the service answers the question on
+   * its own, so they are put where the model reads them: a few labelled lines
+   * after the question. Only what the account really holds is listed, and a
+   * value that is missing says so rather than being sent as a zero, because a
+   * zero would be repeated back as if it were measured. Nothing here is read
+   * from another account: it all comes from this tab's own dashboard call.
+   */
+  private withTodayContext(message: string): string {
+    const block = this.todayContext();
+
+    return block ? `${message}\n\n${block}` : message;
+  }
+
+  private todayContext(): string {
+    const data = this.todayData;
+
+    if (!data) {
+      return '';
+    }
+
+    const litres = (ml: number | null): string => (ml === null ? '' : String(Number((ml / 1000).toFixed(2))));
+    const nutrition = data.nutrition;
+    const lines: string[] = [`My Healthy Life log for ${data.date} (these are the real figures; use them, do not estimate):`];
+
+    const waterGoal = litres(data.water.dailyGoalMl);
+    lines.push(data.water.entriesCount > 0
+      ? `- Water today: ${litres(data.water.consumedMl)} L drunk${waterGoal ? ` of a ${waterGoal} L goal` : ''}`
+      : `- Water today: nothing logged yet${waterGoal ? ` (goal ${waterGoal} L)` : ''}`);
+
+    const calorieTarget = nutrition.targetCalories === null ? '' : ` of a ${nutrition.targetCalories} kcal target`;
+    lines.push(nutrition.entriesCount > 0
+      ? `- Food today: ${nutrition.consumedCalories} kcal eaten${calorieTarget}, protein ${nutrition.proteinConsumed} g, carbs ${nutrition.carbsConsumed} g, fat ${nutrition.fatConsumed} g, ${nutrition.entriesCount} items logged`
+      : `- Food today: nothing logged yet${calorieTarget}`);
+
+    const sleep = data.sleep;
+    lines.push(sleep.hasRecord && sleep.durationMinutes !== null
+      ? `- Sleep: ${Math.floor(sleep.durationMinutes / 60)}h ${sleep.durationMinutes % 60}m${sleep.goalMinutes ? ` (goal ${Math.floor(sleep.goalMinutes / 60)}h ${sleep.goalMinutes % 60}m)` : ''}`
+      : '- Sleep: no record today');
+
+    lines.push(data.cardio.durationMinutes !== null
+      ? `- Cardio today: ${data.cardio.durationMinutes} minutes`
+      : '- Cardio today: none logged');
+
+    lines.push('Answer with these numbers when the question is about today.');
+
+    return lines.join('\n');
   }
 
   /** The profile the service asks for, built from the cached one, field by field. */
