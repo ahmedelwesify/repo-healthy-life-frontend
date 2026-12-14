@@ -1,4 +1,5 @@
 import { HlIcon } from '../../shared/hl-icon';
+import { storedSleepGoalHours } from '../../shared/sleep-goal';
 import { ChangeDetectorRef, Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -360,27 +361,23 @@ export class Sleep implements OnInit {
     return this.translationService.translate(key);
   }
 
-  // Read the user's sleep goal from Profile; retain 8 hours as a fallback.
+  /**
+   * The sleep goal in hours.
+   *
+   * The goal set in Profile wins, because the person chose it and the backend
+   * does not store it. The server's own goal is the fallback for an account
+   * that never set one, and 8 hours covers a server that sent nothing.
+   */
   get sleepGoal(): number {
+    const stored = storedSleepGoalHours();
+    if (stored !== null) return stored;
+
     const serverGoal = this.serverSummary.dailySleepGoalMinutes;
     if (serverGoal !== undefined && Number.isFinite(serverGoal) && serverGoal > 0) {
       return serverGoal / 60;
     }
-    try {
-      const profileRaw = localStorage.getItem('healthyLifeProfile');
-      const goalsRaw = localStorage.getItem('healthyLifeGoals');
-      const profile = profileRaw
-        ? JSON.parse(profileRaw) as { sleepGoal?: number }
-        : {};
-      const goals = goalsRaw
-        ? JSON.parse(goalsRaw) as { sleepGoal?: number }
-        : {};
 
-      const goal = Number(goals.sleepGoal ?? profile.sleepGoal ?? 8);
-      return Number.isFinite(goal) && goal > 0 ? goal : 8;
-    } catch {
-      return 8;
-    }
+    return 8;
   }
 
   sleepTime = '23:00';
@@ -458,7 +455,9 @@ export class Sleep implements OnInit {
   }
 
   get goalProgress(): number {
-    const serverPercent = this.summary.goalPercent;
+    // The server works its percentage out against its own 480-minute goal, so
+    // it only answers the question when no goal of the person's is in force.
+    const serverPercent = storedSleepGoalHours() === null ? this.summary.goalPercent : undefined;
     if (serverPercent !== undefined && Number.isFinite(serverPercent) && serverPercent >= 0) {
       return Math.min(serverPercent, 100);
     }

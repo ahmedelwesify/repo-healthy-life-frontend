@@ -23,6 +23,46 @@ describe('Sleep calculations', () => {
     return component;
   }
 
+  it('uses the goal set in Profile over the server default, and the server goal when none is set', () => {
+    // No preference: the server's 480 minutes is the goal.
+    let component = create();
+    expect(component.sleepGoal).toBe(8);
+
+    // A goal saved on the Profile page wins, whatever the server says.
+    localStorage.setItem('healthyLifeGoals', JSON.stringify({ sleepGoal: 6.5 }));
+    component = create();
+    expect(component.sleepGoal).toBe(6.5);
+
+    // An old profile cache with no goals key still carries the preference.
+    localStorage.removeItem('healthyLifeGoals');
+    localStorage.setItem('healthyLifeProfile', JSON.stringify({ sleepGoal: 9 }));
+    component = create();
+    expect(component.sleepGoal).toBe(9);
+
+    // A value the Profile page would reject is ignored, not shown.
+    localStorage.removeItem('healthyLifeProfile');
+    localStorage.setItem('healthyLifeGoals', JSON.stringify({ sleepGoal: 40 }));
+    component = create();
+    expect(component.sleepGoal).toBe(8);
+  });
+
+  it('works the progress out against the stored goal, not the server percentage', () => {
+    localStorage.setItem('healthyLifeGoals', JSON.stringify({ sleepGoal: 10 }));
+    const component = create(false);
+    component['serverSummary'] = {
+      averageSleepMinutes: 600, dailySleepGoalMinutes: 480, recordsCount: 1, goalPercent: 125, status: 'AboveRange',
+    };
+    // 10 h of sleep against a 10 h goal is full, even though the server's own
+    // percentage was worked out against its 8 h goal.
+    expect(component.sleepGoal).toBe(10);
+    expect(component.goalProgress).toBe(100);
+
+    component['serverSummary'] = {
+      averageSleepMinutes: 300, dailySleepGoalMinutes: 480, recordsCount: 1, goalPercent: 62.5, status: 'BelowRange',
+    };
+    expect(component.goalProgress).toBe(50);
+  });
+
   function isoDaysAgo(days: number): string {
     const d = new Date();
     d.setDate(d.getDate() - days);

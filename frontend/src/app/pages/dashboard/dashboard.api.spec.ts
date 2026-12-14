@@ -15,7 +15,11 @@ import {
  * percentages that pass 100, and a day with no data staying empty.
  */
 describe('Dashboard against the dashboard API', () => {
-  function create(result: DashboardResult): Promise<Dashboard> {
+  function create(result: DashboardResult, seed?: () => void): Promise<Dashboard> {
+    // The sleep goal is a local preference, so a spec never inherits another's.
+    localStorage.clear();
+    sessionStorage.clear();
+    if (seed) seed();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [Dashboard],
@@ -98,6 +102,23 @@ describe('Dashboard against the dashboard API', () => {
     expect(dashboard.todaySleepHours).toBe(8);
     expect(dashboard.sleepGoalHours).toBe(8);
     expect(dashboard.todayCardioMinutes).toBe(45);
+  });
+
+  it('follows the sleep goal set in Profile, with the server goal as the fallback', async () => {
+    // No preference saved: the server's 480 minutes stands.
+    let dashboard = await create({ data: payload(), message: null, profileIncomplete: false });
+    expect(dashboard.sleepGoalHours).toBe(8);
+
+    // A goal set in Profile wins, and the percentage is worked out against it
+    // rather than the server's, which was measured against 8 hours.
+    dashboard = await create(
+      { data: payload(), message: null, profileIncomplete: false },
+      () => localStorage.setItem('healthyLifeGoals', JSON.stringify({ sleepGoal: 10 })),
+    );
+    expect(dashboard.sleepGoalHours).toBe(10);
+    // 8 hours slept against a 10 hour goal.
+    expect(dashboard.sleepPercent).toBe(80);
+    expect(dashboard.sleepProgress).toBe(80);
   });
 
   it('keeps the server percentage above 100 but stops the bar at 100', async () => {

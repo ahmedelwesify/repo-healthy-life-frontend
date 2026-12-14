@@ -10,6 +10,7 @@ import {
   AppNotification,
   NotificationsService,
 } from '../../services/notifications.service';
+import { storedSleepGoalHours } from '../../shared/sleep-goal';
 import { CountUpDirective } from '../../shared/count-up.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
 import {
@@ -384,10 +385,16 @@ export class Dashboard implements OnInit, OnDestroy {
     this.todaySleepHours = data.sleep.hasRecord && data.sleep.durationMinutes !== null
       ? data.sleep.durationMinutes / 60
       : null;
-    this.sleepGoalHours = data.sleep.goalMinutes !== null ? data.sleep.goalMinutes / 60 : 0;
+    // The goal set in Profile wins; the server's is the fallback for an account
+    // that never set one. Its goalPercent is worked out against its own goal, so
+    // it is only used when the server's goal is the one in force.
+    const storedSleepGoal = storedSleepGoalHours();
+    this.sleepGoalHours = storedSleepGoal !== null
+      ? storedSleepGoal
+      : data.sleep.goalMinutes !== null ? data.sleep.goalMinutes / 60 : 0;
     this.sleepPercent = this.todaySleepHours === null
       ? 0
-      : data.sleep.goalPercent !== null
+      : storedSleepGoal === null && data.sleep.goalPercent !== null
         ? Math.round(data.sleep.goalPercent)
         : this.percentage(this.todaySleepHours, this.sleepGoalHours);
 
