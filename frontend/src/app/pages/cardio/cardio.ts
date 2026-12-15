@@ -430,8 +430,16 @@ recentActivities: CardioActivity[] = [];
 
 // Activity Summary
 get totalCalories(): number | null {
-  if (!this.recentActivities.length || this.recentActivities.some(activity => activity.calories === null)) return null;
-  return this.recentActivities.reduce((total, activity) => total + activity.calories!, 0);
+  // Sessions saved before the backend recorded calories carry none. They are
+  // left out of the sum instead of turning the whole total into a dash: the
+  // sessions that do have a figure are real and the card should show them.
+  const known = this.recentActivities.filter(
+    (activity) => typeof activity.calories === 'number' && Number.isFinite(activity.calories),
+  );
+
+  if (!known.length) return null;
+
+  return known.reduce((total, activity) => total + (activity.calories ?? 0), 0);
 }
 
 get caloriesSummaryLabel(): string {

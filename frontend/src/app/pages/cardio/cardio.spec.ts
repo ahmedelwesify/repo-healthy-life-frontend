@@ -115,6 +115,24 @@ provideHttpClient(), provideHttpClientTesting()],
     expect(component.activityMessage).not.toBe('');
   });
 
+  it('adds the session calories it has instead of hiding the whole total', () => {
+    // Two sessions with a figure and one saved before the backend recorded
+    // calories: the total is the two, not a dash.
+    component.recentActivities = [
+      { id: 31, exerciseName: 'Walking', intensity: 'Moderate', duration: 30, distance: null, calories: 165, date: '2026-12-11' },
+      { id: 32, exerciseName: 'Running', intensity: 'High Intensity', duration: 40, distance: null, calories: 446, date: '2026-12-12' },
+      { id: 33, exerciseName: 'Cycling', intensity: 'Moderate', duration: 20, distance: null, calories: null, date: '2026-12-13' },
+    ];
+
+    expect(component.totalCalories).toBe(611);
+
+    // Nothing with a figure is still "not tracked", not zero.
+    component.recentActivities = component.recentActivities.map(
+      (activity) => ({ ...activity, calories: null }),
+    );
+    expect(component.totalCalories).toBeNull();
+  });
+
   it('deletes today\'s sessions on the account one by one', async () => {
     const today = component['getLocalToday']();
     component.recentActivities = [

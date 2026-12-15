@@ -382,7 +382,13 @@ export class Dashboard implements OnInit, OnDestroy {
       : this.percentage(this.todayWaterMl, this.waterGoalMl);
 
     // ----- Sleep -----
-    this.todaySleepHours = data.sleep.hasRecord && data.sleep.durationMinutes !== null
+    // The dashboard's sleep block carries the latest saved record, which is not
+    // necessarily today's: an account that last logged sleep on the 14th gets
+    // that record back on the 15th. Counting it as today's would print a real
+    // night's hours under a day with no sleep, so only a record dated the
+    // dashboard's own day counts, and the card stays empty otherwise.
+    const sleepIsToday = this.recordIsForDashboardDay(data.sleep.sleepDate, data.date);
+    this.todaySleepHours = data.sleep.hasRecord && sleepIsToday && data.sleep.durationMinutes !== null
       ? data.sleep.durationMinutes / 60
       : null;
     // The goal set in Profile wins; the server's is the fallback for an account
@@ -533,6 +539,21 @@ export class Dashboard implements OnInit, OnDestroy {
     }
 
     return Math.round((value / goal) * 100);
+  }
+
+  /**
+   * True when a dated record belongs to the day the dashboard is showing.
+   *
+   * A payload without either date cannot be checked, so it is trusted: only a
+   * record that is provably for another day is left out.
+   */
+  private recordIsForDashboardDay(recordDate: string | null, dashboardDate: string): boolean {
+    const record = (recordDate ?? '').slice(0, 10);
+    const day = (dashboardDate ?? '').slice(0, 10);
+
+    if (!record || !day) return true;
+
+    return record === day;
   }
 
   // =====================================

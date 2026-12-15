@@ -69,7 +69,7 @@ describe('Dashboard against the dashboard API', () => {
       cardio: { isDone: true, durationMinutes: 45 },
       sleep: {
         hasRecord: true,
-        sleepDate: '2026-12-09',
+        sleepDate: '2026-12-10',
         durationMinutes: 480,
         goalMinutes: 480,
         goalPercent: 100,
@@ -132,6 +132,27 @@ describe('Dashboard against the dashboard API', () => {
     expect(dashboard.waterProgress).toBe(100);
     expect(dashboard.sleepPercent).toBe(125);
     expect(dashboard.sleepProgress).toBe(100);
+  });
+
+  it('does not count a record saved for another day as today\'s sleep', async () => {
+    // The backend's sleep block carries the latest saved record. On the 15th it
+    // still answers with the 14th's, which is not today's sleep.
+    const data = payload();
+    data.sleep = {
+      hasRecord: true,
+      sleepDate: '2026-12-09',
+      durationMinutes: 480,
+      goalMinutes: 480,
+      goalPercent: 100,
+    };
+
+    const dashboard = await create({ data, message: null, profileIncomplete: false });
+
+    expect(dashboard.todaySleepHours).toBeNull();
+    expect(dashboard.sleepPercent).toBe(0);
+    expect(dashboard.sleepProgress).toBe(0);
+    // The goal itself is still shown: it is the target, not a logged value.
+    expect(dashboard.sleepGoalHours).toBe(8);
   });
 
   it('shows no sleep when sleep.hasRecord is false', async () => {
